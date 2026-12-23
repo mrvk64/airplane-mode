@@ -4,7 +4,7 @@
 (function () {
   'use strict';
 
-  const APP_VERSION = '0.3.2';
+  const APP_VERSION = '0.3.3';
   const MIN = 60000;
   const KEY = 'airplane-mode/v1';
 
@@ -293,7 +293,7 @@
     S = {
       v: 1, skew: 0, world: W.kind, rel: {}, argue: {}, learned: {}, quiz: {}, blocked: {}, insults: {}, apologized: {}, lastRivalT: 0,
       player: { name: b.name, handle: b.handle, emoji: b.emoji, hue: b.hue, from: b.from, to: b.to, seat: b.seat, tier: b.tier,
-        interests: b.interests, startFollowers: b.carry != null ? b.carry : TIERS[b.tier].followers },
+        interests: b.interests, startFollowers: b.carry != null ? b.carry : TIERS[b.tier].followers, own: 1 },
       flight: { start, duration, minutes: b.dur, seed, culprit, decoy1: others[0], decoy2: others[1], winner: pick(ST.game.teams, r),
         no: 'AM ' + (100 + (seed % 900)) },
       algo: 'balanced', flags: {}, accuse: null, revealT: 0, fired: {}, dmSent: {}, posts: [], slots: [], slotIdx: 0, usedFeed: [],
@@ -634,6 +634,16 @@
   const SOFT_INSULT = /\b(hate|worst|terrible|awful|boring|annoying|irritating|sucks?|stinks?|mid|lame|cringe|useless|fake|nasty|flop|joke)\b/;
   const SWEAR = /\b(f+u+c+k\w*|fk|f off|wtf|shit\w*|bitch\w*|ass(hole)?s?|bastard|dick|piss off|stfu|gtfo)\b/;
   const DISMISS = /(shut up|go away|get lost|nobody asked|who asked|didn'?t ask|nobody cares|who cares|cry about it|go cry|touch grass|delete (your|ur) account|log off|stop posting|be quiet|get a life|do better|(nobody|no one) likes you|you'?re a joke|what a joke|blocked lol|l \+ ratio|\b(terrible|awful|bad|worst|dumb|stupid) take|\bkys\b|kill (yourself|urself))/;
+  // Words that are harmless about anything else ("plane food is so bland") and a dig about someone's work or
+  // about them: "your sandwiches are bland", "why is your food so bland", "bland, just like you".
+  const DIG = '(bland|tasteless|flavou?rless|soggy|stale|inedible|rancid|overrated|overpriced|mediocre|unfunny|tacky|basic|dull)';
+  const DIG_AT = new RegExp([
+    "\\b(?:you(?:'?re| are)|your (?:(?!says?\\b|said\\b|thinks?\\b)\\w+ ){1,3}(?:is|are|r|tastes?|looks?|smells?|sounds?)) (?:(?:so|really|very|just|pretty|kinda|super|totally|a bit|such a|a) )*" + DIG + "\\b",
+    "\\b(?:why|how) (?:is|are|r) your (?:\\w+ ){1,3}(?:so|this|always) " + DIG + "\\b",
+    "\\bur (?:so )?" + DIG + "(?=\\s*(?:$|[^\\w\\s]|(?:lol|lmao|tbh|af|and|too)\\b))",
+    // "bland. so are you", but not "bland, so are you eating later?" or "bland, just like you said"
+    "\\b" + DIG + "\\b[^!?]{0,20}\\b(?:so (?:are|r) (?:you|u)|just like (?:you|u)|like you are)(?=\\s*(?:$|[^\\w\\s]|(?:lol|lmao|tbh|btw|too)\\b))"
+  ].join('|'));
   const AT_YOU = /\b(you|u|ur|your|yours|you'?re|youre|ya)\b|@\w/;
   // `directed` is true for replies and DMs (already aimed at someone); posts need a "you" or an @mention.
   function hostility(text, directed) {
@@ -641,9 +651,10 @@
     const sw = low.match(SWEAR), hard = low.match(HARD_INSULT), soft = low.match(SOFT_INSULT), d = low.match(DISMISS);
     // a soft word in a reply counts when it is the whole reply ("cringe") or names a person ("worst person here")
     const softAimed = soft && (AT_YOU.test(low) || (directed && (low.trim().split(/\s+/).length <= 2 || /\b(person|account|post|take|human|guy|dude|bro)\b/.test(low))));
-    let score = (sw ? 3 : 0) + (d ? 3 : 0) + (hard ? 2 : 0) + (softAimed ? 2 : 0);
+    const dig = !TONE_RX.nice.test(low) && low.replace(/’/g, "'").replace(/(\w)'s\b/g, '$1 is').match(DIG_AT); // "they say it's bland but i love it" is no dig
+    let score = (sw ? 3 : 0) + (d ? 3 : 0) + (hard ? 2 : 0) + (softAimed ? 2 : 0) + (dig ? 2 : 0);
     if (!aimed && !d && !sw) score = 0;
-    const word = d ? d[0].trim() : hard ? hard[1] : softAimed ? soft[1] : null;
+    const word = d ? d[0].trim() : hard ? hard[1] : softAimed ? soft[1] : dig ? dig.slice(1).find(Boolean) : null;
     return { insult: score >= 2, harsh: !!sw || /\bkys\b|kill (yourself|urself)/.test(low) || score >= 6, word };
   }
   const TONE_RX = {
@@ -791,6 +802,24 @@
   // @handles only.
   const AI_GARBLE = /(?!\p{Script=Latin})\p{L}/u;
   const garbled = t => AI_GARBLE.test(t) || /_/.test(t.replace(/@\w+/g, ''));
+  // Quote marks: a model often wraps its whole reply in them (those come off), quotes the player's words back
+  // (those stay, as a pair), or forgets one half (the leftover goes).
+  function tidyQuotes(t) {
+    const drop = new Set(), pairs = [];
+    let open = -1;
+    [...t.matchAll(/["“”]/g)].forEach(m => {
+      const i = m.index, before = t[i - 1] || ' ';
+      if (m[0] === '“' || (m[0] === '"' && (/[\s([\-–—]/.test(before) || open === i - 1 && open >= 0) && /\S/.test(t[i + 1] || ' '))) { if (open >= 0) drop.add(open); open = i; }
+      else if (open >= 0) { pairs.push([open, i]); open = -1; }
+      else if (!/\d/.test(before)) drop.add(i); // 12" is a size
+    });
+    if (open >= 0) drop.add(open);
+    if (pairs.length === 1 && !/[\p{L}\p{N}]/u.test(t.slice(0, pairs[0][0]) + t.slice(pairs[0][1] + 1))) pairs[0].forEach(i => drop.add(i));
+    t = t.split('').filter((_, i) => !drop.has(i)).join('').trim();
+    // Single marks come off only when they wrap the whole reply; anywhere else they may be apostrophes (goin', 'cause).
+    const w = t.match(/^['‘](.+)['’]$/);
+    return w && !/['’](?![a-z])/i.test(w[1]) ? w[1].trim() : t;
+  }
   function aiClean(raw, id, kind) {
     const c = C[id];
     // keep the first non-empty line only: anything after a line break is the model wandering off
@@ -803,14 +832,14 @@
       .replace(new RegExp('["“”]?\\s*[-–—]\\s*(@[\\w.]+|' + reEsc(first(c.name)) + ')["“”]?\\s*$', 'i'), '').trim();
     t = t.replace(/(\s#\w+){2,}\s*$/, '').trim(); // a pile of hashtags at the end
     t = t.replace(/^(me|you|them|reply|response|answer)\s*:\s*/i, '');
-    t = t.replace(/^["“”'‘’]+|["“”'‘’]+$/g, '').trim();
+    t = tidyQuotes(t);
     // The weather bot opens every post with its own tag. Take off whatever version the model wrote, so the
     // bracket check below only sees code-like junk, and put the real one back at the end.
     const tag = id === 'weather' ? '[HC WEATHER BOT] ' : '';
     if (tag) t = t.replace(/^(\[[^\]]{1,30}\]\s*:?|(hc )?weather ?bot\s*:)\s*/i, '');
     if (t.length > 240) {
       const cut = t.slice(0, 240), end = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('! '), cut.lastIndexOf('? '));
-      t = end > 60 ? cut.slice(0, end + 1) : cut.replace(/\s+\S*$/, '') + '…';
+      t = tidyQuotes(end > 60 ? cut.slice(0, end + 1) : cut.replace(/\s+\S*$/, '') + '…');
     }
     if (t.length < 2 || AI_BAD.test(t) || AI_LEAK.test(t) || AI_OFFWORLD.test(t) || garbled(t) || aboutThem(t) ||
       recites(t, [AI_RULES, aiPersona(id), moodOf(kind, id), AI_AGAIN, AI_AGAIN_DM].join('\n')) || (t.match(/#/g) || []).length > 2) return null;
@@ -2175,9 +2204,13 @@
     const top = ui.stack[ui.stack.length - 1];
     if (top && top.type === 'thread' && top.id === p.id) renderThread(top, false);
   }
+  // Up to 0.3.1 a new flight took the last account's followers along even when boarding as another kind, so a
+  // Nobody could start with 1.3 million. Such a count is not carried any further. `own` marks flights boarded
+  // since, where a Nobody with a million followers really earned them.
+  const ownCount = p => !!p.own || (p.tier === 'famous') === (p.startFollowers >= TIERS.famous.followers * 0.9);
   function flyAgain() {
     const prev = { name: S.player.name, handle: S.player.handle, emoji: S.player.emoji, hue: S.player.hue, from: S.player.from, to: S.player.to,
-      tier: S.player.tier, interests: S.player.interests, carry: followersNow(now()), world: W.kind };
+      tier: S.player.tier, interests: S.player.interests, carry: ownCount(S.player) ? followersNow(now()) : null, world: W.kind };
     $$('#overlay .wrapped').forEach(w => w.remove());
     closeAllPages();
     showBoarding(prev);

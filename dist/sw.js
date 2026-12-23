@@ -12,7 +12,7 @@
 //           Anything else goes to the network (the AI model keeps its own storage).
 'use strict';
 
-const VERSION = 'b3e7a82a07c15';
+const VERSION = 'b761c7c5be698';
 const PREFIX = 'airplanemode-';
 const APP_CACHE = PREFIX + VERSION;
 const FONT_CACHE = PREFIX + 'fonts';
