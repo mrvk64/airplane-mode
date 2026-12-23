@@ -6465,7 +6465,7 @@ window.AM = window.AM || {};
 (function () {
   'use strict';
 
-  const APP_VERSION = '0.3.3';
+  const APP_VERSION = '0.3.4';
   const MIN = 60000;
   const KEY = 'airplane-mode/v1';
 
@@ -8700,12 +8700,18 @@ window.AM = window.AM || {};
     if (AM.AI) AM.AI.on(renderAiRow);
     // A new version installs in the background; offer a restart instead of waiting for the next launch.
     if ('serviceWorker' in navigator) {
-      const had = !!navigator.serviceWorker.controller;
+      let had = !!navigator.serviceWorker.controller;
       navigator.serviceWorker.addEventListener('controllerchange', () => {
-        if (!had || $('#overlay .update-pill')) return;
+        if (!had) { had = true; return; } // the very first install, not an update
+        if ($('#overlay .update-pill')) return;
         const b = document.createElement('button');
         b.className = 'update-pill'; b.dataset.act = 'reload-app'; b.textContent = 'New version ready · Tap to restart';
         $('#overlay').appendChild(b);
+      });
+      // The browser looks for a new version only on a fresh start, and Android can keep the app open for hours.
+      // So look each time the player comes back to it. With no internet this quietly does nothing.
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => {});
       });
     }
     if (!S) {

@@ -1,6 +1,6 @@
 // Airplane Mode service worker: makes the installed web app open with no connection at all.
 // tools/build.js copies this file into dist/ and replaces __VERSION__ with a hash of the build, so every
-// release changes this file and phones pick it up on their next launch with a connection.
+// release changes this file and phones pick it up the next time the app is opened, or brought back to the front, with a connection.
 //
 // install   pre-caches the whole app (it is one HTML file plus the manifest and icons) into its own
 //           versioned cache, then takes over straight away. Saved flights live in localStorage, not here,

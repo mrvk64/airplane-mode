@@ -39,7 +39,7 @@ Then open http://localhost:8790/.
 ## Releasing an update
 
 1. Run `node tools/build.js`. It stamps a new worker version automatically whenever the app changes, so
-   installed phones pick up the update on their next launch with a connection.
+   installed phones pick up the update the next time the app is opened or brought back to the front with a connection.
 2. Commit everything, including `dist/`.
 3. Push from GitHub Desktop. The "Deploy to GitHub Pages" action publishes `dist/` in about a minute.
 
