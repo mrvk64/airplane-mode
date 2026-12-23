@@ -735,6 +735,7 @@
     deflect: 'That was an insult aimed at you. Brush it off with a joke.',
     formal: 'That was an insult aimed at you. Reply coldly and briefly; you will not engage.',
     pr: 'That was an insult aimed at your brand. Reply in polite corporate social-media PR-speak.',
+    'pr:moe': 'That was an insult aimed at your business. Stand up for it, in your own way of talking.', // no PR-speak at Moe's
     bot: 'That was an insult aimed at you. Reply like an automated weather bot: deadpan and robotic.',
     harsh: 'That insult crossed a line. Tell them so, briefly.',
     block: 'You are done with them and about to block them. Write one short final line.',
@@ -750,6 +751,7 @@
   // about what the player really said. Scored blind on a Galaxy S24 Ultra (2026-12-23): 12 of 24 replies were
   // good, against 3 of 12 for the older "You are X. Bio: .. How you write: .." card, which also recited itself
   // twice. Giving the line as a voice sample, or three sample posts with answers, scored lower still.
+  const moodOf = (kind, id) => MOODS[kind + ':' + id] || MOODS[kind] || MOODS.topic;
   const AI_AGAIN = 'Same voice, same length, but make it about exactly what the passenger said.';
   const AI_AGAIN_DM = 'Same voice, same length, but answer exactly what their latest message says.';
   // The engine adds a suspect's closing emoji itself (see style), so the model isn't told about it: told, it once
@@ -757,14 +759,13 @@
   const aiPersona = id => `The character is ${C[id].name}. ${C[id].style.replace(/Ends posts with \S+\s*/, '')}`;
   function aiMessages(id, kind, x, line) {
     return [{ role: 'system', content: AI_RULES + '\n' + aiPersona(id) },
-      { role: 'user', content: aiTask(kind, x) },
+      { role: 'user', content: aiTask(moodOf(kind, id), x) },
       { role: 'assistant', content: scrub(line).trim() },
       { role: 'user', content: x.dm ? AI_AGAIN_DM : AI_AGAIN }];
   }
   const quoteIt = s => '"' + String(s || '').replace(/\s+/g, ' ').trim().slice(0, 280) + '"';
-  function aiTask(kind, x) {
+  function aiTask(mood, x) {
     const who = `${S.player.name} (@${S.player.handle}), a passenger on a flight`;
-    const mood = MOODS[kind] || MOODS.topic;
     if (x.dm) return `Your private messages with ${who}, oldest first:\n${x.dm}\n${mood}`;
     if (x.victim) return `${who} just insulted ${x.victim} in public: ${quoteIt(x.text)}. Stand up for ${x.victim} in one short reply aimed at them.`;
     if (x.prev) return `You said: ${quoteIt(x.prev)}. ${who} answered: ${quoteIt(x.text)}. ${mood}`;
@@ -812,7 +813,7 @@
       t = end > 60 ? cut.slice(0, end + 1) : cut.replace(/\s+\S*$/, '') + '…';
     }
     if (t.length < 2 || AI_BAD.test(t) || AI_LEAK.test(t) || AI_OFFWORLD.test(t) || garbled(t) || aboutThem(t) ||
-      recites(t, [AI_RULES, aiPersona(id), MOODS[kind] || MOODS.topic, AI_AGAIN, AI_AGAIN_DM].join('\n')) || (t.match(/#/g) || []).length > 2) return null;
+      recites(t, [AI_RULES, aiPersona(id), moodOf(kind, id), AI_AGAIN, AI_AGAIN_DM].join('\n')) || (t.match(/#/g) || []).length > 2) return null;
     return tag + t;
   }
   // Hands an event to the AI. `e.ai` is 1 while it writes, 2 when its line replaced the fallback, 3 when the

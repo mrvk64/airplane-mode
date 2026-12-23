@@ -64,14 +64,16 @@ AM.REACT = {
     ['news', 'Thank you for your feedback. It has been noted.'],
     ['hcnow', 'We do not respond to personal attacks. Tips can be sent to our tip line.']
   ],
-  // Brands, in full PR mode.
+  // Businesses standing up for themselves: the transit account in full PR mode, Moe as Moe.
   pr: [
-    ['brand', 'We\'re sorry you feel that way. Please DM us so we can look into it.'],
-    ['brand', 'We hear you, and we value all feedback. Even this.'],
+    ['transit', 'We\'re sorry you feel that way. Please DM us so we can look into it.'],
+    ['transit', 'We hear you, and we value all feedback. Even this.'],
     ['transit', 'Our intern has read your comment and is now lying on the floor. Thank you.'],
     ['transit', 'We\'re sorry your experience didn\'t meet expectations. The 6:40 tram is also sorry, in its own way.'],
     ['moe', 'EXCUSE ME? Moe\'s has served Old Town since 1987. You have served nobody.'],
-    ['moe', 'You can say what you want about us. You cannot say it about the pastrami.']
+    ['moe', 'You can say what you want about us. You cannot say it about the pastrami.'],
+    ['moe', 'You want to insult somebody, take a number. The line starts behind the guy who asked for mayo.'],
+    ['moe', 'WE HAVE A SIGN FOR PEOPLE LIKE YOU. IT SAYS NO. IT\'S BEEN UP SINCE 1987.']
   ],
   bot: [
     'INSULT DETECTED. Forecast: 100% chance of you being muted.',
