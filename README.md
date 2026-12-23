@@ -72,17 +72,23 @@ In the installed app, Settings → AI replies downloads a small language model o
 - **Best is only offered where the GPU can hold it.** Many phones cap one GPU buffer at 128 MB; Best's word
   table is 188 MB and comes out as gibberish there, so those phones see Standard only. A phone that saved Best
   under 0.3.0 moves to Standard and the 3B files are deleted. On a desktop GPU Best replies in 1–3 seconds.
-- **Self-check:** after loading, the model answers "What is 2 plus 2?". If the answer is wrong, the GPU is
-  computing it badly, so the model is deleted and Settings says so; no garbled line reaches the feed.
+- **Self-check:** after loading, the model answers "What is 2 plus 2?". If it answers wrongly twice, the GPU is
+  computing it badly, so the model is deleted and Settings says so; no garbled line reaches the feed. No answer at
+  all (a crash, or a minute of silence) means the browser took the GPU away, so the download is kept.
+- **Losing the GPU:** Android takes the GPU, or the whole page, when you switch apps. The model wakes up again from
+  storage once the app is back on screen (about 20 seconds on a Galaxy S24 Ultra), and replies wait for it. After
+  two tries in a row without a reply it stops, and Settings offers "Wake up", which needs no internet.
 - The screen stays on while the model downloads and loads (Screen Wake Lock), because a locked phone pauses
   the download.
 - The rules engine still decides who replies and how they feel (hurt, clapping back, blocking); the model
   only writes the words.
 - Every reply keeps its pre-written line as a fallback. The app waits up to 30 seconds for the model, then
   posts the fallback.
+- **The prompt:** the pre-written line goes in as the character's first try, and the model writes another in the
+  same voice about what you said. Scored blind on a Galaxy S24 Ultra (2026-12-23), 12 of 24 replies were good,
+  against 3 of 12 for the older prompt. About 3 in 10 still miss the point: the 1B model's limit.
 - Lines that mention real platforms or brands, contain code-like junk or other alphabets, read like a
-  refusal, or fail the safety filter are thrown out.
-- If the browser drops the GPU, the model reloads from storage (at most twice per session).
+  refusal, recite the instructions, call you "he" or "she", or fail the safety filter are thrown out.
 - Kids mode never uses the model.
 
 The claude.ai artifact can't download the model, so it always uses the pre-written lines.

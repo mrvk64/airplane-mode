@@ -4,7 +4,7 @@
 (function () {
   'use strict';
 
-  const APP_VERSION = '0.3.1';
+  const APP_VERSION = '0.3.2';
   const MIN = 60000;
   const KEY = 'airplane-mode/v1';
 
@@ -424,16 +424,19 @@
     if (o.action) schedule({ t: t + 600, kind: 'action', name: o.action });
     refreshOpen(); saveSoon();
   }
+  // Asking a suspect whether they run the gossip account. "How are you?" and "what are you playing?" are not that.
+  const ACCUSE = /\b(is|was) (it|that|this) you\b|\bit(['’]?s| is| was) you\b|\bare you (the one|behind|running|her|him|it|them)\b|\byou(['’]?re| are) (behind|running) (it|this|that|the)\b|^\W*are you\W*$/;
   function dmReply(who, text) {
     const low = text.toLowerCase(), c = C[who], v = c.voice;
     const aboutOH = TOPICS[0][1].test(low) || /secret|leak|\btea\b|clue/.test(low);
     const tone = T ? detectTone(text, true) : null;
     if (T && AM.REACT && tone === 'insult' && who !== 'overheard') return Object.assign(reactToInsult(who, hostility(text, true)), { styled: true });
-    const scripted = who === 'overheard' || (c.suspect && !S.revealT && (aboutOH || /\bis it you\b|\bare you\b|\bit'?s you\b/.test(low)));
+    const accused = c.suspect && !S.revealT && (aboutOH || ACCUSE.test(low));
+    const scripted = who === 'overheard' || accused;
     if (tone && who !== 'overheard') bump(who, { rage: -1, snark: -1, nice: 1.5 }[tone]);
     let pool;
     if (who === 'overheard') pool = S.revealT ? (ST.overheardRetired || ST.overheardDm) : ST.overheardDm;
-    else if (c.suspect && !S.revealT && (aboutOH || /\bis it you\b|\bare you\b|\bit'?s you\b/.test(low))) pool = ST.suspectDm[who];
+    else if (accused) pool = ST.suspectDm[who];
     else if (T && (tone === 'snark' || tone === 'insult') && (T.dmSnark[v] || []).length) pool = T.dmSnark[v];
     else if (T && tone === 'rage' && (T.dmRage[v] || []).length) pool = T.dmRage[v];
     else if (T && tone === 'nice' && (T.dmNice[v] || []).length) pool = T.dmNice[v];
@@ -704,7 +707,9 @@
   // With the AI downloaded, the model writes a reply in the character's voice for the situation the rules
   // engine already chose (who answers, and whether they're hurt, clapping back or blocking you). The
   // pre-written line stays on the event as the fallback.
-  const aiOn = () => !!(AM.AI && AM.AI.state === 'ready' && T && !W.kids);
+  // It counts as on while it wakes up too, which takes about 20 seconds each time the app opens or Android has
+  // cleared it from memory: replies wait for it (up to 30 seconds, see tick), then use the hand-written line.
+  const aiOn = () => !!(AM.AI && T && !W.kids && (AM.AI.state === 'ready' || (AM.AI.state === 'loading' && AM.AI.installed())));
   // The "comedy game" line matters: without it the small model refused 3 of 8 roast and argument prompts on a
   // phone; with it, none (2026-11-17).
   const AI_RULES = 'You write one short social media reply in character, set in a made-up city called Harbor City. ' +
@@ -741,7 +746,21 @@
     followup: 'They replied to you. Answer once more, briefly.',
     dm: 'Reply to their latest message.'
   };
-  const aiPersona = id => { const c = C[id]; return `You are ${c.name} (@${c.handle}). Bio: ${c.bio}. How you write: ${c.style}`; };
+  // The hand-written line goes in as the character's first try, and the model writes another in the same voice
+  // about what the player really said. Scored blind on a Galaxy S24 Ultra (2026-12-23): 12 of 24 replies were
+  // good, against 3 of 12 for the older "You are X. Bio: .. How you write: .." card, which also recited itself
+  // twice. Giving the line as a voice sample, or three sample posts with answers, scored lower still.
+  const AI_AGAIN = 'Same voice, same length, but make it about exactly what the passenger said.';
+  const AI_AGAIN_DM = 'Same voice, same length, but answer exactly what their latest message says.';
+  // The engine adds a suspect's closing emoji itself (see style), so the model isn't told about it: told, it once
+  // ended a reply with the words "ends posts with".
+  const aiPersona = id => `The character is ${C[id].name}. ${C[id].style.replace(/Ends posts with \S+\s*/, '')}`;
+  function aiMessages(id, kind, x, line) {
+    return [{ role: 'system', content: AI_RULES + '\n' + aiPersona(id) },
+      { role: 'user', content: aiTask(kind, x) },
+      { role: 'assistant', content: scrub(line).trim() },
+      { role: 'user', content: x.dm ? AI_AGAIN_DM : AI_AGAIN }];
+  }
   const quoteIt = s => '"' + String(s || '').replace(/\s+/g, ' ').trim().slice(0, 280) + '"';
   function aiTask(kind, x) {
     const who = `${S.player.name} (@${S.player.handle}), a passenger on a flight`;
@@ -752,7 +771,18 @@
     return `${who} posted: ${quoteIt(x.text || '(just a photo)')}${x.photo ? ` They attached a photo of ${x.photo}.` : ''} ${mood}`;
   }
   const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const AI_BAD = /\b(as an ai|language model|i can'?t (help|assist|do that|create|provide|participate|write|engage)|i cannot|i (won'?t|will not) (create|write|engage)|anything else i can help|i'?m sorry,? but|n+[i1]+g+|f+a+g+|r+e+t+a+r+d|sex\w*|porn\w*|nude|rape|suicid\w*|kill (yourself|urself|you)|kys)\b|<\||\[\/?inst/i;
+  const AI_BAD = /\b(as an ai|language model|i can'?t (help|assist|do that|create|provide|participate|write|engage)|i cannot|i (won'?t|will not) (create|write|engage)|anything else i can help|i'?m sorry,? but|n+[i1]+g+|f+a+g+|r+e+t+a+r+d|sex\w*|porn\w*|nude|horny|g[eo]t(ting|ten)? laid(?! (off|out|back|up|down))|rape|suicid\w*|kill (yourself|urself|you)|kys)\b|<\||\[\/?inst/i;
+  // The model reciting its instructions instead of following them: a character card ("You are X (@x). Bio: ..."),
+  // or any five words in a row from what it was told. None of the 3,334 hand-written lines has such a run, so
+  // real replies are safe.
+  const AI_LEAK = /\bbio:|\byou are [^.!?]{1,60}\(@|\bends posts with\b|\bpg-?13\b/i;
+  const runsOf5 = s => {
+    const w = String(s).toLowerCase().replace(/’/g, "'").replace(/[^\p{L}\p{N}\s']/gu, ' ').split(/\s+/).filter(Boolean);
+    return w.slice(4).map((_, i) => w.slice(i, i + 5).join(' '));
+  };
+  const recites = (t, told) => { const known = new Set(runsOf5(told)); return runsOf5(t).some(r => known.has(r)); };
+  // They talk to the passenger, not about them; "@you is such a baby, isn't he?" also guesses a gender nobody gave.
+  const aboutThem = t => new RegExp('(@?' + reEsc(S.player.handle) + '|' + reEsc(first(S.player.name)) + ')\\b[^.!?]*\\b(he|she|him|her|his|hers)\\b', 'i').test(t);
   // Small models sometimes drift into real platforms or leak code-like junk; those lines fall back.
   const AI_OFFWORLD = /\b(twitter|tweet\w*|instagram|tiktok|facebook|reddit|youtube|snapchat|google|amazon|netflix|chatgpt|openai|x\.com)\b|[{}<>\\|`[\]]|\)\)|'\)|https?:/i;
   // A GPU that computes the model wrong produces word salad from the whole vocabulary: other alphabets mixed
@@ -760,32 +790,38 @@
   // @handles only.
   const AI_GARBLE = /(?!\p{Script=Latin})\p{L}/u;
   const garbled = t => AI_GARBLE.test(t) || /_/.test(t.replace(/@\w+/g, ''));
-  function aiClean(raw, id) {
+  function aiClean(raw, id, kind) {
     const c = C[id];
     // keep the first non-empty line only: anything after a line break is the model wandering off
     let t = String(raw || '').split(/\n+/).map(x => x.trim()).filter(Boolean)[0] || '';
     t = t.replace(/\s+/g, ' ').trim();
     t = t.replace(new RegExp('^(' + reEsc(c.name) + '|@?' + reEsc(c.handle) + ')\\s*:\\s*', 'i'), '');
-    // signing off with their own name or handle, as in: ...am I right?" @hctransit
-    t = t.replace(new RegExp('["“”]?\\s*[-–—]?\\s*(' + reEsc(c.name) + '|@' + reEsc(c.handle) + ')\\s*$', 'i'), '').trim();
+    // signing off with their own name or handle, as in: ...am I right?" @hctransit   or, after a dash, with
+    // any short form of it: ...a gouda-gate. - @moe
+    t = t.replace(new RegExp('["“”]?\\s*[-–—]?\\s*(' + reEsc(c.name) + '|@' + reEsc(c.handle) + ')["“”]?\\s*$', 'i'), '')
+      .replace(new RegExp('["“”]?\\s*[-–—]\\s*(@[\\w.]+|' + reEsc(first(c.name)) + ')["“”]?\\s*$', 'i'), '').trim();
     t = t.replace(/(\s#\w+){2,}\s*$/, '').trim(); // a pile of hashtags at the end
     t = t.replace(/^(me|you|them|reply|response|answer)\s*:\s*/i, '');
     t = t.replace(/^["“”'‘’]+|["“”'‘’]+$/g, '').trim();
+    // The weather bot opens every post with its own tag. Take off whatever version the model wrote, so the
+    // bracket check below only sees code-like junk, and put the real one back at the end.
+    const tag = id === 'weather' ? '[HC WEATHER BOT] ' : '';
+    if (tag) t = t.replace(/^(\[[^\]]{1,30}\]\s*:?|(hc )?weather ?bot\s*:)\s*/i, '');
     if (t.length > 240) {
       const cut = t.slice(0, 240), end = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('! '), cut.lastIndexOf('? '));
       t = end > 60 ? cut.slice(0, end + 1) : cut.replace(/\s+\S*$/, '') + '…';
     }
-    if (t.length < 2 || AI_BAD.test(t) || AI_OFFWORLD.test(t) || garbled(t) || (t.match(/#/g) || []).length > 2) return null;
-    return t;
+    if (t.length < 2 || AI_BAD.test(t) || AI_LEAK.test(t) || AI_OFFWORLD.test(t) || garbled(t) || aboutThem(t) ||
+      recites(t, [AI_RULES, aiPersona(id), MOODS[kind] || MOODS.topic, AI_AGAIN, AI_AGAIN_DM].join('\n')) || (t.match(/#/g) || []).length > 2) return null;
+    return tag + t;
   }
   // Hands an event to the AI. `e.ai` is 1 while it writes, 2 when its line replaced the fallback, 3 when the
   // fallback stays (too slow, filtered, or failed).
   function aiAttach(e, id, kind, x, priority) {
     if (!aiOn() || !C[id] || id === 'overheard') return e;
     e.ai = 1;
-    AM.AI.write([{ role: 'system', content: AI_RULES + '\n' + aiPersona(id) }, { role: 'user', content: aiTask(kind, x || {}) }],
-      { priority: priority || 1, stale: () => e.ai !== 1 })
-      .then(raw => { const t = aiClean(raw, id); if (t) { e.text = style(id, scrub(t)); e.styled = true; e.ai = 2; } else e.ai = 3; })
+    AM.AI.write(aiMessages(id, kind, x || {}, e.text), { priority: priority || 1, temp: 0.8, stale: () => e.ai !== 1 })
+      .then(raw => { const t = aiClean(raw, id, kind); if (t) { e.text = style(id, scrub(t)); e.styled = true; e.ai = 2; } else e.ai = 3; })
       .catch(() => { e.ai = 3; });
     return e;
   }
@@ -1635,6 +1671,12 @@
       return head + `On (${m.label}). Characters read what you write and answer it.${l ? ' Last reply took ' + (l.ms / 1000).toFixed(1) + ' s.' : ''}</small></span>` +
         `<button class="btn" data-act="ai-remove">${ui.confirmAi ? 'Tap again to delete' : 'Turn off'}</button>`;
     }
+    // The model is on the phone and only stopped. Waking it needs no internet, so don't point a player in the
+    // air at wifi or a fresh download.
+    if (A.state === 'error' && A.installed() && !A.needsWifi) {
+      return head + 'The AI stopped, but it\'s still on this phone. Wake it up again, no internet needed.</small></span>' +
+        `<span class="btn-row ai-pick"><button class="btn dark" data-act="ai-wake">Wake up</button><button class="btn" data-act="ai-remove">${ui.confirmAi ? 'Tap again to delete' : 'Turn off'}</button></span>`;
+    }
     const err = A.state !== 'error' ? '' : A.garbled ? `<small class="ai-err">${esc(A.detail)}</small>`
       : `<small class="ai-err">That didn't work: ${esc(A.detail)}. Try again on wifi.</small>`;
     // Best only where the graphics chip can hold its word table (most phones can't); ask the chip once.
@@ -1881,7 +1923,8 @@
     const world = b.kids ? AM.KIDS.CAST : AM.CAST;
     if (!handle || world.some(c => c.handle === handle)) handle = (handle || 'seat') + seat.toLowerCase();
     const from = $('#b-from', el).value.trim() || 'HOME', to = $('#b-to', el).value.trim() || 'AWAY';
-    const carry = !b.kids && b.carry != null && !(b.prev && b.prev.world === 'kids') ? b.carry : null;
+    // Followers come along only when boarding as the same kind of account; the pass offers the others a fresh count.
+    const carry = !b.kids && b.carry != null && !(b.prev && (b.prev.world === 'kids' || b.prev.tier !== b.tier)) ? b.carry : null;
     newWorld({ world: b.kids ? 'kids' : 'city', name, handle, emoji: b.emoji, hue: b.hue, from, to, seat, tier: b.kids ? 'nobody' : b.tier,
       interests: b.interests.length ? b.interests : boardInterests().slice(0, 2), dur: b.dur, carry });
     ui.board = null; ui.tab = 'home'; ui.stack.forEach(pg => pg.el && pg.el.remove()); ui.stack = []; ui.prevRevealed = 0; ui.homeKey = '';
@@ -1902,7 +1945,9 @@
     const likes = S.mine.reduce((a, id) => { const p = postIndex.get(id); return a + (p ? likesNow(p, t) - (S.liked[p.id] ? 1 : 0) : 0); }, 0);
     const mystery = c.correct ? `It was ${cul.name}. You called it ${c.calledAgo} before the reveal.`
       : S.accuse ? `It was ${cul.name}. You guessed ${C[S.accuse.id].name}.` : `It was ${cul.name}. You never made a call.`;
-    const f = S.flags, chips = (ST.recapChips ? ST.recapChips(f, S.dmSent || {}, S.flight.winner) : []).slice();
+    const open = {};
+    Object.values(S.dms).forEach(d => { if (d.choices) open[d.choices.dm] = true; });
+    const f = S.flags, chips = (ST.recapChips ? ST.recapChips(f, S.dmSent || {}, S.flight.winner, open) : []).slice();
     if (f.gamePick) chips.splice(chips.length ? chips.length - 1 : 0, 0, f.gamePick === S.flight.winner ? (W.kids ? 'Called the race' : 'Called the game') : (W.kids ? 'Cheered for ' + ST.game.names[f.gamePick] : 'Backed the wrong team'));
     const rels = Object.keys(S.rel || {}).filter(id => C[id]).sort((a, b) => relOf(a) - relOf(b));
     const rival = rels.length && relOf(rels[0]) <= -4 ? rels[0] : null, fan = rels.length && relOf(rels[rels.length - 1]) >= 4 ? rels[rels.length - 1] : null;
@@ -2034,6 +2079,7 @@
       case 'follow': S.following[d.who] = !S.following[d.who]; bump(d.who, S.following[d.who] ? 1.5 : -1.5); refreshOpen(); saveSoon(); break;
       case 'chat': openChat(d.who); break;
       case 'ai-start': if (AM.AI) { AM.AI.start(d.v).catch(() => {}); renderAiRow(); } break;
+      case 'ai-wake': if (AM.AI) { ui.confirmAi = false; AM.AI.resume(); renderAiRow(); } break;
       case 'ai-remove':
         if (!ui.confirmAi) { ui.confirmAi = true; renderAiRow(); break; }
         ui.confirmAi = false; AM.AI.remove().then(renderAiRow); break;

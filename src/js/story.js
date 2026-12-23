@@ -352,10 +352,12 @@ AM.STORY.welcome = [
 AM.STORY.game = { teams: ['herons', 'rockets'], names: { herons: 'Herons', rockets: 'Rockets' }, closesAt: 0.47, post: 's_game5' };
 AM.STORY.endingKey = f => (f.relayed ? (f.posted ? 'salty' : 'engaged') : (f.posted ? 'apart' : 'lastcall'));
 AM.STORY.endingLabel = 'Jade and Luca';
-AM.STORY.recapChips = (f, sent) => {
-  const out = [];
+// `open` marks the questions still waiting for an answer, so silence isn't recapped as a decision.
+AM.STORY.recapChips = (f, sent, winner, open) => {
+  const out = [], waiting = (open || {}).oh1;
   if (f.detective) out.push("Jade's detective"); else if (f.jadeHonest) out.push('Told Jade the truth');
-  if (sent.oh1) out.push(f.posted ? 'Posted the leak' : f.tookLeak ? 'Took the leak, deleted it' : 'Turned down the leak');
+  if (sent.oh1) out.push(f.posted ? 'Posted the leak' : f.tookLeak ? (waiting ? 'Sat on the leak' : 'Took the leak, deleted it')
+    : waiting ? 'Never answered Overheard' : 'Turned down the leak');
   if (sent.luca1) out.push(f.relayed ? "Carried Luca's message" : 'Stayed out of it');
   out.push('Biscuit made it home');
   return out;
