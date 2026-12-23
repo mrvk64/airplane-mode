@@ -75,8 +75,9 @@ In the installed app, Settings → AI replies downloads a small language model o
 - **Self-check:** after loading, the model answers "What is 2 plus 2?". If it answers wrongly twice, the GPU is
   computing it badly, so the model is deleted and Settings says so; no garbled line reaches the feed. No answer at
   all (a crash, or a minute of silence) means the browser took the GPU away, so the download is kept.
-- **Losing the GPU:** Android takes the GPU, or the whole page, when you switch apps. The model wakes up again from
-  storage once the app is back on screen (about 20 seconds on a Galaxy S24 Ultra), and replies wait for it. After
+- **Losing the GPU:** a short switch to another app keeps the AI awake (30 seconds away tested on a Galaxy S24 Ultra),
+  but Android can take the GPU, or the whole page, while the app is in the background. The model then wakes up again
+  from storage once the app is back on screen (about 20 seconds on that phone), and replies wait for it. After
   two tries in a row without a reply it stops, and Settings offers "Wake up", which needs no internet.
 - The screen stays on while the model downloads and loads (Screen Wake Lock), because a locked phone pauses
   the download.
