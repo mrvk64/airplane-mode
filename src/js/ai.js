@@ -118,6 +118,45 @@ window.AM = window.AM || {};
     } catch (e) { return 'silent'; } finally { clearTimeout(timer); }
   }
 
+  // The chip that writes the replies also draws the screen. Measured on a Galaxy S24 Ultra on 2026-12-24: the words
+  // come one at a time and hardly show, but the library hands the chip the whole prompt in one piece, and for almost
+  // four seconds the screen moved in jumps of 0.6 s. So the prompt goes in small sips, and after each one the screen
+  // gets a frame or two: [words a sip, frames after it].
+  //   8: 56 frames a second and no picture of a film lost, but 11 s a reply instead of 5. The usual way: the replies to
+  //      a post trickle in more slowly than that anyway.
+  //   32: 46 frames a second, 7 s a reply. For an answer somebody is waiting for, while no film or 3D picture is on.
+  //   everything at once: only where the phone is so slow that a reply would come too late to be used.
+  const SIPS = [[8, 2], [32, 1], [1e6, 0]], TOO_SLOW = 20000;
+  let sip = SIPS[0], hurry = 0, hides = 0;
+  AI.moving = () => false;   // the space world says when a film or a 3D picture is on
+  if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { hides++; });
+  // A hidden page draws no frames, so there it goes on by the clock.
+  const frame = () => new Promise(r => { const t = setTimeout(r, 120); requestAnimationFrame(() => { clearTimeout(t); r(); }); });
+  const breathe = async n => { for (let i = 0; i < n && document.visibilityState === 'visible'; i++) await frame(); };
+  // The library can take a prompt in pieces, but only its own build decides how big they are, it never waits between
+  // them, and it frees only the last piece's result. This reaches into the pinned version; if anything there looks
+  // different, everything stays as the library does it.
+  function takeSips(e) {
+    const all = e && e.loadedModelIdToPipeline, p = all && typeof all.values === 'function' ? Array.from(all.values())[0] : null;
+    if (!p || p.sips || typeof p.prefillStep !== 'function' || typeof p.embedAndForward !== 'function' || !p.device || typeof p.device.sync !== 'function' || !(p.prefillChunkSize > 64)) return;
+    const step = p.prefillStep, forward = p.embedAndForward, whole = p.prefillChunkSize;
+    let reading = false, last = null;
+    p.sips = true;
+    p.prefillStep = async function (...a) {
+      reading = true; last = null; this.prefillChunkSize = Math.min(whole, sip[0]);
+      try { return await step.apply(this, a); } finally { reading = false; last = null; this.prefillChunkSize = whole; }
+    };
+    p.embedAndForward = async function (data, n) {
+      if (!reading) return forward.call(this, data, n);
+      if (last) { const old = last; last = null; old.dispose(); }
+      const out = await forward.call(this, data, n);
+      await this.device.sync();
+      await breathe(sip[1]);
+      last = out;
+      return out;
+    };
+  }
+
   // Downloads the model the first time, then loads it onto the GPU. Calling it again reuses the same work.
   // `modelOverride` is for testing with a smaller model.
   AI.start = function (tier, modelOverride) {
@@ -145,6 +184,7 @@ window.AM = window.AM || {};
         initProgressCallback: r => { AI.progress = r.progress || 0; AI.detail = r.text || ''; emit(); }
       });
       AI.needsWifi = false;
+      takeSips(engine);
       set('loading', 'Checking the AI');
       // Two wrong answers before deleting anything: it is a big download, and there is no wifi on a plane.
       let check = await selfCheck();
@@ -191,32 +231,49 @@ window.AM = window.AM || {};
       pump();
     });
   };
+  // One reply, word by word, so the screen gets a frame after each. The loop must run to its end, even when the reply
+  // came too late to be used: the library lets nobody else in before the last piece has been fetched.
+  async function say(e, job, late) {
+    sip = SIPS[Math.min(2, hurry + (job.prio >= 3 && !AI.moving() ? 1 : 0))];
+    const out = await e.chat.completions.create({ messages: job.messages, max_tokens: job.opts.max || 70,
+      temperature: job.opts.temp || 0.9, top_p: 0.95, frequency_penalty: 0.4, stream: true, stream_options: { include_usage: true } });
+    const res = { text: '', why: '', prompt: 0, out: 0 };
+    for await (const part of out) {
+      const c = (part.choices && part.choices[0]) || {};
+      if (c.delta && c.delta.content) res.text += c.delta.content;
+      if (c.finish_reason) res.why = c.finish_reason;
+      if (part.usage) { res.prompt = part.usage.prompt_tokens || 0; res.out = part.usage.completion_tokens || 0; }
+      if (!late()) await breathe(1);
+    }
+    return res;
+  }
   async function pump() {
     if (busy || AI.state !== 'ready' || !engine || !pending.length) return;
     pending.sort((a, b) => b.prio - a.prio || a.at - b.at);
     const job = pending.shift();
     if (job.opts.stale && job.opts.stale()) { job.reject(new Error('stale')); setTimeout(pump, 0); return; }
     busy = true;
-    let timer = 0;
+    let timer = 0, late = false;
+    const e = engine, t0 = performance.now(), h0 = hides;
+    // Time the app spent in the background says nothing about the phone.
+    const pace = ms => { if (ms > TOO_SLOW && hides === h0) hurry = Math.min(2, hurry + 1); };
     try {
-      const t0 = performance.now();
-      const run = engine.chat.completions.create({ messages: job.messages, max_tokens: job.opts.max || 70,
-        temperature: job.opts.temp || 0.9, top_p: 0.95, frequency_penalty: 0.4 });
-      const timeout = new Promise((_, rej) => { timer = setTimeout(() => { try { engine.interruptGenerate(); } catch (e) { /* already done */ } rej(new Error('timeout')); }, TIMEOUT); });
-      const res = await Promise.race([run, timeout]);
-      const ms = performance.now() - t0, u = res.usage || {};
-      AI.stats.n++; AI.stats.ms += ms; AI.stats.out += u.completion_tokens || 0;
-      AI.stats.last = { ms: Math.round(ms), prompt: u.prompt_tokens || 0, out: u.completion_tokens || 0 };
+      const timeout = new Promise((_, rej) => { timer = setTimeout(() => { late = true; pace(TIMEOUT); try { e.interruptGenerate(); } catch (x) { /* already done */ } rej(new Error('timeout')); }, TIMEOUT); });
+      const res = await Promise.race([say(e, job, () => late), timeout]);
+      const ms = performance.now() - t0;
+      pace(ms);
+      AI.stats.n++; AI.stats.ms += ms; AI.stats.out += res.out;
+      AI.stats.last = { ms: Math.round(ms), prompt: res.prompt, out: res.out };
       restarts = 0;
       emit();
-      const choice = (res.choices && res.choices[0]) || {};
-      let text = ((choice.message && choice.message.content) || '').trim();
+      let text = res.text.trim();
       // Cut off by the length limit: keep the finished sentences only (none finished: the fallback posts).
-      if (choice.finish_reason === 'length') text = (text.match(/^[\s\S]*[.!?…]/) || [''])[0];
+      if (res.why === 'length') text = (text.match(/^[\s\S]*[.!?…]/) || [''])[0];
       job.resolve(text);
     } catch (err) {
       job.reject(err);
-      if (GPU_LOST.test(String((err && (err.message || err)) || ''))) recover();
+      // Not when it was turned off in the middle of a reply: then the engine is gone on purpose.
+      if (e === engine && GPU_LOST.test(String((err && (err.message || err)) || ''))) recover();
     } finally {
       clearTimeout(timer);
       busy = false;
@@ -231,8 +288,9 @@ window.AM = window.AM || {};
     const s = saved();
     dropPending('removed');
     holdScreen(false);
-    try { if (engine) await engine.unload(); } catch (e) { /* nothing loaded */ }
+    const old = engine;
     engine = null; loading = null;
+    try { if (old) await old.unload(); } catch (e) { /* nothing loaded */ }
     if (s && s.model) { try { const L = await loadLib(); await L.deleteModelAllInfoInCache(s.model); } catch (e) { /* already gone */ } }
     save(null);
     AI.tier = null; AI.model = null; AI.progress = 0; AI.needsWifi = true; restarts = 0;

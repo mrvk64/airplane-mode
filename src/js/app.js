@@ -659,15 +659,22 @@
     ['school', /school|teacher|\bclass\b|homework|recess|spelling/],
     ['family', /\b(mom|dad|mommy|daddy|mum|sister|brother|grandma|grandpa|nana|family|baby)\b/]
   ];
+  const STARS = /space|planet|rocket|\bmoons?\b|\bstars?\b|alien|astronaut|galax|nebula|comet|asteroid|satellite|\bufo\b|black hole|tentacle|\bmars\b|saturn|jupiter|gravity/;
+  const HERE = /dimension|universe|portal|wormhole|elsewhere|warp/;
   const SPACE_TOPICS = [
     ['sports', /gravball|spinners|yetis/],
-    ['space', /space|planet|rocket|\bmoons?\b|\bstars?\b|alien|astronaut|galax|nebula|comet|asteroid|satellite|\bufo\b|dimension|universe|portal|wormhole|black hole|elsewhere|tentacle|\bmars\b|saturn|jupiter|gravity|warp/]
+    ['space', new RegExp(STARS.source + '|' + HERE.source)]
   ];
+  // Out there "in this dimension" only means "here", and everybody mentions the moon. So whatever else a post is about
+  // comes before space: "the pancakes in this dimension" is about pancakes. How it is meant comes after it ("hot take:
+  // the moon is overrated"), unless space was only the place ("why is everyone in this dimension so rude").
+  const MEANT = { hottake: 2, greeting: 2, achievement: 2, complaint: 2, excited: 2, question: 4 };
+  const spaceOrder = low => { const at = STARS.test(low) ? 1 : 3, rank = k => (k === 'space' ? at : MEANT[k] || 0); return (a, b) => rank(a) - rank(b); };
   const BASE_TOPICS = [
     ['hottake', /hot take|unpopular opinion|overrated|underrated|fight me|controversial|said what i said|change my mind/],
     ['greeting', /^(hi+|hey+|hello|yo|sup|gm|good morning|good evening|hello world|first post)\b/],
-    ['plane', /plane|flight|flying|\bfly\b|seat|aisle|turbulence|pilot|captain|attendant|cabin|tray table|legroom|take ?off|landing|airport|\bgate\b|boarding|layover|jet ?lag|armrest|overhead bin|carry.?on|wifi/],
-    ['food', /food|snack|pretzel|peanut|meal|\beat|\bate\b|hungry|pizza|pasta|coffee|\btea\b|lunch|dinner|breakfast|chicken|sandwich|cookie|chips|wine|beer|cocktail|juice|soda|delicious|tasty|\byum/],
+    ['plane', /plane(?!t)|flight|flying|\bfly\b|seat|aisle|turbulence|pilot|captain|attendant|cabin|tray table|legroom|take ?off|landing|airport|\bgate\b|boarding|layover|jet ?lag|armrest|overhead bin|carry.?on|wifi/],
+    ['food', /food|snack|pretzel|peanut|meal|\beat|\bate\b|hungry|pizza|pasta|coffee|\btea\b|lunch|dinner|breakfast|brunch|dessert|chicken|sandwich|cookie|chips|wine|beer|cocktail|juice|soda|delicious|tasty|\byum|pancake|waffle|burger|\btacos?\b|burrito|noodle|ramen|sushi|\bsoups?\b|salad|\bcheese\b|\bbread\b|\btoast\b|bagel|muffin|dou?g?h?nut|\bcakes?\b|\bpies?\b|ice cream|chocolate|\bcandy\b(?! crush)|popcorn|\bcereal\b|\beggs?\b|\bbacon\b|\bfries\b/],
     ['view', /\bviews?\b|cloud|\bsky\b|sunset|sunrise|ocean|mountain|city lights|below us|out the window/],
     ['selfie', /selfie|outfit|fit check|ootd|my face|new hair|haircut|me rn|looking good/],
     ['pet', /\bdogs?\b|\bcats?\b|puppy|kitten|\bpets?\b|\bpup\b|doggo/],
@@ -708,6 +715,7 @@
     if (shot) out.push('overheard');
     if (tag && PHOTO_TOPIC[tag]) out.push(PHOTO_TOPIC[tag]);
     TOPICS.forEach(([k, rx]) => { if (rx.test(low) && !out.includes(k)) out.push(k); });
+    if (W.space && out.includes('space')) out.sort(spaceOrder(low));
     const nerve = nerves(text);
     if (nerve && !out.includes(nerve)) out.push(nerve);
     if (hasPhoto && !out.length) out.push('photo');
@@ -946,6 +954,10 @@
       .replace(new RegExp('["“”]?\\s*[-–—]\\s*(@[\\w.]+|' + reEsc(short(c)) + ')["“”]?\\s*$', 'i'), '').trim();
     t = t.replace(/(\s#\w+){2,}\s*$/, '').trim(); // a pile of hashtags at the end
     t = t.replace(/^(me|you|them|reply|response|answer)\s*:\s*/i, '').replace(/^(?:[\s.,…]|[;:](?=\s))+(?=\S)/, '');
+    // Reading the post out loud before the answer (You posted: "the pancakes are too fluffy" Oh, I'm glad ...): off it
+    // comes. You said "too fluffy" like it's a bad thing: that quote is part of the sentence and stays.
+    const aloud = t.match(/^(?:you|they|the passenger) (?:just )?(?:posted|said|wrote|asked|answered)\s*(:?)\s*["“]([^"”]+)["”][\s.,:;–—-]*/i);
+    if (aloud && bare(aloud[2]).length > bare(said).length * 0.6) { const rest = t.slice(aloud[0].length); if (aloud[1] || !rest || /^\p{Lu}/u.test(rest)) t = rest; }
     t = tidyQuotes(t);
     // An account with a tag of its own: take off whatever version the model wrote, so the bracket check below
     // only sees code-like junk, and put the real one back at the end.

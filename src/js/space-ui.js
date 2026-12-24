@@ -500,6 +500,8 @@ AM.SpaceUI = function (X) {
       else if (card) { ready(card, true); gag(card); talk(card); }
     } else { hush(); depth.stop(); if (v) v.pause(); }
   }
+  // While something moves on the screen, the AI writes more slowly and leaves the graphics chip to it (see ai.js).
+  if (AM.AI) AM.AI.moving = () => inSpace() && (playing || depth.on() || (!ui.stack.length && !!$('.clip video')));
   document.addEventListener('visibilitychange', () => { if (inSpace()) sync(); });
   document.addEventListener('pointerdown', e => {
     if (!playing || !cards[cur] || !e.target.closest) return;
