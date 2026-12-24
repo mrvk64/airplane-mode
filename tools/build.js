@@ -1,6 +1,8 @@
-// Builds Airplane Mode into single self-contained pages.
-//   dist/airplane-mode.html  the claude.ai artifact page (the viewer adds the document skeleton)
-//   dist/play.html           a standalone page that opens in any browser, even from a file
+// Builds Airplane Mode.
+//   artifact/airplane-mode.html  one self-contained page for claude.ai (the viewer adds the document skeleton).
+//                                Harbor City and Treetop Town only: the space art is too big to go inside a page.
+//   dist/                        the installable web app (GitHub Pages): the same page plus the space world, its
+//                                pictures and films (dist/space/), the manifest, icons and the offline worker
 // Usage: node tools/build.js
 const fs = require('fs');
 const path = require('path');
@@ -8,17 +10,31 @@ const vm = require('vm');
 
 const root = path.join(__dirname, '..');
 const src = p => fs.readFileSync(path.join(root, 'src', p), 'utf8');
-const JS_ALL = ['js/cast.js', 'js/content-feed.js', 'js/content-replies.js', 'js/content-tone.js', 'js/content-react.js', 'js/story.js', 'js/kids-story.js', 'js/kids-content.js', 'js/content-learn.js', 'js/art.js', 'js/faces.js', 'js/ai.js', 'js/app.js'];
-// Content files written in parallel may not exist yet; bundle whatever is there.
-const JS = JS_ALL.filter(f => fs.existsSync(path.join(root, 'src', f)));
-const missing = JS_ALL.filter(f => !JS.includes(f));
-if (missing.length) console.warn('Not bundled yet: ' + missing.join(', '));
+const crypto = require('crypto');
+const JS_ALL = ['js/cast.js', 'js/content-feed.js', 'js/content-replies.js', 'js/content-tone.js', 'js/content-react.js', 'js/story.js', 'js/kids-story.js', 'js/kids-content.js', 'js/content-learn.js', 'js/art.js', 'js/faces.js', 'js/ai.js'];
+const JS_SPACE = ['js/space-art.js', 'js/space-cast.js', 'js/space-story.js', 'js/space-feed.js', 'js/space-replies.js', 'js/space-tone.js', 'js/space-channels.js', 'js/space-depth.js', 'js/space-ui.js'];
+const JS_APP = 'js/app.js';
+
+// ---- the space pictures and films: hashed names, so a changed picture is a new file and an unchanged one is never fetched twice ----
+// Order matters: the page packs them in this order (the start screen first, then faces, pictures, wallpaper, the
+// channels' tall pictures v_ with their depths d_, films).
+const ART_DIR = path.join(root, 'site', 'space');
+const rank = n => ['t_', 'a_', 's_', 'w', 'p_', 'c_', 'd_', 'v_'].findIndex(x => n.startsWith(x)) * 2 + (n.endsWith('.mp4') ? 20 : 0);
+const artFiles = fs.readdirSync(ART_DIR).filter(f => /\.(webp|mp4)$/.test(f)).sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
+const ART = { base: 'space/', files: {}, sizes: {}, total: 0 };
+artFiles.forEach(f => {
+  const data = fs.readFileSync(path.join(ART_DIR, f)), ext = path.extname(f), stem = f.slice(0, -ext.length);
+  const name = ext === '.mp4' ? stem + '.mp4' : stem; // c_gleeb is the still, c_gleeb.mp4 the film
+  ART.files[name] = stem + '.' + crypto.createHash('sha256').update(data).digest('hex').slice(0, 8) + ext;
+  ART.sizes[name] = data.length;
+  ART.total += data.length;
+});
 
 // ---- check the content against the engine's rules before bundling ----
 const sandbox = { window: {}, console };
 sandbox.window = sandbox;
 vm.createContext(sandbox);
-JS.slice(0, -1).forEach(f => vm.runInContext(src(f), sandbox, { filename: f }));
+JS_ALL.concat(JS_SPACE.filter(f => !/space-(art|ui|depth)/.test(f))).forEach(f => vm.runInContext(src(f), sandbox, { filename: f }));
 const AM = sandbox.AM;
 const problems = [];
 const ids = new Set(AM.CAST.map(c => c.id));
@@ -40,20 +56,61 @@ Object.entries(AM.REPLIES.topics).forEach(([t, lines]) => lines.forEach(([tag]) 
   if (!voices.has(tag) && !ids.has(tag)) problems.push(`replies ${t}: unknown tag ${tag}`);
 }));
 ['followup', 'dm', 'dmHello'].forEach(k => AM.VOICES.forEach(v => { if (!(AM.REPLIES[k][v] || []).length) problems.push(`replies ${k}: no lines for ${v}`); }));
+checkSpace(AM.SPACE);
 if (problems.length) { console.error('Content problems:\n  ' + problems.join('\n  ')); process.exit(1); }
 
+// The space world has no Harbor City in it, every picture it names exists, and every voice has something to say.
+function checkSpace(X) {
+  const bad = m => problems.push('space: ' + m);
+  const here = new Set(X.CAST.map(c => c.id)), art = n => !!ART.files[n], voices_ = new Set(X.CAST.map(c => c.voice));
+  X.CAST.forEach(c => { ['a_', 'p_'].forEach(k => { if (!art(k + c.id)) bad(`no picture ${k}${c.id}`); }); if (c.banner && !art('s_' + c.banner)) bad(`banner ${c.banner}`); });
+  X.PLAYERS.forEach(p => { if (!art('a_' + p.id)) bad(`no picture for the player avatar ${p.id}`); });
+  const seen = new Set();
+  const post = (p, where) => {
+    if (seen.has(p.id)) bad(`${where} ${p.id} is used twice`); seen.add(p.id);
+    if (p.by.charAt(0) !== '{' && !here.has(p.by)) bad(`${where} ${p.id}: unknown author ${p.by}`);
+    if (p.scene && !art('s_' + p.scene)) bad(`${where} ${p.id}: no picture ${p.scene}`);
+    if (p.clip && !art('c_' + p.clip + '.mp4')) bad(`${where} ${p.id}: no film ${p.clip}`);
+    if (typeof p.text === 'object' && !p.variant) bad(`${where} ${p.id}: variant text without a variant key`);
+    (p.replies || []).forEach(r => { if (!here.has(r.by)) bad(`${where} ${p.id}: unknown reply author ${r.by}`); });
+  };
+  X.FEED.forEach(p => post(p, 'feed')); X.STORY.backlog.forEach(p => post(p, 'backlog')); X.STORY.beats.filter(b => b.post).forEach(b => post(b.post, 'story'));
+  X.STORY.beats.filter(b => b.dm).forEach(b => { if (!X.STORY.dms[b.dm]) bad(`beat dm ${b.dm} is not defined`); });
+  Object.values(X.STORY.dms).forEach(d => { if (!here.has(d.with)) bad(`dm with unknown ${d.with}`); });
+  const tagged = (lines, where) => { if (!lines || !lines.length) bad(`${where} is empty`); (lines || []).forEach(l => { if (!Array.isArray(l) || (!voices_.has(l[0]) && !here.has(l[0]))) bad(`${where}: unknown tag in ${JSON.stringify(l).slice(0, 70)}`); }); };
+  Object.keys(AM.REPLIES.topics).concat('space').forEach(t => tagged(X.REPLIES.topics[t], 'replies ' + t));
+  tagged(X.REPLIES.generic, 'generic');
+  ['snark', 'rage', 'unbothered', 'pileon', 'insult', 'nice', 'exit', 'makeup', 'rivalReply', 'friendReply', 'subtweet', 'shoutout', 'bait'].forEach(k => tagged(X.TONE[k], 'tone ' + k));
+  X.TONE.escalate.forEach((l, i) => tagged(l, 'escalate ' + i)); Object.entries(X.TONE.echo).forEach(([k, l]) => tagged(l, 'echo ' + k));
+  ['hurt', 'deflect', 'formal', 'pr'].forEach(k => tagged(X.REACT[k], 'react ' + k));
+  voices_.forEach(v => {
+    ['followup', 'dm', 'dmHello'].forEach(k => { if (!(X.REPLIES[k][v] || []).length) bad(`${k}: no lines for ${v}`); });
+    ['dmSnark', 'dmRage', 'dmNice'].forEach(k => { if (!(X.TONE[k][v] || []).length) bad(`${k}: no lines for ${v}`); });
+    if (!X.REACT.style[v]) bad(`no reaction style for ${v}`);
+  });
+  const nums = new Set();
+  const needTall = new Set(X.DIAL.scenes.concat(...X.CHANNELS.filter(c => !c.film).map(c => c.scenes || [c.scene || 'nebula'])));
+  needTall.forEach(n => ['v_', 'd_'].forEach(k => { if (!art(k + n)) bad(`channels: no tall picture ${k + n}`); }));
+  X.CHANNELS.forEach(c => { if (c.film && !art('c_' + c.film + '.mp4')) bad(`channel ${c.id}: no film ${c.film}`); if (c.scene && !art('s_' + c.scene)) bad(`channel ${c.id}: no picture ${c.scene}`);
+    if (!c.scripts || !c.scripts.length) bad(`channel ${c.id} has no script`); if (nums.has(c.no)) bad(`channel number ${c.no} is used twice`); nums.add(c.no); });
+  const all = JSON.stringify([X.CAST, X.FEED, X.REPLIES, X.TONE, X.REACT, X.CHANNELS, X.PLAYERS, X.STORY]).replace(X.STORY.world.startRegular, '');   // the start screen names the other world
+  (all.match(/harbor city|overheard hc|\bferri'?s?\b|\bbiscuit\b|\bmoe'?s\b|rick and morty|\bmorty\b|interdimensional cable|portal gun|schwifty|plumbus|undefined/gi) || []).forEach(w => bad('should not mention ' + w));
+}
+
 // ---- bundle ----
-const css = src('app.css');
-let js = JS.map(f => `/* ---- ${f} ---- */\n` + src(f)).join('\n');
-new vm.Script(js, { filename: 'bundle.js' }); // throws on a syntax error
-js = js.replace(/<\/script/gi, '<\\/script');
+const bundle = (files, before = '') => {
+  const js = before + files.map(f => `/* ---- ${f} ---- */\n` + src(f)).join('\n');
+  new vm.Script(js, { filename: 'bundle.js' }); // throws on a syntax error
+  return js.replace(/<\/script/gi, '<\\/script');
+};
+const css = src('app.css'), cssAll = css + '\n' + src('space.css');
 
 const fonts = `<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&display=swap">`;
-const body = `<div id="app"></div>\n<script>\n${js}\n</script>\n`;
+const body = js => `<div id="app"></div>\n<script>\n${js}\n</script>\n`;
 
-const artifact = `<title>Airplane Mode</title>\n${fonts}\n<style>\n${css}\n</style>\n${body}`;
+const artifact = `<title>Airplane Mode</title>\n${fonts}\n<style>\n${css}\n</style>\n${body(bundle(JS_ALL.concat(JS_APP)))}`;
 
 // The standalone page repeats the small reset the artifact viewer adds, so both behave the same. It is the
 // installable web app: it links the manifest and registers the service worker (the artifact never does).
@@ -80,18 +137,18 @@ img { max-width: 100%; }
 [hidden] { display: none !important; }
 </style>
 <style>
-${css}
+${cssAll}
 </style>
 </head>
 <body>
-${body}<script>if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) { try { navigator.serviceWorker.register('sw.js').catch(function () {}); } catch (e) {} }</script>
+${body(bundle(JS_ALL.concat(JS_SPACE, JS_APP), `window.AM = window.AM || {};\nAM.SPACE_ART = ${JSON.stringify(ART)};\n`))}<script>if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) { try { navigator.serviceWorker.register('sw.js').catch(function () {}); } catch (e) {} }</script>
 </body>
 </html>
 `;
 
 // ---- write the outputs ----
 //   artifact/airplane-mode.html   the claude.ai artifact page (not deployed)
-//   dist/                          the GitHub Pages site: index.html, sw.js, manifest, icons
+//   dist/                          the GitHub Pages site: index.html, sw.js, manifest, icons, space/
 const out = (...p) => path.join(root, ...p);
 fs.mkdirSync(out('artifact'), { recursive: true });
 fs.writeFileSync(out('artifact', 'airplane-mode.html'), artifact);
@@ -103,16 +160,23 @@ fs.copyFileSync(out('site', 'manifest.webmanifest'), out('dist', 'manifest.webma
 const icons = fs.readdirSync(out('site', 'icons')).filter(f => f.endsWith('.png'));
 icons.forEach(f => fs.copyFileSync(out('site', 'icons', f), out('dist', 'icons', f)));
 // The worker's version is a hash of everything it caches, so each real change ships as a new worker.
-const hash = require('crypto').createHash('sha256').update(standalone).update(fs.readFileSync(out('site', 'manifest.webmanifest')));
+const hash = crypto.createHash('sha256').update(standalone).update(fs.readFileSync(out('site', 'manifest.webmanifest')));
 icons.forEach(f => hash.update(fs.readFileSync(out('site', 'icons', f))));
 const version = 'b' + hash.digest('hex').slice(0, 12);
 const sw = fs.readFileSync(out('site', 'sw.js'), 'utf8');
 const precached = (sw.match(/'\.\/icons\/[^']+'/g) || []).map(s => s.slice(9, -1));
 const missingIcons = precached.filter(f => !icons.includes(f));
 if (missingIcons.length) { console.error('sw.js precaches icons that do not exist: ' + missingIcons.join(', ')); process.exit(1); }
-fs.writeFileSync(out('dist', 'sw.js'), sw.replace("const VERSION = '__VERSION__';", "const VERSION = '" + version + "';"));
+const first = ['t_harbor', 't_elsewhere'].filter(n => ART.files[n]).map(n => './space/' + ART.files[n]);
+if (!sw.includes('const ART_FIRST = [];')) { console.error('sw.js: ART_FIRST is gone'); process.exit(1); }
+fs.writeFileSync(out('dist', 'sw.js'), sw.replace("const VERSION = '__VERSION__';", "const VERSION = '" + version + "';")
+  .replace('const ART_FIRST = [];', 'const ART_FIRST = ' + JSON.stringify(first) + ';'));
+fs.mkdirSync(out('dist', 'space'), { recursive: true });
+artFiles.forEach(f => { const ext = path.extname(f), stem = f.slice(0, -ext.length); fs.copyFileSync(path.join(ART_DIR, f), out('dist', 'space', ART.files[ext === '.mp4' ? stem + '.mp4' : stem])); });
 
 const kb = n => (Buffer.byteLength(n) / 1024).toFixed(0) + ' KB';
 console.log(`Built artifact/airplane-mode.html (${kb(artifact)}) and the Pages site in dist/ (index.html ${kb(standalone)}, ${icons.length} icons, worker ${version}).`);
 console.log(`Content: ${AM.CAST.length} accounts, ${AM.FEED.length} feed posts, ${allStory.length} story posts, ` +
   `${Object.values(AM.REPLIES.topics).reduce((a, l) => a + l.length, 0)} reply lines.`);
+console.log(`Space: ${AM.SPACE.CAST.length} accounts, ${AM.SPACE.FEED.length} feed posts, ${AM.SPACE.STORY.backlog.length + AM.SPACE.STORY.beats.filter(b => b.post).length} story posts, ` +
+  `${AM.SPACE.CHANNELS.length} channels, ${artFiles.length} pictures and films (${(ART.total / 1048576).toFixed(1)} MB).`);

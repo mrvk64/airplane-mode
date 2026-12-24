@@ -83,7 +83,9 @@ AM.KIDS.STORY = {
     // Not plain "acorn" or "paws": the relay teams are Team Acorn and Team Pinecone, so "Go Team Acorn!"
     // should get relay replies, and "my dog has muddy paws" should get pet replies, not mystery ones.
     mysteryRx: 'golden acorn|the acorn(?!s)|mystery|mysterypaws|clue|detective|who took|borrow|suspect',
-    interests: ['animals', 'food', 'art', 'jokes', 'space', 'sports', 'music', 'games', 'nature', 'science']
+    interests: ['animals', 'food', 'art', 'jokes', 'space', 'sports', 'music', 'games', 'nature', 'science'],
+    was: 'Mystery Paws was {who}', unmasked: 'Mystery Paws unmasked',
+    learnHost: 'olive', learnLead: 'Did you know? '
   },
 
   roles: { bramble: 'Bear baker', bongo: 'Monkey drummer', hazel: 'Hedgehog gardener', clover: 'Bunny artist' },

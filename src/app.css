@@ -178,7 +178,7 @@ svg { display: block; }
 .tab { position: relative; height: 100%; display: grid; place-items: center; color: var(--muted); }
 .tab svg { width: 25px; height: 25px; }
 .tab[aria-current="page"] { color: var(--ink); }
-.tab .dot { position: absolute; top: 9px; left: calc(50% + 6px); min-width: 17px; height: 17px; padding: 0 5px; border-radius: 9px;
+.tab .dot { position: absolute; top: 9px; left: calc(50% + 4px); min-width: 7px; height: 17px; padding: 0 5px; border-radius: 9px;
   background: var(--like); color: #FFFFFF; font-size: 11px; font-weight: 700; line-height: 17px; text-align: center; border: 2px solid var(--surface); box-sizing: content-box; }
 .tab-post span { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--accent-ink);
   box-shadow: 0 4px 14px color-mix(in srgb, var(--accent) 45%, transparent); }
@@ -478,7 +478,7 @@ svg { display: block; }
 .topbar #me-btn { justify-self: start; }
 .top-right { display: flex; justify-content: flex-end; }
 .icon-btn.bell { position: relative; }
-.icon-btn .dot { position: absolute; top: 3px; right: 1px; min-width: 17px; height: 17px; padding: 0 5px; border-radius: 9px; background: var(--like); color: #FFFFFF;
+.icon-btn .dot { position: absolute; top: 1px; left: 20px; min-width: 7px; height: 17px; padding: 0 5px; border-radius: 9px; background: var(--like); color: #FFFFFF;
   font-size: 11px; font-weight: 700; font-style: normal; line-height: 17px; text-align: center; border: 2px solid var(--surface); box-sizing: content-box; }
 @media (max-width: 400px) { .wordmark { font-size: 16px; letter-spacing: 0.08em; gap: 6px; } .wordmark .glyph { width: 24px; height: 24px; } }
 

@@ -4,18 +4,27 @@
 (function () {
   'use strict';
 
-  const APP_VERSION = '0.3.4';
+  const APP_VERSION = '0.4.0';
   const MIN = 60000;
   const KEY = 'airplane-mode/v1';
 
   // ---------- worlds ----------
-  // Harbor City (grown-ups) and Treetop Town (kids) share this engine; everything world-specific is
-  // read through these variables, which useWorld() points at the active world.
-  let W, C, R, FEED, ST, CAST, SUSPECTS, NO_REPLY, ROLE, SIG, TOPICS, T;
-  function useWorld(kind) {
-    const kids = kind === 'kids' && !!AM.KIDS;
-    const src = kids ? AM.KIDS : { CAST: AM.CAST, FEED: AM.FEED, REPLIES: AM.REPLIES, STORY: AM.STORY };
-    W = { kind: kids ? 'kids' : 'city', kids };
+  // Harbor City (grown-ups), Treetop Town (kids) and the Elsewhere (space) share this engine; everything
+  // world-specific is read through these variables, which useWorld() points at the active world.
+  let W, C, R, FEED, ST, CAST, SUSPECTS, NO_REPLY, ROLE, SIG, TOPICS, T, REACT, BRAIN, BEAT_ORDER;
+  const worldKind = k => (k === 'kids' && AM.KIDS ? 'kids' : k === 'space' && AM.SPACE ? 'space' : 'city');
+  const worldData = k => (k === 'kids' ? AM.KIDS : k === 'space' ? AM.SPACE
+    : { CAST: AM.CAST, FEED: AM.FEED, REPLIES: AM.REPLIES, STORY: AM.STORY, TONE: AM.TONE, REACT: AM.REACT, AI: CITY_AI });
+  // A guess at the mystery: "it's definitely Zib", "I blame Brock", "Vanta did it". The name alone is no guess.
+  function guessRx(ids) {
+    const who = '(?:@|dj |captain |countess )?(?:' + ids.map(id => reEsc(id) + '|' + reEsc(short(C[id]).toLowerCase())).join('|') + ')\\b';
+    return "\\b(?:it[’']?s|it is|it was|is it|was it|must be|has to be|got to be|gotta be|could be)(?: (?:definitely|probably|totally|obviously|clearly|maybe|surely|really|just|always))* " + who +
+      '|\\b(?:my guess is|i guess|i bet on|i suspect|i accuse|i blame|i vote|i vote for|blame) ' + who +
+      '|\\b' + who + ' (?:has it|has the|did it|took it|is it|is guilty|is the one|is behind|is lying|is suspicious|is sus)\\b';
+  }
+  function useWorld(k) {
+    const kind = worldKind(k), src = worldData(kind);
+    W = { kind, kids: kind === 'kids', space: kind === 'space' };
     CAST = src.CAST;
     C = {};
     CAST.forEach(c => { C[c.id] = c; });
@@ -26,8 +35,11 @@
     NO_REPLY = new Set(ST.noReply || ['overheard']);
     ROLE = ST.roles || {};
     SIG = new RegExp('\\s*(' + SUSPECTS.map(id => C[id].suspect.emoji).join('|') + ')', 'g');
-    TOPICS = [['overheard', new RegExp(ST.world.mysteryRx, 'i')]].concat(kids ? KID_TOPICS : [], BASE_TOPICS);
-    T = kids ? null : AM.TONE || null;
+    TOPICS = [['overheard', new RegExp(ST.world.mysteryRx + '|' + guessRx(SUSPECTS), 'i')]].concat(W.kids ? KID_TOPICS : W.space ? SPACE_TOPICS : [], BASE_TOPICS);
+    T = W.kids ? null : src.TONE || null;      // no tone reading, arguments or AI in the kids' town
+    REACT = W.kids ? null : src.REACT || null;
+    BRAIN = src.AI || CITY_AI;
+    BEAT_ORDER = null;                         // every world has its own story
   }
   const TIERS = {
     nobody: { label: 'Nobody', followers: 87, note: 'every like counts' },
@@ -64,6 +76,7 @@
     trophy: sv('<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8M10 17h4"/>'),
     bulb: sv('<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V17h5v-1.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>'),
     star: sv('<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>'),
+    tv: sv('<rect x="3" y="8" width="18" height="12" rx="2.5"/><path d="m8 3 4 5 4-5"/><path d="M17 12v.01M17 16v.01"/>'),
     brush: sv('<path d="M14 4l6 6-9 9H5v-6z"/><path d="M12 6l6 6"/>'),
     undo: sv('<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>'),
     lock: sv('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'),
@@ -81,6 +94,7 @@
   const rand = (a, b) => a + Math.random() * (b - a);
   const pick = (arr, r) => arr[Math.floor((r ? r() : Math.random()) * arr.length)];
   const first = name => String(name).split(' ')[0];
+  const short = c => (c && c.short) || first(c ? c.name : '');   // "DJ Wub-9" is Wub, not DJ
   const ease = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
   const trimText = (s, n) => (s.length > n ? s.slice(0, n - 1).trimEnd() + '…' : s);
   function shuffle(arr, r) {
@@ -157,8 +171,8 @@
     const to = S.player.to && S.player.to !== 'AWAY' ? S.player.to : 'your destination';
     return {
       name: first(S.player.name), handle: S.player.handle, seat: S.player.seat, to,
-      culprit: first(cul.name), culpritName: first(cul.name), culpritHandle: cul.handle,
-      decoy1: f.decoy1, decoy1Name: first(C[f.decoy1].name), decoy2Name: first(C[f.decoy2].name),
+      culprit: short(cul), culpritName: short(cul), culpritHandle: cul.handle,
+      decoy1: f.decoy1, decoy1Name: short(C[f.decoy1]), decoy2Name: short(C[f.decoy2]),
       correct: !!(S.accuse && S.accuse.id === f.culprit),
       calledAgo: S.accuse && S.revealT ? fmtDur(Math.max(1000, S.revealT - S.accuse.t)) : '',
       vk: { culprit: f.culprit, decoy1: f.decoy1, winner: f.winner, case: cul.suspect.lower ? 'lower' : 'proper', ending: ST.endingKey(S.flags) }
@@ -167,19 +181,21 @@
   function fill(text, c) { c = c || ctx(); return String(text).replace(/\{(\w+)\}/g, (m, k) => (c[k] != null ? c[k] : m)); }
   // The suspects' signature emoji are mystery clues; scrub them from everyone else's written lines.
   const scrub = s => String(s).replace(SIG, '');
+  // For those who never use capitals, except to shout: lines shared between characters are fitted to that.
+  const small = s => String(s).replace(/[A-Za-z']+/g, w => (w.length > 1 && w === w.toUpperCase() ? w : w.toLowerCase()));
   // Suspects (and Overheard, written by whichever suspect runs it) always type the same way.
   function style(by, text) {
     const sid = by === 'overheard' ? S.flight.culprit : by;
     const c = C[sid];
-    if (!c || !c.suspect) return text;
+    if (!c || !c.suspect) return c && c.lower ? small(text) : text;
     let out = String(text).replace(SIG, ' ').trim();
     if (c.suspect.lower) out = out.toLowerCase();
     return out + ' ' + c.suspect.emoji;
   }
   function author(id) {
     if (id === 'me') return { id, name: S.player.name, handle: S.player.handle, emoji: S.player.emoji, hue: S.player.hue, verified: false };
-    const c = C[id] || C.kai;
-    return { id, name: c.name, handle: c.handle, emoji: c.emoji, hue: c.hue, verified: c.verified, anon: id === 'overheard' };
+    const c = C[id] || CAST[0];
+    return { id, name: SP && W.space ? SP.nameOf(c) : c.name, handle: c.handle, emoji: c.emoji, hue: c.hue, verified: c.verified, short: c.short, anon: id === 'overheard' };
   }
   function ohFollowers(t) {
     const p = progress(t);
@@ -210,7 +226,7 @@
       if (kind === 'feed') rt = scrub(rt);
       return { id: id + 'r' + i, by: rp.by, t: t + gap * (0.6 + i * 0.9 + r() * 0.5), text: style(rp.by, rt), likes: Math.round(likes * (0.01 + r() * 0.08)) };
     });
-    return { id, by, t, text, scene: def.scene || null, seed, likes, poll: def.poll || null, pollId: def.pollId || null,
+    return { id, by, t, text, scene: def.scene || null, clip: def.clip || undefined, seed, likes, poll: def.poll || null, pollId: def.pollId || null,
       live: !!def.live, replies, tags: def.tags || [], vibe: def.vibe || null };
   }
   function likesNow(p, t) {
@@ -251,15 +267,15 @@
   }
   // Now and then the feed carries a fact from the Learn deck, with a link to the tab.
   function learnPost(t) {
-    const host = W.kids ? 'olive' : 'hcnow';
-    if (!C[host]) return false;
+    const w = ST.world, host = w.learnHost;
+    if (!host || !C[host]) return false;
     S.learnPosted = S.learnPosted || {};
-    const pool = AM.LEARN.filter(c => c.type === 'fact' && (!W.kids || c.kids) && !S.learnPosted[c.id]);
+    const pool = AM.LEARN.filter(c => c.type === 'fact' && (!W.kids || c.kids) && (!w.learnCat || c.cat === w.learnCat) && !S.learnPosted[c.id]);
     if (!pool.length) return false;
     const c = pick(pool);
     S.learnPosted[c.id] = 1;
     const id = 'lp' + (++S.seq), seed = AM.hash(id + S.flight.seed);
-    addPost({ id, by: host, t, text: W.kids ? 'Fun fact! ' + (c.kid || c.fact) : 'Did you know? ' + c.fact, seed, likes: baseLikes(host, AM.rng(seed)), replies: [], tags: [], learnId: c.id });
+    addPost({ id, by: host, t, text: w.learnLead + (W.kids ? c.kid || c.fact : c.fact), seed, likes: baseLikes(host, AM.rng(seed)), replies: [], tags: [], learnId: c.id });
     return true;
   }
   // Now and then a slot goes to someone with feelings about the player: rivals subtweet or bait, fans shout out.
@@ -292,14 +308,14 @@
     const start = Date.now(), duration = b.dur * MIN;
     S = {
       v: 1, skew: 0, world: W.kind, rel: {}, argue: {}, learned: {}, quiz: {}, blocked: {}, insults: {}, apologized: {}, lastRivalT: 0,
-      player: { name: b.name, handle: b.handle, emoji: b.emoji, hue: b.hue, from: b.from, to: b.to, seat: b.seat, tier: b.tier,
+      player: { name: b.name, handle: b.handle, emoji: b.emoji, alien: b.alien || null, hue: b.hue, from: b.from, to: b.to, seat: b.seat, tier: b.tier,
         interests: b.interests, startFollowers: b.carry != null ? b.carry : TIERS[b.tier].followers, own: 1 },
       flight: { start, duration, minutes: b.dur, seed, culprit, decoy1: others[0], decoy2: others[1], winner: pick(ST.game.teams, r),
         no: 'AM ' + (100 + (seed % 900)) },
       algo: 'balanced', flags: {}, accuse: null, revealT: 0, fired: {}, dmSent: {}, posts: [], slots: [], slotIdx: 0, usedFeed: [],
       revealedUntil: start, liked: {}, reposted: {}, polls: {}, notifs: [], seenNotifT: start, dms: {}, following: {}, followedBy: {},
       mine: [], stats: { posts: 0, repliesGot: 0 }, bonus: 0, lastF: 0, lastFT: 0, queue: [], usedLines: {}, seq: 0,
-      landed: false, wrapped: false, sound: true
+      landed: false, wrapped: false, sound: true, sawSpace: 1
     };
     S.lastF = S.player.startFollowers;
     reindex();
@@ -307,7 +323,7 @@
     FEED.filter(d => d.early).forEach(d => { S.usedFeed.push(d.id); addPost(instantiate(d, start - rand(6, 420) * MIN, 'feed')); });
     const n = Math.round(clamp(40 + b.dur * 0.6, 40, 420));
     for (let i = 0; i < n; i++) S.slots.push(start + ((i + 0.3 + r() * 0.4) / n) * 0.985 * duration);
-    addNotif({ t: start, type: 'flight', html: `Welcome aboard, <b>${esc(first(b.name))}</b>. Your feed is packed for a ${esc(fmtFlight(b.dur))} flight. Everyone here is AI and make-believe, and nothing you post leaves this phone.` });
+    addNotif({ t: start, type: 'flight', html: `Welcome aboard, <b>${esc(first(b.name))}</b>. Your feed is packed for a ${esc(fmtFlight(b.dur))} flight${W.space ? ' through every other dimension' : ''}. Everyone here is AI and make-believe, and nothing you post leaves this phone.` });
     ST.welcome.forEach((m, i) => schedule({ t: start + 4000 + i * 3500, kind: 'dm', who: m.who, text: m.text }));
     if (!W.kids && AM.AI && AM.AI.supported() && !AM.AI.installed()) {
       addNotif({ t: start + 1, type: 'flight', html: '<b>New: AI replies.</b> Characters can read what you write and answer it, with no internet. Download it once on wifi in Settings.', go: { settings: true } });
@@ -316,7 +332,6 @@
   }
 
   // ---------- the clock ----------
-  let BEAT_ORDER = null;
   function tick() {
     if (!S) return;
     const t = now();
@@ -340,6 +355,7 @@
     if (!S.landed && progress(t) >= 1) { S.landed = true; changed = true; }
     if (S.landed && !S.wrapped && !ui.board) { S.wrapped = true; changed = true; setTimeout(showWrapped, 1500); }
     updateStrip(t); updateNewPill(t); updateCounts(t); updateBadges();
+    if (W.space) SP.tick(t);
     if (changed) { refreshOpen(); saveSoon(); }
   }
   function startTicking() {
@@ -359,6 +375,7 @@
     }
     if (b.notify) addNotif({ t: bt, type: b.notify.icon, html: esc(b.notify.text), go: { profile: 'overheard' } });
     if (b.dm && !S.dmSent[b.dm]) startStoryDm(b.dm, bt);
+    if (b.fx && fresh && W.space) SP.fx(b.fx);
     if (b.post && (!b.post.when || b.post.when(S.flags, ctx()))) {
       addPost(instantiate(b.post, bt, 'story'));
       if (b.reveal) onReveal(bt, fresh);
@@ -367,16 +384,18 @@
   }
   function onReveal(bt, fresh) {
     S.revealT = bt;
-    const c = ctx(), cul = C[S.flight.culprit];
+    const c = ctx(), cul = C[S.flight.culprit], w = ST.world;
+    const was = who => esc(w.was || 'Overheard was {who}').replace('{who}', who);
     let html;
     if (c.correct) {
       const gain = Math.max(60, Math.round(followersNow(bt) * 0.25));
       S.bonus += gain;
-      html = `<b>You called it.</b> Overheard was ${esc(cul.name)}, and you knew ${esc(c.calledAgo)} before the reveal. +${fmtNum(gain)} followers.`;
-    } else if (S.accuse) html = `Overheard was <b>${esc(cul.name)}</b>. You guessed ${esc(C[S.accuse.id].name)}.`;
-    else html = `Overheard was <b>${esc(cul.name)}</b>. You never made a call.`;
+      html = W.kids ? `<b>You called it!</b> ${was(esc(cul.name))}, and you knew ${esc(c.calledAgo)} before anyone else.`
+        : `<b>You called it.</b> ${was(esc(cul.name))}, and you knew ${esc(c.calledAgo)} before the reveal. +${fmtNum(gain)} followers.`;
+    } else if (S.accuse) html = `${was('<b>' + esc(cul.name) + '</b>')}. You guessed ${esc(C[S.accuse.id].name)}.`;
+    else html = `${was('<b>' + esc(cul.name) + '</b>')}. You never made a call.`;
     addNotif({ t: bt + 1, type: 'mystery', html, go: { profile: 'overheard' } });
-    if (fresh) toast({ who: 'overheard', title: 'Overheard unmasked', text: html.replace(/<[^>]+>/g, ''), go: { profile: 'overheard' } });
+    if (fresh) toast({ who: 'overheard', title: w.unmasked || 'Overheard unmasked', text: html.replace(/<[^>]+>/g, ''), go: { profile: 'overheard' } });
   }
   function resolveGame(bt) {
     const pick_ = S.flags.gamePick, w = S.flight.winner, team = esc(ST.game.names[w]), go_ = { post: ST.game.post };
@@ -430,26 +449,72 @@
     const low = text.toLowerCase(), c = C[who], v = c.voice;
     const aboutOH = TOPICS[0][1].test(low) || /secret|leak|\btea\b|clue/.test(low);
     const tone = T ? detectTone(text, true) : null;
-    if (T && AM.REACT && tone === 'insult' && who !== 'overheard') return Object.assign(reactToInsult(who, hostility(text, true)), { styled: true });
+    if (REACT && tone === 'insult' && who !== 'overheard') return Object.assign(reactToInsult(who, hostility(text, true)), { styled: true });
     const accused = c.suspect && !S.revealT && (aboutOH || ACCUSE.test(low));
     const scripted = who === 'overheard' || accused;
     if (tone && who !== 'overheard') bump(who, { rage: -1, snark: -1, nice: 1.5 }[tone]);
+    // Somebody is nervous: one of our own lines answers, comfort is nothing to leave to a small AI.
+    const scared = who !== 'overheard' && tone !== 'snark' && classify(text)[0] === 'nervous';
+    if (scared) { const calm = calmLine(who); if (calm) return { text: calm, kind: null }; }
     let pool;
     if (who === 'overheard') pool = S.revealT ? (ST.overheardRetired || ST.overheardDm) : ST.overheardDm;
     else if (accused) pool = ST.suspectDm[who];
     else if (T && (tone === 'snark' || tone === 'insult') && (T.dmSnark[v] || []).length) pool = T.dmSnark[v];
     else if (T && tone === 'rage' && (T.dmRage[v] || []).length) pool = T.dmRage[v];
     else if (T && tone === 'nice' && (T.dmNice[v] || []).length) pool = T.dmNice[v];
-    else if (aboutOH && !S.revealT && R.dmOverheard.length) pool = R.dmOverheard;
+    else if (aboutOH && !S.revealT && R.dmOverheard.length) {
+      return { text: dmLine('overheard', who) || dmLine('overheard', v) || fitLine(who, pickFresh(R.dmOverheard, 'dm')), kind: tone || 'dm' };
+    }
     else if (/^\s*(hi+|hey+|hello|yo|sup|hiya|howdy|gm|good (morning|evening|afternoon))\b/.test(low) && (R.dmHello[v] || []).length) pool = R.dmHello[v];
-    else pool = (R.dm[v] || []).length ? R.dm[v] : ['haha wait tell me more', 'ok but are you on a plane right now'];
-    return { text: pickFresh(pool, 'dm' + who), kind: scripted ? null : tone || 'dm' };
+    else {
+      pool = (R.dm[v] || []).length ? R.dm[v] : ['haha wait tell me more', 'ok but are you on a plane right now'];
+      const own = dmAbout(who, text);
+      if (own) return { text: own, kind: tone || 'dm', hello: pick(pool) };
+      if (dmOf(who).msgs.filter(m => m.from === 'me').length > 1) { const on = pool.filter(x => !DM_OPENER.test(x)); if (on.length) pool = on; }
+    }
+    return { text: pickFresh(pool, 'dm' + who), kind: scripted ? null : scared ? 'calm' : tone || 'dm' };
+  }
+  // The lines about the mystery that anybody could say, written the way this one writes.
+  function fitLine(who, x) {
+    if (BRAIN.tags[who]) return BRAIN.tags[who] + (W.space ? x.toUpperCase() : x.charAt(0).toUpperCase() + x.slice(1)).replace(/([^.!?"])$/, '$1.');
+    if (!W.space || C[who].lower) return x;
+    if (who === 'gleeb') return x.toUpperCase().replace(/[.!?]?$/, '!');
+    const names = new RegExp('(^|[.!?] )[a-z]|\\b(?:' + SUSPECTS.join('|') + ')\\b', 'g');
+    return x.replace(names, m => m.replace(/[a-z]/, ch => ch.toUpperCase())).replace(/([^.!?])$/, '$1.') + (who === 'edna' ? ' Love, Edna' : '');
+  }
+  // What this character has to say about the subject, in their own words: food, sleep, a dead battery. The broad
+  // subjects come last ("I can't sleep on this plane" is about sleep) and sadness comes first ("I miss my dog" wants
+  // comfort, not a dog joke). Lines about a post or a picture stay public.
+  const DM_RANK = { nervous: -2, sad: -1, plane: 1, complaint: 1, excited: 1, question: 2 }, dmRank = k => DM_RANK[k] || 0;
+  function dmAbout(who, text) {
+    const about = classify(text).filter(k => !['overheard', 'generic', 'greeting', 'photo'].includes(k)).sort((a, b) => dmRank(a) - dmRank(b));
+    for (const k of about) for (const tag of [who, C[who].voice]) { const x = dmLine(k, tag); if (x) return x; }
+    return null;
+  }
+  const DM_OPENER = /^(\[[^\]]+\] )?(omg |oh,? )?(hi+|hello|hey there)\b|\bhello\.?$|surprise in my inbox|slide into my dms|\byou messaged\b|gave you this number|reached my inbox|who's this\?|hello valued/i;   // only at the start of a chat
+  const DM_PUBLIC = /\b(post(s|ed|ing)?|timeline|thread|repl(y|ies)|caption|photo|pics?|this app|this picture|the picture)\b/i;
+  function dmLine(topic, tag) {
+    const opts = poolFor(topic).filter(([g, x]) => g === tag && !S.usedLines[AM.hash(x)] && !DM_PUBLIC.test(x));
+    if (!opts.length) return null;
+    const x = pick(opts)[1]; S.usedLines[AM.hash(x)] = 1; return x;
+  }
+  // Comfort for a nervous passenger: their own words first (one they already said in public will do, better twice
+  // than a joke), then the lines that suit everybody, then all of it again.
+  function calmLine(who) {
+    const v = C[who].voice, once = x => AM.hash('dm' + who + x);
+    const rank = ([g, x]) => (S.usedLines[AM.hash(x)] ? 2 : 0) + (g === who ? 0 : 1);
+    const own = shuffle(poolFor('nervous').filter(([g, x]) => (g === who || g === v) && !S.usedLines[once(x)])).sort((a, b) => rank(a) - rank(b));
+    if (own.length) { const x = own[0][1]; S.usedLines[AM.hash(x)] = S.usedLines[once(x)] = 1; return x; }
+    const all = R.dmCalm || [], left = all.filter(x => !S.usedLines[once(x)]);
+    if (!all.length) return null;
+    const x = pick(left.length ? left : all); S.usedLines[once(x)] = 1;
+    return !W.space && /^[a-z]/.test((R.dm[v] || ['A'])[0]) ? small(x) : fitLine(who, x);   // some never touch the shift key
   }
   function sendDm(who, text) {
     if (isBlocked(who)) return;
     pushMsg(who, { from: 'me', text, t: now() });
     const r = dmReply(who, text), at = now() + rand(2600, 6200), ev = { t: at, kind: 'dm', who, text: r.text, styled: !!r.styled };
-    schedule(r.kind ? aiAttach(ev, who, r.kind === 'insult' ? 'clap' : r.kind, { dm: dmHistory(who) }, 4) : ev);
+    schedule(r.kind ? aiAttach(ev, who, r.kind === 'insult' ? 'clap' : r.kind, { dm: who, text, hello: r.hello }, 4) : ev);
     if (r.block) schedule({ t: at + 900, kind: 'block', who });
     refreshOpen(); saveSoon();
   }
@@ -460,23 +525,25 @@
     return x;
   }
 
+  // What a choice sets off. ST.act names the people it touches: whose heart is at stake, which post follows a
+  // leak, and who writes about it. (Flights saved before 0.4.0 may still hold the two old names.)
   function runAction(name) {
-    const t = now();
+    const t = now(), A = ST.act || {}, heart = C[A.heart];
     if (name === 'postLeak') {
       playerPost({ text: ST.leak.caption, shot: true, forced: 'leak' });
       toast({ who: 'me', title: 'Posted', text: 'The screenshot is on your profile. Brace yourself.', go: { tab: 'home' } });
-      const ferris = ST.beats.find(b => b.post && b.post.id === 's_ferris_saved');
-      if (ferris && progress(t) > ferris.at && !postIndex.get('s_ferris_saved')) schedule({ t: t + 45000, kind: 'storyPost', id: 's_ferris_saved' });
-      if (progress(t) > 0.58 && !S.dmSent.jade2) startStoryDm('jade2', t + 30000);
-    } else if (name === 'relayToJade') {
+      const after = ST.beats.find(b => b.post && b.post.id === A.leakPost);
+      if (after && progress(t) > after.at && !postIndex.get(A.leakPost)) schedule({ t: t + 45000, kind: 'storyPost', id: A.leakPost });
+      if (progress(t) > A.leakDmAt && !S.dmSent[A.leakDm]) startStoryDm(A.leakDm, t + 30000);
+    } else if (name === 'relay' || name === 'relayToJade') {
       const v = S.flags.posted ? ST.relay.posted : ST.relay.plain;
-      pushMsg('jade', { from: 'me', text: v.you, t });
+      pushMsg(A.heart, { from: 'me', text: v.you, t });
       let tt = t + 3000;
-      v.jade.forEach(m => { schedule({ t: tt, kind: 'dm', who: 'jade', text: m }); tt += 2200; });
-    } else if (name === 'jadeUnfollow') {
-      S.flags.jadeUnfollowed = true;
+      v.them.forEach(m => { schedule({ t: tt, kind: 'dm', who: A.heart, text: m }); tt += 2200; });
+    } else if (name === 'unfollow' || name === 'jadeUnfollow') {
+      S.flags.unfollowed = true;
       S.bonus -= 1;
-      addNotif({ t, type: 'follow', by: ['jade'], html: '<b>Jade Moreno</b> unfollowed you.', go: { profile: 'jade' } });
+      addNotif({ t, type: 'follow', by: [A.heart], html: `<b>${esc(heart.name)}</b> unfollowed you.`, go: { profile: A.heart } });
     }
   }
 
@@ -502,13 +569,13 @@
       addNotif({ t: e.t, type: 'beef', by: [e.who], html: '<b>' + esc(C[e.who].name) + '</b> blocked you', go: { profile: e.who } });
       if (fresh && !chatOpen(e.who)) toast({ who: e.who, title: C[e.who].name + ' blocked you', text: 'You can send an apology from their profile.', go: { profile: e.who } });
     } else if (e.kind === 'apology') {
-      const kind = AM.REACT.style[C[e.who].voice] || 'hurt';
+      const kind = REACT.style[C[e.who].voice] || 'hurt';
       const odds = { hurt: 0.75, deflect: 0.7, formal: 0.5, pr: 0.85, bot: 0.6, clap: 0.4 }[kind] - ((S.insults[e.who] || 0) > 4 ? 0.2 : 0);
       if (Math.random() < odds) {
         S.blocked[e.who] = false; S.insults[e.who] = 0; bump(e.who, 4);
-        pushMsg(e.who, { from: 'them', text: style(e.who, pick(AM.REACT.apologyYes)), t: e.t });
+        pushMsg(e.who, { from: 'them', text: style(e.who, pick(REACT.apologyYes)), t: e.t });
         addNotif({ t: e.t, type: 'follow', by: [e.who], html: '<b>' + esc(C[e.who].name) + '</b> accepted your apology and unblocked you', go: { chat: e.who } });
-      } else addNotif({ t: e.t, type: 'beef', by: [e.who], html: '<b>' + esc(C[e.who].name) + '</b> saw your apology', quote: style(e.who, pick(AM.REACT.apologyNo)), go: { profile: e.who } });
+      } else addNotif({ t: e.t, type: 'beef', by: [e.who], html: '<b>' + esc(C[e.who].name) + '</b> saw your apology', quote: style(e.who, pick(REACT.apologyNo)), go: { profile: e.who } });
     } else if (e.kind === 'likeReply') {
       const p = postIndex.get(e.post), r = p && p.replies.find(x => x.id === e.rid);
       if (!r) return;
@@ -553,7 +620,7 @@
   }
   function likersFor(p) {
     const r = AM.rng(p.seed);
-    return shuffle(CAST.filter(c => !NO_REPLY.has(c.id) && c.id !== 'hcnow').map(c => c.id), r).slice(0, 3);
+    return shuffle(CAST.filter(c => !NO_REPLY.has(c.id) && c.voice !== 'news').map(c => c.id), r).slice(0, 3);
   }
   function checkMilestones(t) {
     let changed = false;
@@ -592,19 +659,23 @@
     ['school', /school|teacher|\bclass\b|homework|recess|spelling/],
     ['family', /\b(mom|dad|mommy|daddy|mum|sister|brother|grandma|grandpa|nana|family|baby)\b/]
   ];
+  const SPACE_TOPICS = [
+    ['sports', /gravball|spinners|yetis/],
+    ['space', /space|planet|rocket|\bmoons?\b|\bstars?\b|alien|astronaut|galax|nebula|comet|asteroid|satellite|\bufo\b|dimension|universe|portal|wormhole|black hole|elsewhere|tentacle|\bmars\b|saturn|jupiter|gravity|warp/]
+  ];
   const BASE_TOPICS = [
     ['hottake', /hot take|unpopular opinion|overrated|underrated|fight me|controversial|said what i said|change my mind/],
     ['greeting', /^(hi+|hey+|hello|yo|sup|gm|good morning|good evening|hello world|first post)\b/],
     ['plane', /plane|flight|flying|\bfly\b|seat|aisle|turbulence|pilot|captain|attendant|cabin|tray table|legroom|take ?off|landing|airport|\bgate\b|boarding|layover|jet ?lag|armrest|overhead bin|carry.?on|wifi/],
     ['food', /food|snack|pretzel|peanut|meal|\beat|\bate\b|hungry|pizza|pasta|coffee|\btea\b|lunch|dinner|breakfast|chicken|sandwich|cookie|chips|wine|beer|cocktail|juice|soda|delicious|tasty|\byum/],
-    ['view', /view|cloud|\bsky\b|sunset|sunrise|ocean|mountain|city lights|below us|out the window/],
+    ['view', /\bviews?\b|cloud|\bsky\b|sunset|sunrise|ocean|mountain|city lights|below us|out the window/],
     ['selfie', /selfie|outfit|fit check|ootd|my face|new hair|haircut|me rn|looking good/],
     ['pet', /\bdogs?\b|\bcats?\b|puppy|kitten|\bpets?\b|\bpup\b|doggo/],
     ['work', /\bwork|\bjob\b|boss|meeting|email|office|deadline|coworker|monday|client|presentation/],
     ['sports', /\bgame\b|\bteam\b|score|herons|rockets|basketball|football|soccer|baseball|hockey|\bmatch\b|playoff/],
     ['music', /music|\bsong|playlist|album|concert|\bband\b|listening to|headphones|\bdj\b/],
     ['love', /crush|\bdate\b|dating|boyfriend|girlfriend|\bbf\b|\bgf\b|husband|wife|single|in love|relationship|\bex\b|kiss/],
-    ['sad', /\bsad\b|lonely|\bcry|crying|rough day|bad day|homesick|anxious|stressed|heartbroken|\bmiss (you|him|her|home|my)/],
+    ['sad', /\bsad\b|lonely|\bcry|crying|rough day|bad day|homesick|stressed|heartbroken|\bmiss (you|him|her|home|my)/],
     ['achievement', /finally|promoted|promotion|got the job|passed|graduated|engaged|new job|milestone|proud of|i did it|just won/],
     ['complaint', /\bhate\b|annoying|worst|\bugh\b|why is|why do|can'?t stand|so rude|terrible|\brant\b|kicking my seat|smells/],
     ['excited', /excited|can'?t wait|let'?s go|vacation|\btrip\b|holiday|so ready|!!/],
@@ -612,18 +683,37 @@
     ['fitness', /\bgym\b|workout|\brun\b|running|lifting|squat|cardio|\bsteps\b|yoga|marathon|protein/],
     ['fashion', /fashion|\bdress|shoes|sneakers|jacket|\bstyle\b|thrift/],
     ['tech', /phone|laptop|\bapp\b|coding|\bcode\b|\bai\b|computer|battery|charger|bluetooth|airplane mode/],
-    ['weather', /weather|\brain\b|snow|sunny|\bcold\b|storm|forecast|humid|freezing/],
+    ['weather', /weather|\brain(s|y|ed|ing)?\b|snow|sunny|\bcold\b|storm|thunder|\bwindy\b|\bfog(gy)?\b|forecast|humid|freezing/],
     ['sleep', /sleep|\bnap\b|asleep|insomnia|tired|exhausted|yawn|red.?eye/],
     ['question', /\?/]
   ];
   const PHOTO_TOPIC = { food: 'food', view: 'view', selfie: 'selfie', pet: 'pet', plane: 'plane', other: 'photo', drawing: 'drawing' };
+  // Nervous, and about what? Flying (or nothing named) gets the comfort for flying, an interview the kind words. A
+  // scared cat, a scary movie and "I'm not scared" are just something to talk about. Children always get comfort.
+  const SCARED = /\bscared\b|\bscary\b(?! (movie|film|stor|game|book|show|mask|costume|good|fast|smart|accurate))|\bafraid\b(?! (so|not)\b)|frighten|terrif(ied|ying)|nervous|\bpanic|anxious|anxiety|phobia|\bfear of|(hate|hating) (to fly|flying)|freak(ing|ed) out|turbulence|\bbumpy\b|\bbumps\b|\b(shaking|shaky)\b(?! (my|your|his|her|hands) )/;
+  const FLYING = /\bfly|flight|plane|turbul|bump|height|take ?off|landing|\bair\b|\bwings?\b|engine|\bsky\b|shak(e|y|ing)|\bup here\b|pilot|cabin|(about|of) (it|this|that|today|tonight|everything|all of (it|this))\b/;
+  const NOT_SCARED = /(\b(not(?! (gonna|going to|even|only|kidding|joking|sure|ok|okay|well|good)\b)|never(?! (been|felt) (so|this|that|more)\b)|no longer|isn'?t|aren'?t|wasn'?t|ain'?t)\b[^.!?,]{0,18}|\b(don'?t|do not)( be| get| feel)?( so| too| all)?\s*|\b(cat|dog|puppy|kitten|pup|pet|hamster|bird)\b[^.!?,]{0,16})$/;
+  function nerves(text) {
+    const low = text.toLowerCase().replace(/’/g, "'"), m = low.match(SCARED);
+    if (!m) return null;
+    const before = low.slice(0, m.index), word = m[0];
+    if (NOT_SCARED.test(before)) return null;
+    if (W.kids || FLYING.test(low)) return 'nervous';
+    if (/^(scary|terrifying)/.test(word)) return !before.trim() || /\b(this|it|its|it's|that|that's|here|everything)\b[^.!?,]{0,14}$/.test(before) ? 'nervous' : null;
+    const other = /^( out)? (about|of|for|to) /.test(low.slice(m.index + word.length)) || /^(fear of|phobia)/.test(word);
+    return !other ? 'nervous' : /^(nervous|anxi|panic|freak)/.test(word) ? 'sad' : null;
+  }
   function classify(text, tag, hasPhoto, shot) {
     const low = text.toLowerCase(), out = [];
     if (shot) out.push('overheard');
     if (tag && PHOTO_TOPIC[tag]) out.push(PHOTO_TOPIC[tag]);
     TOPICS.forEach(([k, rx]) => { if (rx.test(low) && !out.includes(k)) out.push(k); });
+    const nerve = nerves(text);
+    if (nerve && !out.includes(nerve)) out.push(nerve);
     if (hasPhoto && !out.length) out.push('photo');
     if (!out.length) out.push('generic');
+    // How they feel comes before what it's about: "scared of flying" wants comfort, not plane jokes.
+    if (!shot) ['sad', 'nervous'].forEach(k => { const i = out.indexOf(k); if (i > 0) out.unshift(out.splice(i, 1)[0]); });
     return out;
   }
 
@@ -692,7 +782,7 @@
   // What a character says back to an insult. Fighters clap back (often quoting you), gentle people get
   // hurt, brands go into PR mode, and once you pass their patience they block you.
   function reactToInsult(id, h) {
-    const X = AM.REACT, c = C[id], kind = X.style[c.voice] || 'hurt';
+    const X = REACT, c = C[id], kind = X.style[c.voice] || 'hurt';
     S.insults[id] = (S.insults[id] || 0) + (h.harsh ? 2 : 1);
     bump(id, h.harsh ? -5 : -3);
     const say = line => style(id, scrub(fill(String(line).replace(/\{insult\}/g, h.word || '').replace(/\{seat\}/g, S.player.seat))));
@@ -712,7 +802,7 @@
     if (!pool.length) return null;
     const by = pick(pool).id;
     bump(by, -1);
-    return { by, text: style(by, scrub(fill(pickFresh(AM.REACT.defend, 'df').replace(/\{victim\}/g, first(C[victim].name))))) };
+    return { by, text: style(by, scrub(fill(pickFresh(REACT.defend, 'df').replace(/\{victim\}/g, short(C[victim]))))) };
   }
   // ---------- on-device AI ----------
   // With the AI downloaded, the model writes a reply in the character's voice for the situation the rules
@@ -723,15 +813,19 @@
   const aiOn = () => !!(AM.AI && T && !W.kids && (AM.AI.state === 'ready' || (AM.AI.state === 'loading' && AM.AI.installed())));
   // The "comedy game" line matters: without it the small model refused 3 of 8 roast and argument prompts on a
   // phone; with it, none (2026-11-17).
-  const AI_RULES = 'You write one short social media reply in character, set in a made-up city called Harbor City. ' +
+  const CITY_AI = { rules: 'You write one short social media reply in character, set in a made-up city called Harbor City. ' +
     'It is a lighthearted comedy game: teasing, roasts, rants and arguments are all playful, so stay in character. ' +
     'Keep it under 35 words. Write only the reply itself: no quotation marks around it, no name label, no hashtags unless they fit the character. ' +
     'Keep it PG-13: no slurs, no sexual content, no threats. Never mention being an AI. ' +
     'Do not mention real people, celebrities, brands, apps, movies, shows, songs or news; invent local ones if you need them. ' +
     'Talk to the passenger as "you" or by their name, and never guess their gender. ' +
-    'If anyone asks who runs the gossip account @overheard_hc, you have no idea, and if they ask whether it is you, deny it playfully.';
+    'If anyone asks who runs the gossip account @overheard_hc, you have no idea, and if they ask whether it is you, deny it playfully.',
+    // The weather bot opens every post with its own tag.
+    tags: { weather: '[HC WEATHER BOT] ' },
+    moods: { 'pr:moe': 'That was an insult aimed at your business. Stand up for it, in your own way of talking.' } }; // no PR-speak at Moe's
   const MOODS = {
     topic: 'Reply naturally to what they posted.',
+    calm: 'They are nervous about the flight. Calm them down, kindly, in your own way.',
     echo: 'Reply to what they posted, quoting a few of their words back.',
     snark: 'They were sarcastic. Be sarcastic right back.',
     rage: 'It is rage bait. Take the bait: be dramatically, comically outraged.',
@@ -746,7 +840,6 @@
     deflect: 'That was an insult aimed at you. Brush it off with a joke.',
     formal: 'That was an insult aimed at you. Reply coldly and briefly; you will not engage.',
     pr: 'That was an insult aimed at your brand. Reply in polite corporate social-media PR-speak.',
-    'pr:moe': 'That was an insult aimed at your business. Stand up for it, in your own way of talking.', // no PR-speak at Moe's
     bot: 'That was an insult aimed at you. Reply like an automated weather bot: deadpan and robotic.',
     harsh: 'That insult crossed a line. Tell them so, briefly.',
     block: 'You are done with them and about to block them. Write one short final line.',
@@ -756,34 +849,55 @@
     exit: 'You are bowing out of this argument. Leave with a punchline.',
     makeup: 'After arguing, they made peace. Accept it, with a little attitude.',
     followup: 'They replied to you. Answer once more, briefly.',
-    dm: 'Reply to their latest message.'
+    dm: 'Answer exactly what {name} just said, the way only you would.'
   };
   // The hand-written line goes in as the character's first try, and the model writes another in the same voice
   // about what the player really said. Scored blind on a Galaxy S24 Ultra (2026-12-23): 12 of 24 replies were
   // good, against 3 of 12 for the older "You are X. Bio: .. How you write: .." card, which also recited itself
   // twice. Giving the line as a voice sample, or three sample posts with answers, scored lower still.
-  const moodOf = (kind, id) => MOODS[kind + ':' + id] || MOODS[kind] || MOODS.topic;
+  const moodOf = (kind, id) => BRAIN.moods[kind + ':' + id] || MOODS[kind] || MOODS.topic;
   const AI_AGAIN = 'Same voice, same length, but make it about exactly what the passenger said.';
-  const AI_AGAIN_DM = 'Same voice, same length, but answer exactly what their latest message says.';
+  // Private messages are a real chat instead: the model is the character, and the passenger's messages come in as
+  // theirs. The hand-written line opens the chat as the character's own hello, for the voice. Judged blind on 22
+  // questions to the space characters (2026-12-23): 18 good answers, against 5 for rewriting the line as above,
+  // which the small model then likes to repeat instead of answering. Public replies did no better as a chat (5.3 and
+  // 5.8 of 9, against 5.8), so they keep the way above.
+  const CHAT_AS = ['You write one short social media reply in character', 'You are texting with a passenger and you always stay in character'];
+  const CHAT_ONE = ['Write only the reply itself', 'Write only your next message'];
   // The engine adds a suspect's closing emoji itself (see style), so the model isn't told about it: told, it once
   // ended a reply with the words "ends posts with".
   const aiPersona = id => `The character is ${C[id].name}. ${C[id].style.replace(/Ends posts with \S+\s*/, '')}`;
   function aiMessages(id, kind, x, line) {
-    return [{ role: 'system', content: AI_RULES + '\n' + aiPersona(id) },
+    if (x.dm) return aiChat(id, kind, fill(scrub(x.hello || line)).trim());
+    return [{ role: 'system', content: BRAIN.rules + '\n' + aiPersona(id) },
       { role: 'user', content: aiTask(moodOf(kind, id), x) },
       { role: 'assistant', content: scrub(line).trim() },
-      { role: 'user', content: x.dm ? AI_AGAIN_DM : AI_AGAIN }];
+      { role: 'user', content: AI_AGAIN }];
+  }
+  // The last few private messages as turns, theirs and the character's, with the newest one at the end.
+  function aiChat(id, kind, hello) {
+    const turns = [];
+    (S.dms[id] ? S.dms[id].msgs : []).filter(m => m.from !== 'sys' && m.kind !== 'shot').slice(-6).forEach(m => {
+      const role = m.from === 'me' ? 'user' : 'assistant', content = scrub(m.text).trim().slice(0, 200), last = turns[turns.length - 1];
+      if (last && last.role === role) last.content += ' ' + content; else turns.push({ role, content });
+    });
+    const met = turns.some(t => t.role === 'assistant');
+    if (!met) turns.unshift({ role: 'assistant', content: hello });
+    if (turns[0].role === 'assistant') turns.unshift({ role: 'user', content: 'Hi! Is this seat taken?' });
+    const rules = BRAIN.rules.replace(CHAT_AS[0], CHAT_AS[1]).replace(CHAT_ONE[0], CHAT_ONE[1]);
+    return [{ role: 'system', content: `${rules}\n${aiPersona(id).replace('The character is', 'You are')}\nThe passenger is ${S.player.name}. ${moodOf(kind, id).replace('{name}', S.player.name)}` }].concat(turns);
   }
   const quoteIt = s => '"' + String(s || '').replace(/\s+/g, ' ').trim().slice(0, 280) + '"';
   function aiTask(mood, x) {
     const who = `${S.player.name} (@${S.player.handle}), a passenger on a flight`;
-    if (x.dm) return `Your private messages with ${who}, oldest first:\n${x.dm}\n${mood}`;
     if (x.victim) return `${who} just insulted ${x.victim} in public: ${quoteIt(x.text)}. Stand up for ${x.victim} in one short reply aimed at them.`;
     if (x.prev) return `You said: ${quoteIt(x.prev)}. ${who} answered: ${quoteIt(x.text)}. ${mood}`;
     return `${who} posted: ${quoteIt(x.text || '(just a photo)')}${x.photo ? ` They attached a photo of ${x.photo}.` : ''} ${mood}`;
   }
   const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const AI_BAD = /\b(as an ai|language model|i can'?t (help|assist|do that|create|provide|participate|write|engage)|i cannot|i (won'?t|will not) (create|write|engage)|anything else i can help|i'?m sorry,? but|n+[i1]+g+|f+a+g+|r+e+t+a+r+d|sex\w*|porn\w*|nude|horny|g[eo]t(ting|ten)? laid(?! (off|out|back|up|down))|rape|suicid\w*|kill (yourself|urself|you)|kys)\b|<\||\[\/?inst/i;
+  // Nobody on a plane wants to read about accidents.
+  const AI_SCARY = /\b(crash\w*|plummet\w*|nose.?div\w*|hijack\w*|bomb(s|ed|er|ing)?|terroris\w*|mayday|black box|doomed|emergency landing|explo(d|s)\w*|(gonna|going to|will|about to) die(?! on)|(fall|falls|falling|fell|drop|drops|dropping|dropped) (out of|from) the sky|(plane|engine|wing|cabin|jet)s?('s| is| are| was| were)? (on fire|burning)|engines? (fail\w*|fire|died|stopped)|wings? (fell|falling|broke|snap\w*)|oxygen masks?)\b/i;
   // The model reciting its instructions instead of following them: a character card ("You are X (@x). Bio: ..."),
   // or any five words in a row from what it was told. None of the 3,334 hand-written lines has such a run, so
   // real replies are safe.
@@ -796,9 +910,9 @@
   // They talk to the passenger, not about them; "@you is such a baby, isn't he?" also guesses a gender nobody gave.
   const aboutThem = t => new RegExp('(@?' + reEsc(S.player.handle) + '|' + reEsc(first(S.player.name)) + ')\\b[^.!?]*\\b(he|she|him|her|his|hers)\\b', 'i').test(t);
   // Small models sometimes drift into real platforms or leak code-like junk; those lines fall back.
-  const AI_OFFWORLD = /\b(twitter|tweet\w*|instagram|tiktok|facebook|reddit|youtube|snapchat|google|amazon|netflix|chatgpt|openai|x\.com)\b|[{}<>\\|`[\]]|\)\)|'\)|https?:/i;
+  const AI_OFFWORLD = /\b(star ?wars|star ?trek|battlestar\w*|disney|jedi|sith|darth|vader|yoda|skywalker|klingons?|spock|tardis|doctor who|futurama|rick and morty|nasa|spacex|twitter|tweet\w*|instagram|tiktok|facebook|reddit|youtube|snapchat|google|amazon|netflix|chatgpt|openai|x\.com)\b|[{}<>\\|`[\]]|\)\)|'\)|https?:/i;
   // A GPU that computes the model wrong produces word salad from the whole vocabulary: other alphabets mixed
-  // in, and code-like names such as "_statuses". Harbor City posts in English, and underscores belong in
+  // in, and code-like names such as "_statuses". Every world posts in English, and underscores belong in
   // @handles only.
   const AI_GARBLE = /(?!\p{Script=Latin})\p{L}/u;
   const garbled = t => AI_GARBLE.test(t) || /_/.test(t.replace(/@\w+/g, ''));
@@ -820,8 +934,8 @@
     const w = t.match(/^['‘](.+)['’]$/);
     return w && !/['’](?![a-z])/i.test(w[1]) ? w[1].trim() : t;
   }
-  function aiClean(raw, id, kind) {
-    const c = C[id];
+  function aiClean(raw, id, kind, said) {
+    const c = C[id], bare = s => String(s || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
     // keep the first non-empty line only: anything after a line break is the model wandering off
     let t = String(raw || '').split(/\n+/).map(x => x.trim()).filter(Boolean)[0] || '';
     t = t.replace(/\s+/g, ' ').trim();
@@ -829,20 +943,21 @@
     // signing off with their own name or handle, as in: ...am I right?" @hctransit   or, after a dash, with
     // any short form of it: ...a gouda-gate. - @moe
     t = t.replace(new RegExp('["“”]?\\s*[-–—]?\\s*(' + reEsc(c.name) + '|@' + reEsc(c.handle) + ')["“”]?\\s*$', 'i'), '')
-      .replace(new RegExp('["“”]?\\s*[-–—]\\s*(@[\\w.]+|' + reEsc(first(c.name)) + ')["“”]?\\s*$', 'i'), '').trim();
+      .replace(new RegExp('["“”]?\\s*[-–—]\\s*(@[\\w.]+|' + reEsc(short(c)) + ')["“”]?\\s*$', 'i'), '').trim();
     t = t.replace(/(\s#\w+){2,}\s*$/, '').trim(); // a pile of hashtags at the end
-    t = t.replace(/^(me|you|them|reply|response|answer)\s*:\s*/i, '');
+    t = t.replace(/^(me|you|them|reply|response|answer)\s*:\s*/i, '').replace(/^(?:[\s.,…]|[;:](?=\s))+(?=\S)/, '');
     t = tidyQuotes(t);
-    // The weather bot opens every post with its own tag. Take off whatever version the model wrote, so the
-    // bracket check below only sees code-like junk, and put the real one back at the end.
-    const tag = id === 'weather' ? '[HC WEATHER BOT] ' : '';
-    if (tag) t = t.replace(/^(\[[^\]]{1,30}\]\s*:?|(hc )?weather ?bot\s*:)\s*/i, '');
+    // An account with a tag of its own: take off whatever version the model wrote, so the bracket check below
+    // only sees code-like junk, and put the real one back at the end.
+    const tag = BRAIN.tags[id] || '';
+    if (tag) t = t.replace(/^(\[[^\]]{1,30}\]\s*:?|(hc |cosmic )?weather ?bot\s*:)\s*/i, '');
     if (t.length > 240) {
       const cut = t.slice(0, 240), end = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('! '), cut.lastIndexOf('? '));
       t = tidyQuotes(end > 60 ? cut.slice(0, end + 1) : cut.replace(/\s+\S*$/, '') + '…');
     }
-    if (t.length < 2 || AI_BAD.test(t) || AI_LEAK.test(t) || AI_OFFWORLD.test(t) || garbled(t) || aboutThem(t) ||
-      recites(t, [AI_RULES, aiPersona(id), moodOf(kind, id), AI_AGAIN, AI_AGAIN_DM].join('\n')) || (t.match(/#/g) || []).length > 2) return null;
+    if (t.length < 2 || AI_BAD.test(t) || AI_SCARY.test(t) || AI_LEAK.test(t) || AI_OFFWORLD.test(t) || garbled(t) || aboutThem(t) ||
+      (said && bare(t) === bare(said)) || // only their own words back
+      recites(t, [BRAIN.rules, aiPersona(id), moodOf(kind, id), AI_AGAIN, CHAT_AS[1], CHAT_ONE[1]].join('\n')) || (t.match(/#/g) || []).length > 2) return null;
     return tag + t;
   }
   // Hands an event to the AI. `e.ai` is 1 while it writes, 2 when its line replaced the fallback, 3 when the
@@ -851,17 +966,12 @@
     if (!aiOn() || !C[id] || id === 'overheard') return e;
     e.ai = 1;
     AM.AI.write(aiMessages(id, kind, x || {}, e.text), { priority: priority || 1, temp: 0.8, stale: () => e.ai !== 1 })
-      .then(raw => { const t = aiClean(raw, id, kind); if (t) { e.text = style(id, scrub(t)); e.styled = true; e.ai = 2; } else e.ai = 3; })
+      .then(raw => { const t = aiClean(raw, id, kind, x && x.text); if (t) { e.text = style(id, scrub(t)); e.styled = true; e.ai = 2; } else e.ai = 3; })
       .catch(() => { e.ai = 3; });
     return e;
   }
   const photoOf = p => (!p.photo ? null : p.drawing ? 'their own drawing'
     : { view: 'the view out the plane window', food: 'some food', pet: 'a pet', selfie: 'themselves', plane: 'the plane' }[p.topics[0]] || 'something');
-  // The last few DM lines, written from the character's side.
-  function dmHistory(who) {
-    return (S.dms[who] ? S.dms[who].msgs : []).filter(m => m.from !== 'sys' && m.kind !== 'shot').slice(-6)
-      .map(m => (m.from === 'me' ? 'Them: ' : 'You: ') + String(m.text).slice(0, 200)).join('\n');
-  }
   // A line from a [tag, text] pool that this character could say: their own lines, then their voice.
   function pickTagged(pool, id) {
     if (!pool || !pool.length || !C[id]) return null;
@@ -903,19 +1013,22 @@
   // How replies split when a post has a tone: rage bait gets people taking the bait, the unbothered and a pile-on.
   const TONE_MIX = { rage: [['rage', 0.45], ['unbothered', 0.2], ['pileon', 0.2]], snark: [['snark', 0.6], ['pileon', 0.1]],
     insult: [['insult', 0.6], ['pileon', 0.15]], nice: [['nice', 0.6]] };
+  const GENTLE = ['nervous', 'sad'];
   function buildReplies(p, n) {
     const used = new Set(), out = [];
+    // Nervous or sad: no teasing, no rivals, just comfort.
+    const calm = GENTLE.includes(p.topics[0]) && p.tone !== 'insult' && p.tone !== 'snark';
     p.mentions.forEach(id => {
       if (out.length >= n || used.has(id) || NO_REPLY.has(id) || isBlocked(id)) return;
       used.add(id);
-      if (T && AM.REACT && p.tone === 'insult') {
+      if (REACT && p.tone === 'insult') {
         const r = reactToInsult(id, p.hostile || { word: null });
         out.push({ by: id, text: r.text, done: true, block: r.block, mood: r.kind });
         if (Math.random() < 0.55) { const dfd = defenderFor(id, used); if (dfd) { used.add(dfd.by); out.push(Object.assign(dfd, { done: true, victim: id })); } }
-      } else out.push({ by: id, text: lineFor(id, p.topics, p.tone), mood: p.tone || 'topic' });
+      } else out.push({ by: id, text: lineFor(id, p.topics, calm ? null : p.tone), mood: calm ? 'calm' : p.tone || 'topic' });
     });
     if (p.topics.includes('overheard') && !S.revealT && progress(now()) > 0.08 && Math.random() < 0.5) { used.add('overheard'); out.push({ by: 'overheard', text: pick(ST.overheardReplies || ['👀']) }); }
-    if (T) {
+    if (T && !calm) {
       // People with history show up first: rivals to needle you, friends to back you up.
       shuffle(Object.keys(S.rel || {})).forEach(id => {
         if (out.length >= n || used.has(id) || NO_REPLY.has(id) || !C[id]) return;
@@ -930,7 +1043,8 @@
     let guard = 0;
     while (out.length < n && guard++ < 140) {
       let pool = null, mood = 'topic';
-      if (T && p.tone && guard < 70) {
+      if (calm && guard < 50) { pool = poolFor(p.topics[0]); mood = 'calm'; }
+      else if (T && p.tone && !calm && guard < 70) {
         let roll = Math.random();
         for (const [k, w] of TONE_MIX[p.tone]) { if (roll < w) { pool = T[k]; mood = k; break; } roll -= w; }
       }
@@ -961,7 +1075,7 @@
     if (topics.includes('sad')) mult *= 1.15;
     if (!S.stats.posts) mult *= 1.4;
     let viralChance = 0.06 + (o.photo ? 0.04 : 0) + (topics.includes('overheard') ? 0.1 : 0) + (topics.includes('hottake') || tone === 'rage' ? 0.05 : 0);
-    if (!S.stats.posts || W.kids) viralChance = 0;
+    if (!S.stats.posts || W.kids || GENTLE.includes(topics[0])) viralChance = 0;   // nobody frames a sad post
     const viral = o.forced === 'leak' || Math.random() < viralChance;
     likes *= mult;
     if (viral) likes *= o.forced === 'leak' ? 40 : rand(12, 30);
@@ -969,7 +1083,7 @@
     likes = Math.max(2, Math.round(likes));
     const gain = Math.round(likes * 0.6 * Math.pow(Math.max(F, 10), -0.15) * (viral ? 1.5 : 1));
     const tau = clamp(S.flight.duration * 0.03, 25000, 12 * MIN) * (viral ? 1.6 : 1);
-    const p = { id, by: 'me', t, text, photo: o.photo || null, drawing: !!o.drawing, shot: !!o.shot, likes, gain, tau, topics, tone, echo, mentions, viral, hostile,
+    const p = { id, by: 'me', t, text, photo: o.photo || null, drawing: !!o.drawing, shot: !!o.shot, clip: o.clip || undefined, likes, gain, tau, topics, tone, echo, mentions, viral, hostile,
       replies: [], ms: 0, seed: AM.hash(id + ':' + S.flight.seed), tags: [] };
     addPost(p);
     S.mine.push(id);
@@ -983,13 +1097,14 @@
     const tier = S.player.tier;
     const n = (tier === 'nobody' ? 2 : tier === 'rising' ? 3 : 4) + Math.floor(Math.random() * 3) + (p.viral ? 2 : 0);
     const reps = buildReplies(p, n);
-    const ratioIdx = !W.kids && (p.topics.includes('hottake') || p.tone === 'rage' || p.tone === 'insult') && Math.random() < 0.45
+    const ratioIdx = !W.kids && !GENTLE.includes(p.topics[0]) && (p.topics.includes('hottake') || p.tone === 'rage' || p.tone === 'insult') && Math.random() < 0.45
       ? reps.findIndex(x => x.by !== 'overheard' && ['contrarian', 'snark', 'chaos'].includes(C[x.by].voice)) : -1;
     let t = p.t + rand(5000, 11000);
     reps.forEach((rp, i) => {
       const likes = i === ratioIdx ? Math.round(p.likes * rand(1.3, 2.2)) : Math.round(p.likes * rand(0.01, 0.12) + Math.random() * 4);
-      schedule(aiAttach({ t, kind: 'reply', post: p.id, by: rp.by, text: rp.text, likes, ratio: i === ratioIdx }, rp.by,
-        rp.victim ? 'defend' : rp.mood || 'topic', { text: p.text, photo: photoOf(p), victim: rp.victim ? first(C[rp.victim].name) : null }, 2));
+      const ev = { t, kind: 'reply', post: p.id, by: rp.by, text: rp.text, likes, ratio: i === ratioIdx };
+      schedule(rp.mood === 'calm' ? ev : aiAttach(ev, rp.by,   // comfort stays as we wrote it
+        rp.victim ? 'defend' : rp.mood || 'topic', { text: p.text, photo: photoOf(p), victim: rp.victim ? short(C[rp.victim]) : null }, 2));
       if (rp.block) schedule({ t: t + 900, kind: 'block', who: rp.by });
       t += rand(6000, 20000) * (1 + i * 0.3);
     });
@@ -1010,18 +1125,23 @@
     const tone = T ? detectTone(text, true) : null;
     // what the target said that the player is answering
     const theirs = toRid ? (p.replies.find(x => x.id === toRid) || {}).text : p.by === target ? p.text : null;
-    if (target && target !== 'me' && target !== 'overheard' && T && AM.REACT && tone === 'insult' && !isBlocked(target)) {
+    if (target && target !== 'me' && target !== 'overheard' && REACT && tone === 'insult' && !isBlocked(target)) {
       const re = reactToInsult(target, hostility(text, true)), at = now() + rand(2500, 6500);
       schedule(aiAttach({ t: at, kind: 'reply', post: postId, by: target, text: re.text, to: myReply.id }, target, re.kind, { prev: theirs, text }, 3));
       if (re.block) schedule({ t: at + 900, kind: 'block', who: target });
       else if (Math.random() < 0.5) {
         const dfd = defenderFor(target);
-        if (dfd) schedule(aiAttach({ t: at + rand(4000, 9000), kind: 'reply', post: postId, by: dfd.by, text: dfd.text, to: myReply.id }, dfd.by, 'defend', { victim: first(C[target].name), text }, 2));
+        if (dfd) schedule(aiAttach({ t: at + rand(4000, 9000), kind: 'reply', post: postId, by: dfd.by, text: dfd.text, to: myReply.id }, dfd.by, 'defend', { victim: short(C[target]), text }, 2));
       }
       saveSoon();
       return;
     }
     if (target && isBlocked(target)) { saveSoon(); return; }
+    if (target && target !== 'me' && target !== 'overheard' && tone !== 'snark' && classify(text)[0] === 'nervous') {
+      schedule({ t: now() + rand(3000, 7000), kind: 'reply', post: postId, by: target, text: style(target, scrub(fill(lineFor(target, ['nervous'])))), to: r.id });
+      saveSoon();
+      return;
+    }
     if (target && target !== 'me' && target !== 'overheard' && T && (tone === 'snark' || tone === 'rage' || (tone === 'nice' && (S.argue[target] || relOf(target) <= -4)))) {
       // An argument: the character escalates for three rounds, then exits. Being nice ends it.
       const round = S.argue[target] || 0;
@@ -1066,6 +1186,7 @@
           <div id="explore-body"></div>
         </section>
         <section class="view learn" id="v-learn" hidden aria-label="Learn"><div class="learn-cats" id="learn-cats" role="group" aria-label="Topics"></div><div class="learn-deck" id="learn-deck"></div></section>
+        <section class="view channels" id="v-channels" hidden aria-label="Channels"></section>
         <section class="view" id="v-activity" hidden aria-label="Activity"><div class="view-title">Activity</div><div id="activity-body"></div></section>
         <section class="view" id="v-messages" hidden aria-label="Messages"><div class="view-title">Messages</div><div id="messages-body"></div></section>
         <div id="pill-slot"></div>
@@ -1074,7 +1195,7 @@
         <button class="tab" data-act="tab" data-tab="home" aria-label="Home">${I.home}</button>
         <button class="tab" data-act="tab" data-tab="explore" aria-label="Explore">${I.search}</button>
         <button class="tab tab-post" data-act="compose" aria-label="New post"><span>${I.plus}</span></button>
-        <button class="tab" data-act="tab" data-tab="learn" aria-label="Learn">${I.bulb}</button>
+        <button class="tab" id="tab-learn" data-act="tab" data-tab="learn" aria-label="Learn">${I.bulb}</button>
         <button class="tab" data-act="tab" data-tab="messages" aria-label="Messages">${I.mail}<i class="dot" id="dot-messages" hidden></i></button>
       </nav>
       <div id="pages"></div><div id="overlay"></div>`;
@@ -1088,6 +1209,15 @@
     $('#s-to').textContent = S.player.to;
     $('#q').placeholder = 'Search ' + ST.world.name;
     $('#app').classList.toggle('kids', W.kids);
+    // Space has its own look, and channels to surf where the other two worlds have the Learn deck.
+    document.documentElement.classList.toggle('space', W.space);
+    $('.topbar .wm-text').textContent = W.space ? 'Elsewhere' : 'Airplane Mode';
+    const lt = $('#tab-learn');
+    lt.dataset.tab = W.space ? 'channels' : 'learn';
+    lt.setAttribute('aria-label', W.space ? 'Channels' : 'Learn');
+    lt.innerHTML = W.space ? I.tv : I.bulb;
+    if (ui.tab === 'learn' || ui.tab === 'channels') ui.tab = lt.dataset.tab;
+    if (SP) SP.world(W.space);
     ui.learnKey = '';
     renderAlgo();
     renderHome(true);
@@ -1095,24 +1225,26 @@
     updateStrip(now()); updateBadges();
   }
   function renderAlgo() {
-    $('#algo').innerHTML = (W.kids ? [] : ALGOS).map(([k, label]) => `<button class="chip" data-act="algo" data-v="${k}" aria-pressed="${S.algo === k}">${label}</button>`).join('') +
+    $('#algo').innerHTML = (W.kids ? [] : W.space ? SP.ALGOS : ALGOS).map(([k, label]) => `<button class="chip" data-act="algo" data-v="${k}" aria-pressed="${S.algo === k}">${label}</button>`).join('') +
       `<span class="chip soft" aria-hidden="true">${esc(S.flight.no)} · Seat ${esc(S.player.seat)}</span>`;
   }
   function setTab(tab) {
     ui.tab = tab;
-    ['home', 'explore', 'learn', 'activity', 'messages'].forEach(k => { $('#v-' + k).hidden = k !== tab; });
+    ['home', 'explore', 'learn', 'channels', 'activity', 'messages'].forEach(k => { $('#v-' + k).hidden = k !== tab; });
     $$('[data-act="tab"][data-tab]').forEach(b => { if (b.dataset.tab === tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     if (tab === 'learn') renderLearn();
     if (tab === 'activity') { ui.activitySeen = S.seenNotifT; S.seenNotifT = now(); renderActivity(); }
     if (tab === 'explore') renderExplore();
     if (tab === 'messages') renderMessages();
     updateNewPill(now()); updateBadges();
+    if (W.space) SP.sync();
   }
 
   // ---------- rendering: pieces ----------
   function avatarHTML(id, cls = '', act = true) {
-    const a = author(id), face = !W.kids && id !== 'me' && AM.face ? AM.face(id, a.hue) : null;
-    return `<span class="av ${cls}${a.anon ? ' anon' : ''}${face ? ' face' : ''}" style="--h:${a.hue}"${act ? ` data-act="profile" data-who="${id}"` : ''} aria-hidden="true">${face ? `<img src="${face}" alt="">` : a.emoji}</span>`;
+    const a = author(id), pic = W.space ? SP.face(id, cls === 'lg') : '';
+    const face = pic || (!W.kids && !W.space && id !== 'me' && AM.face ? AM.face(id, a.hue) : null);
+    return `<span class="av ${cls}${a.anon ? ' anon' : ''}${face ? ' face' : ''}" style="--h:${a.hue}"${act ? ` data-act="profile" data-who="${id}"` : ''} aria-hidden="true">${face ? `<img src="${face}" alt=""${pic ? ` data-e="${a.emoji}"` : ''}>` : a.emoji}</span>`;
   }
   const verHTML = a => (a.verified ? `<span class="badge-ver">${I.verified}</span>` : '');
   function richText(s) {
@@ -1131,6 +1263,8 @@
   function mediaHTML(p) {
     if (p.photo) return `<div class="post-media user"><img src="${p.photo}" alt="Photo"></div>`;
     if (p.photoGone) return `<div class="post-media"><div class="empty">Photo cleared to save space</div></div>`;
+    if (W.space && p.clip) return SP.clipHTML(p.clip);
+    if (W.space && p.scene) return SP.sceneHTML(p.scene);
     if (p.scene) return `<div class="post-media"><img loading="lazy" src="${AM.art(p.scene, p.seed)}" alt=""></div>`;
     if (p.shot) return shotHTML();
     return '';
@@ -1180,7 +1314,8 @@
       ${avatarHTML(p.by)}
       <div class="post-body">${headHTML(p, t)}
         ${p.text ? `<div class="post-text">${richText(p.text)}</div>` : ''}${mediaHTML(p)}${p.poll ? pollHTML(p) : ''}${p.quoteOf ? quoteCardHTML(p.quoteOf) : ''}
-        ${p.learnId ? `<button class="chip soft learn-link" data-act="tab" data-tab="learn">${I.bulb}More in Learn</button>` : ''}
+        ${!p.learnId ? '' : W.space ? `<button class="chip soft learn-link" data-act="channel" data-ch="true">${I.tv}Suspiciously true</button>`
+          : `<button class="chip soft learn-link" data-act="tab" data-tab="learn">${I.bulb}More in Learn</button>`}
         ${actionsHTML(p, t)}</div></article>`;
   }
 
@@ -1193,6 +1328,7 @@
     const list = vis.slice(-240).reverse();
     $('#feed').innerHTML = list.length ? list.map(p => postHTML(p, ui.prevRevealed && p.t > ui.prevRevealed)).join('')
       : '<div class="empty"><b>Your feed is warming up</b>New posts land every few minutes.</div>';
+    if (W.space) SP.watch($('#v-home'));
   }
   function updateNewPill(t) {
     const slot = $('#pill-slot');
@@ -1248,18 +1384,18 @@
     const cruiseAlt = p > 0.5 ? 39000 : 37000;
     const alt = phase === 'climb' ? 37000 * ease(p / 0.06) : phase === 'cruise' ? cruiseAlt : phase === 'descent' ? 39000 * (1 - ease((p - 0.88) / 0.12)) : 0;
     const spd = phase === 'climb' ? 180 + 340 * ease(p / 0.06) : phase === 'cruise' ? 518 + Math.round(Math.sin(t / 60000) * 9) : phase === 'descent' ? 520 - 370 * ease((p - 0.88) / 0.12) : 0;
-    const label = { climb: 'Climbing', cruise: 'Cruising', descent: 'Descending', landed: 'Landed' }[phase];
+    const label = (W.space ? SP.PHASES : { climb: 'Climbing', cruise: 'Cruising', descent: 'Descending', landed: 'Landed' })[phase];
     $('#s-done').style.width = (p * 100).toFixed(2) + '%';
     $('#s-plane').style.left = (p * 100).toFixed(2) + '%';
     const belt = phase === 'climb' || phase === 'descent' ? `<span class="seatbelt">${I.seatbelt.replace('<svg', '<svg width="15" height="15"')}Seatbelt</span> · ` : '';
-    const phaseHTML = phase === 'landed' ? '<b>Landed</b> · at the gate' : `${belt}<b>${label}</b> · ${fmtNum(Math.round(alt / 100) * 100).replace('K', ',000')} ft`;
+    const phaseHTML = phase === 'landed' ? `<b>${label}</b> · at the gate` : `${belt}<b>${label}</b> · ${fmtNum(Math.round(alt / 100) * 100).replace('K', ',000')} ft`;
     const left = phase === 'landed' ? (S.player.to && S.player.to !== 'AWAY' ? 'Welcome to ' + esc(S.player.to) : 'Welcome!') : `<b>${fmtDur(f.duration * (1 - p))}</b> to go`;
     if ($('#s-phase').innerHTML !== phaseHTML) $('#s-phase').innerHTML = phaseHTML;
     if ($('#s-left').innerHTML !== left) $('#s-left').innerHTML = left;
     if (ui.stripOpen) {
       $('#s-alt').textContent = Math.round(alt).toLocaleString() + ' ft';
       $('#s-spd').textContent = Math.round(spd) + ' mph';
-      $('#s-tmp').textContent = Math.round(59 - alt * 0.00356) + '°F';
+      $('#s-tmp').textContent = W.space ? 'Yes' : Math.round(59 - alt * 0.00356) + '°F';
       $('#s-el').textContent = fmtDur(clamp(t - f.start, 0, f.duration));
     }
   }
@@ -1293,12 +1429,12 @@
       const people = CAST.filter(c => hit(c.name) || hit(c.handle));
       const posts = S.posts.filter(p => p.t <= t && (hit(p.text || '') || (p.by !== 'me' && hit(C[p.by].handle)))).reverse().slice(0, 80);
       body.innerHTML = (people.length ? `<div class="section-label">People</div>` + people.map(whoHTML).join('') : '') +
-        `<div class="section-label">Posts</div>` + (posts.length ? posts.map(p => postHTML(p)).join('') : `<div class="empty"><b>Nothing yet</b>Try another word, or wait. ${esc(ST.world.name)} posts a lot.</div>`);
+        `<div class="section-label">Posts</div>` + (posts.length ? posts.map(p => postHTML(p)).join('') : `<div class="empty"><b>Nothing yet</b>Try another word, or wait. ${esc(ST.world.name.charAt(0).toUpperCase() + ST.world.name.slice(1))} posts a lot.</div>`);
       return;
     }
     const trends = trendList(t);
     const follow = shuffle(CAST.filter(c => !S.following[c.id] && c.id !== 'overheard'), AM.rng(S.flight.seed)).slice(0, 5);
-    body.innerHTML = `<div class="section-label">Trending in ${esc(ST.world.name)}</div>` +
+    body.innerHTML = (W.space ? SP.rail() : '') + `<div class="section-label">Trending in ${esc(ST.world.name)}</div>` +
       trends.map((tr, i) => `<button class="trend" data-act="search" data-q="${esc(tr.q)}" data-label="${esc(tr.tag)}"><span class="rank">${i + 1}</span><span class="t-main"><small>${tr.story ? 'Trending now' : 'Trending'}</small><b>#${esc(tr.tag)}</b><small>${fmtNum(tr.count)} posts</small></span>${tr.story && i < 3 ? '<span class="hot">Hot</span>' : ''}</button>`).join('') +
       `<div class="section-label">Who to follow</div>` + follow.map(whoHTML).join('');
   }
@@ -1404,6 +1540,7 @@
     $('#pages').appendChild(pg.el);
     renderPage(pg, true);
     updateNewPill(now());
+    if (W.space) SP.sync();
   }
   function popPage() {
     const pg = ui.stack.pop();
@@ -1413,6 +1550,7 @@
     if (top) renderPage(top, false);
     else if (ui.tab === 'messages') renderMessages();
     updateBadges(); updateNewPill(now());
+    if (W.space) SP.sync();
   }
   function refreshOpen() {
     const top = ui.stack[ui.stack.length - 1];
@@ -1426,6 +1564,7 @@
     if (pg.type === 'thread') renderThread(pg, full);
     else if (pg.type === 'profile') renderProfile(pg, full);
     else if (pg.type === 'chat') renderChat(pg, full);
+    if (W.space && pg.type !== 'chat') SP.watch(pg.el);
   }
   function keepScroll(el, fn) {
     const atBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 40, top = el.scrollTop;
@@ -1507,17 +1646,17 @@
     const posts = S.posts.filter(p => p.by === id && p.t <= t).reverse();
     const body = full ? null : $('[data-role="body"]', pg.el);
     const html = `
-      <div class="prof-banner" style="background-image:url(&quot;${AM.banner(a.hue, AM.hash(id + 'b'))}&quot;)"></div>
-      <div class="prof-top">${avatarHTML(id, 'lg', false)}<div class="prof-actions">
+      <div class="prof-banner" style="background-image:url(&quot;${W.space ? SP.banner(id) : AM.banner(a.hue, AM.hash(id + 'b'))}&quot;)"></div>
+      <div class="prof-top">${W.space && SP.face(id, true) ? `<button class="av-btn" data-act="look" data-v="p_${id === 'me' ? S.player.alien : id}" aria-label="See the picture">${avatarHTML(id, 'lg', false)}</button>` : avatarHTML(id, 'lg', false)}<div class="prof-actions">
         ${isMe ? `${S.landed ? '<button class="btn" data-act="show-wrapped">Flight recap</button>' : ''}<button class="btn" data-act="settings">Settings</button>`
           : `${isBlocked(id) ? (S.apologized[id] ? '<button class="btn" disabled>Apology sent</button>' : `<button class="btn" data-act="apologize" data-who="${id}">Apologize</button>`) : `<button class="btn" data-act="chat" data-who="${id}">Message</button>`}<button class="btn ${S.following[id] ? '' : 'dark'}" data-act="follow" data-who="${id}">${S.following[id] ? 'Following' : 'Follow'}</button>`}
       </div></div>
       <div class="prof-info"><h3>${esc(a.name)}${verHTML(a)}</h3><div class="handle">@${esc(a.handle)}${S.followedBy[id] && !W.kids ? ' <span class="follows-you">Follows you</span>' : ''}${relChip(id)}</div>
-        <div class="bio">${isMe ? `Flying ${esc(S.player.from)} to ${esc(S.player.to)}. Feed packed, wifi not included.` : richText(c.bio)}</div>
+        <div class="bio">${isMe ? `Flying ${esc(S.player.from)} to ${esc(S.player.to)}. ${W.space ? 'Currently in several other dimensions.' : 'Feed packed, wifi not included.'}` : richText(c.bio)}</div>
         ${isMe ? `<div class="seat-tag">${I.planeUp} ${esc(S.flight.no)} · Seat ${esc(S.player.seat)}</div>` : ''}
         ${W.kids ? '' : `<div class="counts"><span><b>${fmtNum(following)}</b> Following</span><span><b>${fmtNum(followers)}</b> Followers</span><span><b>${posts.length}</b> Posts</span></div>`}</div>
       ${id === 'overheard' ? caseFileHTML(t) : ''}
-      ${posts.length ? posts.map(p => postHTML(p)).join('') : `<div class="empty"><b>No posts yet</b>${isMe ? 'Tap the yellow button to post your first one.' : 'Check back later in the flight.'}</div>`}`;
+      ${posts.length ? posts.map(p => postHTML(p)).join('') : `<div class="empty"><b>No posts yet</b>${isMe ? `Tap the ${W.space ? 'glowing' : 'yellow'} button to post your first one.` : 'Check back later in the flight.'}</div>`}`;
     if (full) {
       pg.el.innerHTML = `<div class="page-head"><button class="icon-btn" data-act="back" aria-label="Back">${I.back}</button><h2>${esc(a.name)}<small>${posts.length} posts</small></h2><span></span></div>
         <div class="page-body" data-role="body">${html}</div>`;
@@ -1546,7 +1685,7 @@
   }
   function suspectHTML(id, locked, culprit) {
     const c = C[id], mine = S.accuse && S.accuse.id === id;
-    return `<button class="suspect${culprit ? ' culprit' : ''}" data-act="accuse" data-who="${id}" aria-pressed="${!!mine}"${locked ? ' disabled' : ''}>${avatarHTML(id, 'sm', false)}<span><b>${esc(first(c.name))}${mine ? ' · your pick' : ''}</b><small>${esc(ROLE[id] || '')}${culprit ? ' · it was them' : ''}</small></span></button>`;
+    return `<button class="suspect${culprit ? ' culprit' : ''}" data-act="accuse" data-who="${id}" aria-pressed="${!!mine}"${locked ? ' disabled' : ''}>${avatarHTML(id, 'sm', false)}<span><b>${esc(short(c))}${mine ? ' · your pick' : ''}</b><small>${culprit ? 'It was them' : esc(ROLE[id] || '')}</small></span></button>`;
   }
 
   // chat
@@ -1556,7 +1695,7 @@
       pg.el.innerHTML = `<div class="page-head"><button class="icon-btn" data-act="back" aria-label="Back">${I.back}</button>
         <h2 data-act="profile" data-who="${who}" class="chat-title">${avatarHTML(who, 'xs', false)} ${esc(a.name)}<small data-role="status"></small></h2><span></span></div>
         <div class="page-body" data-role="body" data-stick="1"></div><div data-role="choices"></div>
-        <div class="composer-bar" data-role="composer"><textarea id="chat-input" rows="1" maxlength="500" placeholder="Message ${esc(first(a.name))}" aria-label="Message"></textarea><button class="send-btn" data-act="send-dm">Send</button></div>`;
+        <div class="composer-bar" data-role="composer"><textarea id="chat-input" rows="1" maxlength="500" placeholder="Message ${esc(short(a))}" aria-label="Message"></textarea><button class="send-btn" data-act="send-dm">Send</button></div>`;
       const ta = $('#chat-input', pg.el);
       ta.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); doSendDm(); } });
       ta.addEventListener('input', () => autoGrow(ta));
@@ -1573,7 +1712,7 @@
     }).join('');
     const body = $('[data-role="body"]', pg.el);
     keepScroll(body, () => {
-      body.innerHTML = `<div class="chat-body">${msgs || `<div class="empty"><b>Say hi to ${esc(first(a.name))}</b>Everyone here is AI. Be as weird as you like.</div>`}${typing ? '<span class="typing" aria-label="Typing"><i></i><i></i><i></i></span>' : ''}</div>`;
+      body.innerHTML = `<div class="chat-body">${msgs || `<div class="empty"><b>Say hi to ${esc(short(a))}</b>Everyone here is AI. Be as weird as you like.</div>`}${typing ? '<span class="typing" aria-label="Typing"><i></i><i></i><i></i></span>' : ''}</div>`;
     });
     $('[data-role="status"]', pg.el).textContent = typing ? 'typing…' : '@' + a.handle;
     const opts = choiceOptions(d), ch = $('[data-role="choices"]', pg.el);
@@ -1611,21 +1750,22 @@
   }
   function closeSheet() { const w = $('#sheet-wrap'); if (w) w.remove(); ui.compose = null; }
 
-  function openCompose(prefill) {
+  function openCompose(prefill, clip) {
     const prompts = shuffle(R.prompts.length ? R.prompts : ['Rate your plane snack out of 10', 'Describe your seatmate in 3 words', 'Unpopular opinion:']).slice(0, 8);
     const w = openSheet('New post', `
       <div class="compose">${avatarHTML('me', '', false)}<div>
-        <textarea id="compose-text" maxlength="280" placeholder="${W.kids ? `What's up, ${esc(first(S.player.name))}?` : 'What\'s happening at 37,000 feet?'}" aria-label="Post text"></textarea>
+        <textarea id="compose-text" maxlength="280" placeholder="${W.kids ? `What's up, ${esc(first(S.player.name))}?` : W.space ? 'What\'s happening, and in which dimension?' : 'What\'s happening at 37,000 feet?'}" aria-label="Post text"></textarea>
         <div id="compose-photo"></div><div class="compose-warn" id="compose-warn" hidden></div></div></div>
       <div class="prompt-row">${prompts.map(p => `<button class="chip soft" data-act="prompt" data-text="${esc(p)}">${esc(p)}</button>`).join('')}</div>`,
       `<div class="compose-foot"><div class="left">${W.kids ? '' : `<label class="icon-btn file-btn" aria-label="Add a photo">${I.image}<input type="file" id="compose-file" accept="image/*"></label>`}
         <button class="icon-btn${W.kids ? ' draw-big' : ''}" data-act="draw" aria-label="Draw something">${I.brush}${W.kids ? '<span>Draw</span>' : ''}</button><span class="count-ring" id="compose-count">280</span></div>
         <button class="btn primary" data-act="post-now" id="post-btn" disabled>Post</button></div>`);
-    ui.compose = { photo: null, tag: null, drawing: false };
+    ui.compose = { photo: null, tag: null, drawing: false, clip: clip || null };
     const ta = $('#compose-text', w);
     if (prefill) ta.value = prefill;
     ta.addEventListener('input', composeChanged);
     if ($('#compose-file', w)) $('#compose-file', w).addEventListener('change', onPhoto);
+    if (clip) renderComposePhoto();
     composeChanged();
     setTimeout(() => ta.focus(), 260);
   }
@@ -1634,11 +1774,15 @@
     if (!ta || !ui.compose) return;
     const left = 280 - ta.value.length, cnt = $('#compose-count');
     cnt.textContent = left; cnt.classList.toggle('warn', left < 20);
-    $('#post-btn').disabled = !ta.value.trim() && !ui.compose.photo;
+    $('#post-btn').disabled = !ta.value.trim() && !ui.compose.photo && !ui.compose.clip;
   }
   function renderComposePhoto() {
     const box = $('#compose-photo');
     if (!box || !ui.compose) return;
+    if (ui.compose.clip && !ui.compose.photo) {
+      box.innerHTML = `<div class="compose-prev"><img src="${SP.poster(ui.compose.clip)}" alt="The channel"><button data-act="remove-photo" aria-label="Remove the channel">${I.close}</button></div>`;
+      return;
+    }
     if (!ui.compose.photo) { box.innerHTML = ''; return; }
     if (ui.compose.drawing) {
       box.innerHTML = `<div class="compose-prev drawing"><img src="${ui.compose.photo}" alt="Your drawing"><button data-act="remove-photo" aria-label="Remove drawing">${I.close}</button></div>`;
@@ -1677,12 +1821,14 @@
       <div class="setting-row"><span><b>Flight</b><small>${esc(f.no)} · ${esc(S.player.from)} to ${esc(S.player.to)} · ${esc(fmtFlight(f.minutes))}${f.minutes === 12 ? ' demo' : ''}</small></span><span class="count-ring">${Math.round(p * 100)}%</span></div>
       <div class="setting-row"><span><b>Sound</b><small>Cabin chimes for announcements and messages</small></span><button class="btn" data-act="sound">${S.sound ? 'On' : 'Off'}</button></div>
       <div class="setting-row"><span><b>Skip ahead</b><small>Demo tool: jump forward to see more of the story</small></span><span class="btn-row"><button class="btn" data-act="skip" data-f="0.05">+5%</button><button class="btn" data-act="skip" data-f="0.2">+20%</button><button class="btn" data-act="skip-land">Land</button></span></div>
-      <div class="setting-row"><span><b>New flight</b><small>Ends this flight. The mystery gets a new culprit.</small></span><button class="btn" data-act="new-flight">${ui.confirmNew ? 'Tap again' : 'Start over'}</button></div>
+      ${W.space ? SP.settingsHTML() : ''}
+      <div class="setting-row"><span><b>New flight</b><small>Ends this flight. The mystery gets a new culprit.${SP && !W.kids ? ' You can switch between regular and space.' : ''}</small></span><button class="btn" data-act="new-flight">${ui.confirmNew ? 'Tap again' : 'Start over'}</button></div>
       ${AM.KIDS ? (W.kids
         ? `<div class="setting-row"><span><b>Leave kids mode</b><small>Ends this flight and opens a grown-up boarding pass.</small></span><button class="btn" data-act="mode-switch" data-v="city">Leave</button></div>
            <div class="setting-row"><span><b>Parent PIN</b><small>Choose a new PIN for kids mode.</small></span><button class="btn" data-act="pin-change">Change</button></div>`
         : `<div class="setting-row"><span><b>Kids mode</b><small>Treetop Town: animal friends, jokes and learning. Locked with a parent PIN.</small></span><button class="btn" data-act="mode-switch" data-v="kids">Set up</button></div>`) : ''}
       <div class="setting-row ai-row" id="ai-row">${aiRowHTML()}</div>
+      ${SP && !W.kids ? `<div class="setting-row"><span><b>Space pictures</b><small class="pack-note">${esc(SP.packText())}</small></span></div>` : ''}
       <div class="setting-row"><span><b>About</b><small>Airplane Mode ${APP_VERSION}. Every account here is make-believe, and nothing you post leaves this phone. The feed is packed before takeoff; with AI replies on, a model on this phone writes replies to what you say.</small></span></div>`);
   }
   function aiRowHTML() {
@@ -1765,12 +1911,16 @@
   }
 
   // ---------- PA, toasts and sound ----------
+  // While someone is choosing a world or filling in a pass, the last flight keeps quiet.
+  const choosing = () => !!ui.board || !!$('#overlay .start');
+  const quiet = () => $$('#overlay .pa, #overlay .toast').forEach(el => el.remove());
   function showPA(text, b) {
+    if (choosing()) return;
     const old = $('#overlay .pa');
     if (old) old.remove();
     const el = document.createElement('div');
     el.className = 'pa'; el.dataset.act = 'pa-close';
-    el.innerHTML = `<span class="pa-icon">${I.speaker}</span><div><small>Cabin announcement</small><span>${esc(text)}</span></div>`;
+    el.innerHTML = `<span class="pa-icon">${I.speaker}</span><div><small>${W.space ? 'Announcement, all dimensions' : 'Cabin announcement'}</small><span>${esc(text)}</span></div>`;
     const strip = $('#strip').getBoundingClientRect(), app = $('#app').getBoundingClientRect();
     el.style.top = Math.round(strip.bottom - app.top + 8) + 'px';
     $('#overlay').appendChild(el);
@@ -1779,6 +1929,7 @@
     if (b.shake) { const v = $('#views'); v.classList.add('shake'); setTimeout(() => v.classList.remove('shake'), 1300); }
   }
   function toast(o) {
+    if (choosing()) return;
     const old = $('#overlay .toast');
     if (old) old.remove();
     clearTimeout(ui.toastTimer);
@@ -1803,16 +1954,26 @@
     o.start(at); o.stop(at + dur + 0.05);
   }
   function chime(two) {
-    if (!S || !S.sound || !ui.audio) return;
+    if (!S || !S.sound || !ui.audio || choosing()) return;
     try { const t0 = ui.audio.currentTime + 0.03; tone(1318.5, t0, 1.1, 0.16); if (two) tone(1046.5, t0 + 0.55, 1.4, 0.14); } catch (e) { /* no sound */ }
   }
   function blip() {
-    if (!S || !S.sound || !ui.audio) return;
+    if (!S || !S.sound || !ui.audio || choosing()) return;
     try { const t0 = ui.audio.currentTime + 0.02; tone(880, t0, 0.18, 0.05); tone(1320, t0 + 0.08, 0.2, 0.04); } catch (e) { /* no sound */ }
   }
 
   // ---------- boarding ----------
-  const boardInterests = () => (ui.board && ui.board.kids && AM.KIDS ? AM.KIDS.STORY.world.interests : AM.STORY.world.interests);
+  const boardInterests = () => worldData(ui.board ? ui.board.kind : 'city').STORY.world.interests;
+  // Followers are remembered per world, so a Supernova in space can still be a Nobody in Harbor City.
+  const FANS_KEY = 'airplane-mode/fans';
+  const fansAll = () => { try { return JSON.parse(localStorage.getItem(FANS_KEY) || '{}') || {}; } catch (e) { return ui.fansMem || {}; } };
+  function rememberFans() {
+    if (!S || W.kids) return;
+    const all = fansAll();
+    if (ownCount(S.player)) all[W.kind] = { tier: S.player.tier, n: followersNow(now()) }; else delete all[W.kind];
+    ui.fansMem = all;
+    try { localStorage.setItem(FANS_KEY, JSON.stringify(all)); } catch (e) { /* kept in memory */ }
+  }
   function randomSeat() { return (8 + Math.floor(Math.random() * 30)) + 'ABCDEF'.charAt(Math.floor(Math.random() * 6)); }
   const KID_EMOJIS = ['🐶', '🐱', '🦊', '🐼', '🐨', '🐯', '🦁', '🐸', '🐵', '🦄', '🐧', '🐢'];
 
@@ -1866,15 +2027,24 @@
     if (KID_BLOCK.test(text)) return 'Treetop Town only uses kind words. Try saying it another way!';
     return null;
   }
-  function showBoarding(prev) {
-    const kids = !!(prev && prev.world === 'kids' && AM.KIDS);
+  // `prev` is who flew last (null for a first flight), `kind` the world this pass is for.
+  function showBoarding(prev, kind) {
+    kind = worldKind(kind || (prev && prev.world));
+    const kids = kind === 'kids', same = !!prev && prev.world === kind, f = kids ? null : fansAll()[kind];
     ui.board = {
-      kids, locked: kids && !!pinHash(), prev,
-      emoji: prev ? prev.emoji : kids ? '🐶' : '😎', hue: prev ? prev.hue : 210, dur: 12, tier: prev ? prev.tier : 'nobody',
-      interests: prev ? prev.interests.slice() : ['food', 'memes', 'travel'], seat: randomSeat(), carry: prev ? prev.carry : null, handleEdited: !!prev
+      kind, kids, space: kind === 'space', locked: kids && !!pinHash() && same, prev,
+      emoji: same ? prev.emoji : kids ? KID_EMOJIS[0] : EMOJIS[0], alien: (prev && prev.alien) || (AM.SPACE ? AM.SPACE.PLAYERS[0].id : null),
+      hue: prev ? prev.hue : 210, dur: 12, tier: f ? f.tier : 'nobody', carry: f ? f.n : null, carryTier: f ? f.tier : null,
+      interests: [], seat: randomSeat(), handleEdited: !!(prev && prev.handle)
     };
+    ui.board.interests = same && prev.interests.length ? prev.interests.slice() : kind === 'city' ? ['food', 'memes', 'travel'] : boardInterests().slice(0, 3);
+    const old = $('#boarding');
+    if (old) old.remove();
+    quiet();
     const el = document.createElement('div');
-    el.className = 'boarding'; el.id = 'boarding';
+    el.className = 'boarding' + (ui.board.space ? ' warp' : ''); el.id = 'boarding';
+    document.documentElement.classList.remove('space');   // the last flight's colors end here; the pass brings its own
+    if (SP) SP.dress(el, kind);
     $('#overlay').appendChild(el);
     renderBoarding();
   }
@@ -1883,50 +2053,54 @@
     const b = ui.board, el = $('#boarding');
     if (!b || !el || b.kids === kids) return;
     const keep = { name: $('#b-name', el).value, from: $('#b-from', el).value, to: $('#b-to', el).value };
-    b.kids = kids;
+    b.kids = kids; b.kind = kids ? 'kids' : 'city';
     b.emoji = kids ? KID_EMOJIS[0] : EMOJIS[0];
     b.interests = boardInterests().slice(0, 3);
     renderBoarding(keep);
   }
   function renderBoarding(keep) {
-    const b = ui.board, prev = b.prev, el = $('#boarding'), kids = b.kids;
+    const b = ui.board, prev = b.prev && b.prev.world ? b.prev : null, el = $('#boarding'), kids = b.kids, space = b.space;
+    const tiers = space ? AM.SPACE.STORY.world.tiers : TIERS;
     const val = (k, fallback) => esc(keep && keep[k] != null ? keep[k] : fallback);
     const tierBtns = Object.keys(TIERS).map(k => {
-      const tr = TIERS[k], f = prev && prev.tier === k && prev.carry != null ? prev.carry : tr.followers;
-      return `<button data-act="b-pick" data-group="tier" data-v="${k}" aria-pressed="${b.tier === k}"><b>${tr.label}</b><small>${fmtNum(f)} followers</small></button>`;
+      const f = b.carryTier === k && b.carry != null ? b.carry : TIERS[k].followers;
+      return `<button data-act="b-pick" data-group="tier" data-v="${k}" aria-pressed="${b.tier === k}"><b>${tiers[k].label}</b><small>${fmtNum(f)} followers</small></button>`;
     }).join('');
     const hasKids = !!AM.KIDS;
     el.innerHTML = `
       <div class="boarding-hello"><div class="wordmark"><span class="glyph">${I.planeUp}</span>Airplane Mode</div>
-        <h1>${kids ? 'Ready for takeoff, explorer?' : prev ? 'Ready for the next flight?' : 'Social media for when there\'s no wifi'}</h1>
-        <p>${kids ? 'Treetop Town is full of animal friends, jokes, things to learn and a mystery to solve. It all runs on this phone.'
+        ${SP && !b.locked ? `<button type="button" class="b-back" data-act="b-back">${I.back}Regular or space</button>` : ''}
+        <h1>${space ? (prev && prev.world === 'space' ? 'Back to being everywhere at once?' : 'Your seat stays put. Everything else won\'t.') : kids ? 'Ready for takeoff, explorer?' : prev ? 'Ready for the next flight?' : 'Social media for when there\'s no wifi'}</h1>
+        <p>${space ? 'Every dimension posts here. Someone has the remote that controls all of them, and they keep pressing buttons. It all runs on this phone.'
+          : kids ? 'Treetop Town is full of animal friends, jokes, things to learn and a mystery to solve. It all runs on this phone.'
           : prev ? 'New flight, new mystery, same you. Your followers come with you.' : 'A whole city of AI people, a mystery to solve and a feed timed to your flight. It all runs on this phone.'}</p>
-        ${hasKids ? `<div class="mode-switch" role="group" aria-label="Who is flying"><button type="button" data-act="b-mode" data-v="city" aria-pressed="${!kids}">Grown-up</button>
+        ${hasKids && !space ? `<div class="mode-switch" role="group" aria-label="Who is flying"><button type="button" data-act="b-mode" data-v="city" aria-pressed="${!kids}">Grown-up</button>
           <button type="button" data-act="b-mode" data-v="kids" aria-pressed="${kids}">${b.locked ? I.lock.replace('<svg', '<svg width="14" height="14"') : ''}Kids</button></div>` : ''}</div>
       <form class="pass${kids ? ' junior' : ''}" id="pass" autocomplete="off">
-        <div class="pass-top"><span>${kids ? 'Junior boarding pass' : 'Boarding pass'}</span><span>Group 1</span></div>
+        <div class="pass-top"><span>${space ? 'Warp pass' : kids ? 'Junior boarding pass' : 'Boarding pass'}</span><span>${space ? 'Group all' : 'Group 1'}</span></div>
         <div class="pass-route">
           <div class="from"><label for="b-from">From</label><input id="b-from" maxlength="4" placeholder="JFK" value="${val('from', prev ? prev.to : '')}"></div>
           <div class="plane">${I.planeRight.replace('<svg', '<svg width="28" height="28"')}</div>
           <div class="to"><label for="b-to">To</label><input id="b-to" maxlength="4" placeholder="LAX" value="${val('to', prev ? prev.from : '')}"></div>
         </div>
         <div class="pass-grid">
-          <div class="field${kids ? ' full' : ''}"><label for="b-name">${kids ? 'First name' : 'Passenger'}</label><input type="text" id="b-name" maxlength="${kids ? 14 : 24}" placeholder="${kids ? 'Just your first name' : 'Your name'}" value="${val('name', prev ? prev.name : '')}"></div>
-          ${kids ? '' : `<div class="field"><label for="b-handle">Handle</label><input type="text" id="b-handle" maxlength="18" placeholder="yourname" value="${esc(prev ? prev.handle : '')}"></div>`}
+          <div class="field${kids ? ' full' : ''}"><label for="b-name">${kids ? 'First name' : 'Passenger'}</label><input type="text" id="b-name" maxlength="${kids ? 14 : 24}" placeholder="${kids ? 'Just your first name' : 'Your name'}" value="${val('name', b.prev ? b.prev.name : '')}"></div>
+          ${kids ? '' : `<div class="field"><label for="b-handle">Handle</label><input type="text" id="b-handle" maxlength="18" placeholder="yourname" value="${esc(b.prev && b.prev.handle ? b.prev.handle : '')}"></div>`}
           <div class="field full"><span class="field-label">Avatar</span>
-            <div class="emoji-pick">${(kids ? KID_EMOJIS : EMOJIS).map(e => `<button type="button" data-act="b-pick" data-group="emoji" data-v="${e}" aria-pressed="${b.emoji === e}" aria-label="Avatar ${e}">${e}</button>`).join('')}</div>
-            <div class="hue-pick">${HUES.map(h => `<button type="button" data-act="b-pick" data-group="hue" data-v="${h}" style="--h:${h}" aria-pressed="${b.hue === h}" aria-label="Color"></button>`).join('')}</div></div>
+            <div class="emoji-pick${space ? ' alien-pick' : ''}">${space ? AM.SPACE.PLAYERS.map(p => `<button type="button" data-act="b-pick" data-group="alien" data-v="${p.id}" aria-pressed="${b.alien === p.id}" aria-label="${esc(p.name)}"><img src="${AM.Pack.url('a_' + p.id)}" alt="" data-e="${p.emoji}"></button>`).join('') : (kids ? KID_EMOJIS : EMOJIS).map(e => `<button type="button" data-act="b-pick" data-group="emoji" data-v="${e}" aria-pressed="${b.emoji === e}" aria-label="Avatar ${e}">${e}</button>`).join('')}</div>
+            ${space ? '' : `<div class="hue-pick">${HUES.map(h => `<button type="button" data-act="b-pick" data-group="hue" data-v="${h}" style="--h:${h}" aria-pressed="${b.hue === h}" aria-label="Color"></button>`).join('')}</div>`}</div>
           <div class="field full"><span class="field-label">Flight time</span><div class="chip-row">${DURATIONS.map(([m, l, sub]) => `<button type="button" class="chip" data-act="b-pick" data-group="dur" data-v="${m}" aria-pressed="${b.dur === m}">${l}${sub ? ' · ' + sub : ''}</button>`).join('')}</div></div>
-          ${kids ? '' : `<div class="field full"><span class="field-label">Board as</span><div class="tier-pick">${tierBtns.replace(/<button /g, '<button type="button" ')}</div></div>`}
+          ${kids ? '' : `<div class="field full"><span class="field-label">${space ? 'Arrive as' : 'Board as'}</span><div class="tier-pick">${tierBtns.replace(/<button /g, '<button type="button" ')}</div></div>`}
           <div class="field full"><span class="field-label">${kids ? 'I like' : 'Your feed leans toward'}</span><div class="chip-row">${boardInterests().map(k => `<button type="button" class="chip" data-act="b-int" data-v="${k}" aria-pressed="${b.interests.includes(k)}">${k.charAt(0).toUpperCase() + k.slice(1)}</button>`).join('')}</div></div>
         </div>
         <div class="perf" aria-hidden="true"></div>
         <div class="pass-stub">
-          <div class="stub-row"><div><span class="field-label">Seat</span><b>${b.seat}</b></div><div><span class="field-label">Wifi</span><b>None</b></div><div><span class="field-label">${kids ? 'Fun' : 'Feed'}</span><b>${kids ? 'Max' : 'Packed'}</b></div></div>
+          <div class="stub-row"><div><span class="field-label">Seat</span><b>${b.seat}</b></div><div><span class="field-label">${space ? 'Gravity' : 'Wifi'}</span><b>${space ? 'Maybe' : 'None'}</b></div><div><span class="field-label">${space ? 'Exits' : kids ? 'Fun' : 'Feed'}</span><b>${space ? 'Several' : kids ? 'Max' : 'Packed'}</b></div></div>
           <div class="barcode" aria-hidden="true"></div>
-          <button type="submit" class="board-btn">Board ${I.planeRight.replace('<svg', '<svg width="22" height="22"')}</button>
+          <button type="submit" class="board-btn">${space ? 'Warp' : 'Board'} ${I.planeRight.replace('<svg', '<svg width="22" height="22"')}</button>
           <div class="board-note">${kids ? 'For grown-ups: kids mode is locked with a PIN you choose. No photos, no strangers, no like counts. Everyone in it is a make-believe character.'
             : 'Everyone in this app is AI and fictional. What you post stays on this phone.'}</div>
+          ${space ? `<div class="board-note pack-note">${esc(SP.packText())}</div>` : ''}
         </div>
       </form>`;
     el.scrollTop = 0;
@@ -1945,17 +2119,16 @@
     unlockAudio();
     // Kids mode needs a grown-up's PIN first; it locks settings and leaving kids mode.
     if (b.kids && !pinHash()) { pinSheet('set', () => { b.pinOk = true; board(); }); return; }
-    if (b.kids && b.kids !== !!(b.prev && b.prev.world === 'kids') && !b.pinOk) { pinSheet('check', () => { b.pinOk = true; board(); }); return; }
+    if (b.kids && !(b.prev && b.prev.world === 'kids') && !b.pinOk) { pinSheet('check', () => { b.pinOk = true; board(); }); return; }
     const seat = b.seat;
     const name = $('#b-name', el).value.trim().replace(/\s+/g, ' ') || (b.kids ? 'Explorer' : 'Passenger ' + seat);
     const hEl = $('#b-handle', el);
     let handle = (hEl && hEl.value || toHandle(name) + (b.kids ? seat.toLowerCase() : '')).replace(/[^a-z0-9_.]/g, '').replace(/^\.+|\.+$/g, '').slice(0, 18);
-    const world = b.kids ? AM.KIDS.CAST : AM.CAST;
-    if (!handle || world.some(c => c.handle === handle)) handle = (handle || 'seat') + seat.toLowerCase();
+    if (!handle || worldData(b.kind).CAST.some(c => c.handle === handle)) handle = (handle || 'seat') + seat.toLowerCase();
     const from = $('#b-from', el).value.trim() || 'HOME', to = $('#b-to', el).value.trim() || 'AWAY';
     // Followers come along only when boarding as the same kind of account; the pass offers the others a fresh count.
-    const carry = !b.kids && b.carry != null && !(b.prev && (b.prev.world === 'kids' || b.prev.tier !== b.tier)) ? b.carry : null;
-    newWorld({ world: b.kids ? 'kids' : 'city', name, handle, emoji: b.emoji, hue: b.hue, from, to, seat, tier: b.kids ? 'nobody' : b.tier,
+    const carry = !b.kids && b.carry != null && b.carryTier === b.tier ? b.carry : null;
+    newWorld({ world: b.kind, name, handle, emoji: b.emoji, alien: b.space ? b.alien : null, hue: b.hue, from, to, seat, tier: b.kids ? 'nobody' : b.tier,
       interests: b.interests.length ? b.interests : boardInterests().slice(0, 2), dur: b.dur, carry });
     ui.board = null; ui.tab = 'home'; ui.stack.forEach(pg => pg.el && pg.el.remove()); ui.stack = []; ui.prevRevealed = 0; ui.homeKey = '';
     $$('#overlay .wrapped').forEach(w => w.remove());
@@ -1989,9 +2162,9 @@
     if (!S || $('#overlay .wrapped')) return;
     const w = wrappedData(), t = now();
     const el = document.createElement('div');
-    el.className = 'wrapped';
-    el.innerHTML = `<div class="wrapped-card">
-      <div class="wrapped-head"><div class="kicker">Flight recap · ${esc(S.flight.no)}</div><h2>You've landed</h2>
+    el.className = 'wrapped' + (W.space ? ' warp' : '');
+    el.innerHTML = `<div class="wrapped-card">${W.space && w.ending.scene ? `<img class="w-pic" src="${AM.Pack.url('s_' + w.ending.scene)}" alt="">` : ''}
+      <div class="wrapped-head"><div class="kicker">Flight recap · ${esc(S.flight.no)}</div><h2>${W.space ? 'You\'re back. Probably.' : 'You\'ve landed'}</h2>
         <div class="route">${esc(S.player.from)} → ${esc(S.player.to)} · ${esc(fmtFlight(S.flight.minutes))} · Seat ${esc(S.player.seat)}</div></div>
       <div class="w-stats">${W.kids
         ? `<div><b>${fmtNum(w.likes)}</b><small>Stars collected</small></div><div><b>${w.posts}</b><small>Posts</small></div>
@@ -1999,7 +2172,7 @@
         : `<div><b>${w.gain >= 0 ? '+' : ''}${fmtNum(w.gain)}</b><small>Followers gained</small></div>
            <div><b>${fmtNum(w.likes)}</b><small>Likes received</small></div>
            <div><b>${w.posts}</b><small>Posts</small></div>
-           <div><b>${w.learned}</b><small>Things learned</small></div>`}</div>
+           ${W.space ? `<div><b>${S.surfed || 0}</b><small>Channels surfed</small></div>` : `<div><b>${w.learned}</b><small>Things learned</small></div>`}`}</div>
       <div class="w-sec"><span class="field-label">Your top post</span>${w.top ? `<div class="w-top">${esc(trimText(w.top.text || (w.top.photo ? (w.top.drawing ? 'A drawing' : 'A photo') : 'A screenshot'), 140))}<small>${W.kids ? repliesNow(w.top, t) + ' friends replied' : fmtNum(likesNow(w.top, t)) + ' likes · ' + repliesNow(w.top, t) + ' replies'}</small></div>` : `<p>You didn't post this flight. Next time, say hi. ${W.kids ? 'Everyone here would love to meet you!' : 'People here are nice. Mostly.'}</p>`}</div>
       ${w.rival || w.fan ? `<div class="w-sec"><span class="field-label">Your people</span><p>${w.fan ? `Biggest fan: <b>${esc(C[w.fan].name)}</b>. ` : ''}${w.rival ? `Archnemesis: <b>${esc(C[w.rival].name)}</b>.` : ''}</p></div>` : ''}
       <div class="w-sec"><span class="field-label">${esc(ST.world.mysteryTitle)}</span><p>${esc(w.mystery)}</p></div>
@@ -2008,10 +2181,11 @@
       <div class="w-actions"><button class="btn ink" data-act="fly-again">Fly again</button><button class="btn ghost" data-act="copy-recap">Copy recap</button><button class="btn ghost" data-act="close-wrapped">Back to the feed</button>
         <div class="board-note" id="copy-note" hidden></div></div></div>`;
     $('#overlay').appendChild(el);
+    if (W.space) SP.sync();
   }
   function recapText() {
     const w = wrappedData();
-    return `Airplane Mode · ${S.flight.no} ${S.player.from} to ${S.player.to} (${fmtFlight(S.flight.minutes)})\n` +
+    return `Airplane Mode${W.space ? ' in space' : ''} · ${S.flight.no} ${S.player.from} to ${S.player.to} (${fmtFlight(S.flight.minutes)})\n` +
       (W.kids ? `${fmtNum(w.likes)} stars · ${w.posts} posts · ${w.learned} things learned\n` : `${w.gain >= 0 ? '+' : ''}${fmtNum(w.gain)} followers · ${fmtNum(w.likes)} likes · ${w.posts} posts\n`) +
       `${w.mystery}\nEnding: ${w.ending.title}`;
   }
@@ -2037,7 +2211,8 @@
     const el = ev.target.closest('[data-act]');
     if (!el) return;
     const a = el.dataset.act, d = el.dataset;
-    if (!S && !['b-pick', 'b-int', 'b-mode', 'pin-key', 'close-sheet'].includes(a)) return;
+    if (SP && SP.click(a, d, el, ev)) return;
+    if (!S && !['b-pick', 'b-int', 'b-mode', 'b-back', 'pin-key', 'close-sheet'].includes(a)) return;
     switch (a) {
       case 'tab': closeAllPages(); if (d.tab === ui.tab && d.tab === 'home') { $('#v-home').scrollTo({ top: 0, behavior: 'smooth' }); } setTab(d.tab); break;
       case 'open-post': if (!window.getSelection || !String(window.getSelection())) pushPage({ type: 'thread', id: d.id }); break;
@@ -2055,7 +2230,7 @@
       case 'compose': openCompose(); break;
       case 'prompt': { const ta = $('#compose-text'); if (ta) { ta.value = ta.value.trim() ? ta.value.trimEnd() + ' ' + d.text + ' ' : d.text + ' '; ta.focus(); composeChanged(); } break; }
       case 'photo-tag': if (ui.compose) { ui.compose.tag = d.v; renderComposePhoto(); } break;
-      case 'remove-photo': if (ui.compose) { ui.compose.photo = null; ui.compose.tag = null; ui.compose.drawing = false; const f = $('#compose-file'); if (f) f.value = ''; renderComposePhoto(); composeChanged(); } break;
+      case 'remove-photo': if (ui.compose) { ui.compose.photo = null; ui.compose.clip = null; ui.compose.tag = null; ui.compose.drawing = false; const f = $('#compose-file'); if (f) f.value = ''; renderComposePhoto(); composeChanged(); } break;
       case 'draw': openDraw(); break;
       case 'draw-cancel': closeDraw(false); break;
       case 'draw-done': closeDraw(true); break;
@@ -2065,12 +2240,16 @@
       case 'draw-clear': if (ui.draw) { ui.draw.strokes = []; redraw(); } break;
       case 'pin-key': pinKey(d.k); break;
       case 'pin-change': closeSheet(); pinSheet('set', () => toast({ who: 'me', title: 'PIN changed', text: 'Use the new PIN next time.' })); break;
-      case 'mode-switch': {
-        const toKids = d.v === 'kids', goSwitch = () => { closeSheet(); const prev = { name: S.player.name, emoji: toKids ? KID_EMOJIS[0] : EMOJIS[0], hue: S.player.hue, from: S.player.from, to: S.player.to,
-          tier: 'nobody', interests: [], world: toKids ? 'kids' : 'city' }; $$('#overlay .wrapped').forEach(w => w.remove()); closeAllPages(); showBoarding(prev);
-          if (ui.board) { ui.board.prev = null; ui.board.interests = boardInterests().slice(0, 3); ui.board.locked = false; renderBoarding({ name: first(S.player.name) }); } };
-        goSwitch(); // in kids mode, Settings itself is behind the parent PIN
+      case 'mode-switch': { // in kids mode, Settings itself is behind the parent PIN
+        const toKids = d.v === 'kids', prev = { name: first(S.player.name), hue: S.player.hue, interests: [], world: null };
+        closeSheet(); rememberFans();
+        $$('#overlay .wrapped').forEach(w => w.remove()); closeAllPages();
+        if (toKids || !SP) showBoarding(prev, toKids ? 'kids' : 'city'); else SP.start(prev);
         break;
+      }
+      case 'b-back': { // back to the choice between regular and space
+        const prev = ui.board && ui.board.prev;
+        ui.board = null; $('#boarding').remove(); SP.start(prev); break;
       }
       case 'b-mode': {
         const b = ui.board; if (!b) break;
@@ -2083,10 +2262,11 @@
         const ta = $('#compose-text');
         if (!ta || !ui.compose) break;
         const text = ta.value.trim();
-        if (!text && !ui.compose.photo) break;
+        if (!text && !ui.compose.photo && !ui.compose.clip) break;
         const warn = kidCheck(text), wb = $('#compose-warn');
         if (warn) { if (wb) { wb.hidden = false; wb.textContent = warn; } break; }
-        playerPost({ text, photo: ui.compose.photo, drawing: !!ui.compose.drawing, tag: ui.compose.photo ? ui.compose.tag : null });
+        playerPost({ text, photo: ui.compose.photo, drawing: !!ui.compose.drawing, clip: ui.compose.photo ? null : ui.compose.clip,
+          tag: ui.compose.photo ? ui.compose.tag : ui.compose.clip ? 'space' : null });
         closeSheet(); closeAllPages(); setTab('home'); ui.prevRevealed = S.revealedUntil - 1; renderHome(true); $('#v-home').scrollTop = 0;
         break;
       }
@@ -2094,7 +2274,7 @@
       case 'algo': {
         S.algo = d.v; renderAlgo();
         if (d.v !== 'balanced') { const t = now(); S.slots.splice(S.slotIdx, 0, t + 2500, t + 6000); }
-        toast({ who: 'me', title: 'Algorithm tuned', text: d.v === 'balanced' ? 'Back to a bit of everything.' : `More ${d.v} coming up.` });
+        toast({ who: 'me', title: 'Algorithm tuned', text: d.v === 'balanced' ? 'Back to a bit of everything.' : W.space && d.v === 'memes' ? 'More weird coming up.' : `More ${d.v} coming up.` });
         saveSoon(); break;
       }
       case 'reveal': reveal(); break;
@@ -2118,7 +2298,7 @@
         if (!isBlocked(d.who) || S.apologized[d.who]) break;
         S.apologized[d.who] = true;
         schedule({ t: now() + rand(8000, 20000), kind: 'apology', who: d.who });
-        toast({ who: 'me', title: 'Apology sent', text: first(C[d.who].name) + ' will see it. No promises.' });
+        toast({ who: 'me', title: 'Apology sent', text: short(C[d.who]) + ' will see it. No promises.' });
         refreshOpen(); saveSoon(); break;
       case 'learn-cat': ui.learnCat = d.v; renderLearn(); break;
       case 'learn-more': S.learned[d.id] = 'more'; rerenderCard(d.id); saveSoon(); break;
@@ -2179,7 +2359,7 @@
       case 'b-pick': {
         const b = ui.board; if (!b) break;
         const g = d.group, v = d.v;
-        if (g === 'emoji') b.emoji = v; else if (g === 'hue') b.hue = +v; else if (g === 'dur') b.dur = +v; else if (g === 'tier') b.tier = v;
+        if (g === 'emoji') b.emoji = v; else if (g === 'alien') b.alien = v; else if (g === 'hue') b.hue = +v; else if (g === 'dur') b.dur = +v; else if (g === 'tier') b.tier = v;
         pressGroup(el); break;
       }
       case 'b-int': {
@@ -2209,26 +2389,35 @@
   // since, where a Nobody with a million followers really earned them.
   const ownCount = p => !!p.own || (p.tier === 'famous') === (p.startFollowers >= TIERS.famous.followers * 0.9);
   function flyAgain() {
-    const prev = { name: S.player.name, handle: S.player.handle, emoji: S.player.emoji, hue: S.player.hue, from: S.player.from, to: S.player.to,
-      tier: S.player.tier, interests: S.player.interests, carry: ownCount(S.player) ? followersNow(now()) : null, world: W.kind };
+    const prev = { name: S.player.name, handle: S.player.handle, emoji: S.player.emoji, alien: S.player.alien, hue: S.player.hue, from: S.player.from, to: S.player.to,
+      interests: S.player.interests, world: W.kind };
+    rememberFans();
     $$('#overlay .wrapped').forEach(w => w.remove());
     closeAllPages();
-    showBoarding(prev);
+    if (W.kids || !SP) showBoarding(prev, W.kind); else SP.start(prev);
   }
   // Old saves predate some fields; fill them in so the engine never meets an undefined.
   function migrate(s) {
     ['rel', 'argue', 'learned', 'quiz', 'dmSent', 'followedBy', 'blocked', 'insults', 'apologized'].forEach(k => { if (!s[k]) s[k] = {}; });
-    s.world = s.world === 'kids' && AM.KIDS ? 'kids' : 'city';
-    if (!ST || ST !== (s.world === 'kids' ? AM.KIDS.STORY : AM.STORY)) useWorld(s.world);
+    s.world = worldKind(s.world);
+    if (!ST || ST !== worldData(s.world).STORY) useWorld(s.world);
     if (!ST.game.teams.includes(s.flight.winner)) s.flight.winner = ST.game.teams[0];
     (s.queue || []).forEach(e => { if (e.ai === 1) e.ai = 3; }); // a reply the AI was writing when the app closed keeps its fallback
     return s;
   }
 
+  // The space world's own screens (the start choice, the channels, the Remote's clicks) live in space-ui.js.
+  // It is null where there is no space art to show, and then the app is Harbor City and Treetop Town as before.
+  const SP = AM.SpaceUI ? AM.SpaceUI({ state: () => S, world: () => W, cast: () => C, story: () => ST, ctx, fill, ui, I, $, $$, esc, clamp, rand, pick, shuffle,
+    fmtNum, fmtDur, now, progress, author, avatarHTML, verHTML, toast, saveSoon, tone, showBoarding, setTab, closeAllPages, openCompose, closeSheet,
+    redraw: () => { renderHome(true); refreshOpen(); } }) : null;
+
   // ---------- boot ----------
   function boot(snapshot) {
     const fromHot = snapshot && snapshot.S && snapshot.S.v === 1 ? snapshot.S : null;
     S = fromHot || load();
+    // A space flight can't go on without its world (an old copy of the app, or the claude.ai page).
+    if (S && S.world === 'space' && !SP) S = null;
     useWorld(S ? S.world : 'city');
     if (S) migrate(S);
     buildShell();
@@ -2254,16 +2443,22 @@
       });
     }
     if (!S) {
-      // A sample world sits behind the boarding pass so the first frame shows what the app is.
-      showBoarding(null);
+      if (SP) SP.start(null); else showBoarding(null, 'city');
+      if (AM.Pack) AM.Pack.auto();
       return;
     }
     reindex();
+    // A flight that began before 0.4.0 never saw the choice on the first screen, so its passenger hears about it once.
+    const tell = SP && W.kind === 'city' && !S.sawSpace && progress(now()) < 1;
+    if (tell) addNotif({ t: now(), type: 'flight', html: '<b>New: space social media.</b> 25 strange characters and 17 shows from other dimensions. To go there, start a new flight in Settings.', go: { settings: true } });
+    S.sawSpace = 1;
     if (snapshot && snapshot.tab) ui.tab = snapshot.tab;
     renderAll();
     startTicking();
     tick();
+    if (tell) setTimeout(() => showPA('New on board: space social media. Start a new flight in Settings to go there.', {}), 1500);
     if (AM.AI && !W.kids) AM.AI.resume();
+    if (AM.Pack) AM.Pack.auto();
   }
 
   // Diagnostics for testing and bug reports: __airplaneMode.skipTo(0.5) jumps the flight to 50%.
@@ -2275,6 +2470,7 @@
     reply: (postId, text, rid) => sendReply(postId, text, rid),
     dm: (who, text) => sendDm(who, text),
     ai: () => AM.AI,
+    space: () => SP,
     tick: () => tick()
   };
 

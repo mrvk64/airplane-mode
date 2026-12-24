@@ -471,6 +471,23 @@ AM.KIDS.REPLIES = {
       ["rosie", "I'm singing you a victory song! Tra-la-la-hooray!"]
     ],
 
+    nervous: [
+      ["pip", "I get wobbly too! I hold on tight and count to ten! One! Two! Three! It helps! It really helps!"],
+      ["olive", "Bumps in the sky are like bumps on a road, and planes are built for them. Snug seatbelt, slow breath. Well done."],
+      ["bramble", "Would you like to hold my paw? It's big and warm, and I'm not going anywhere."],
+      ["percy", "Penguins can't fly at all, so I think you're the bravest one here. Want a joke for the bumpy bit? I've got hundreds."],
+      ["rosie", "Let's hum together. Hmm, hmm, hmm. Humming makes the wobbles smaller. La la la."],
+      ["cosmo", "Astronauts get wobbly too. They squeeze their hands tight, then let go. Squeeze. And let go. You're ready for space!"],
+      ["rory", "Even dinosaurs get scared. I do a tiny roar when I am. Try it! A very small one. Rrr."],
+      ["hazel", "When I'm scared, I curl up small and snug. A blanket works too. All cozy? Good."],
+      ["wholesome", "It's okay to be scared. Squeeze a grown-up's hand as hard as you like. That's what it's there for."],
+      ["hype", "You're doing something brave RIGHT NOW! The whole town is cheering for you!"],
+      ["expert", "Try this: smell the flower, blow out the candle. A slow breath in, a slow breath out. Five times."],
+      ["chaos", "When it gets bumpy, I pretend I'm on a pony. Giddy up! Works every time!"],
+      ["artsy", "Draw where you're going! By the time your picture is done, you'll be a little bit closer."],
+      ["pun", "What did the cloud say to the plane? \"Excuse me, just passing through!\" See? Clouds are very polite."],
+      ["news", "TREETOP TIMES: Brave flyer spotted in the sky! The whole town is waving. Hello up there!"]
+    ],
     sad: [
       ["hype", "Sending you the biggest, softest hug from Treetop Town."],
       ["wholesome", "It's okay to feel sad sometimes. We're right here with you."],
@@ -814,6 +831,15 @@ AM.KIDS.REPLIES = {
   },
 
   // When the player asks a non-suspect about the mystery in DMs (only before the reveal).
+  // For somebody who is still nervous: these suit everyone
+  dmCalm: [
+    "I'm still here! Breathe in slowly. Now blow out, like a birthday candle.",
+    "Look out of the window! Can you find something blue? And something white?",
+    "You're being so brave. I can tell all the way from Treetop Town.",
+    "Hug something soft. A jacket works. A grown-up works best!",
+    "Bumpy, bumpy, smooth! It's like a very long slide.",
+    "Let's count together. One, two, three, four, five. And again, a bit slower."
+  ],
   dmOverheard: [
     "Ooh, I love a mystery! Have you looked at how everyone ends their posts?",
     "I think whoever borrowed it had a good reason. Treetop Town friends are kind.",

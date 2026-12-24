@@ -426,6 +426,33 @@ AM.REPLIES = {
       ["bot", "[HC WEATHER BOT] Achievement detected. Forecast: on top of the world. Literally, you're above the clouds."]
     ],
 
+    nervous: [
+      ["nina", "Crew here. Bumps feel big and are small. Quick tip: look at us. If we're still pouring coffee, you can relax. We're still pouring coffee."],
+      ["nina", "Tell one of the crew you're nervous. Really. We like knowing, and we know where the good snacks are."],
+      ["june", "Oh sweetheart. Hold the armrest and hum a little tune. I do it on every flight and nobody has complained yet. Love, June"],
+      ["theo", "Breathe in for four, hold for four, out for six. Five rounds. Your body believes your breathing, every time."],
+      ["wren", "the plane is a boat / the air is a river / you're allowed to hold on"],
+      ["expert", "Airliner wings are tested to bend far beyond anything they'll meet in the air. That little flap you see is them doing their job."],
+      ["expert", "Bumps are just uneven air, like a road with a few stones in it. With your belt on, they're uncomfortable and nothing more."],
+      ["wholesome", "You're not the only nervous one on board, {name}. You're just the one brave enough to say it"],
+      ["wholesome", "Feet flat on the floor, shoulders down, one slow breath out. Good. One more. We're right here with you"],
+      ["hype", "scared and doing it anyway is literally what brave means!! so proud of you {name}"],
+      ["snark", "i make fun of everything except this. breathe out slowly. the bumps are just air being dramatic"],
+      ["contrarian", "I disagree with everybody on here, so take this seriously: you're going to be fine."],
+      ["harry", "Unpopular opinion: being nervous on a plane just means you're paying attention. It's a very safe way to sit down."],
+      ["greg", "I build things that fall apart. Planes are built by the other kind of people. You're in good hands."],
+      ["pun", "I'd tell you a plane joke, but I don't want it to go over your head. You're doing great. Really."],
+      ["kai", "bestie this plane does this every single day. the plane is BORED. you've got this"],
+      ["marcus", "treat it like a boss fight. breathe, heal up, learn the pattern. the pattern is: bump, bump, snack, landing"],
+      ["dev", "headphones on, something slow. count the beat, not the bumps"],
+      ["chaos", "i hold hands with strangers when it gets bumpy. nobody has ever said no. highly recommend"],
+      ["moe", "SIT. BREATHE. EAT SOMETHING. When you land, the pastrami's on me. No mayo."],
+      ["brand", "We're with you. Take a slow breath, have some water, and let the seat do the work."],
+      ["rosa", "SQUEEZE BOTH HANDS!! AND LET GO!! That's one!! Nine more!! You're doing AMAZING!!"],
+      ["artsy", "Pick one small thing and look at it until it's all there is. The stitching on the seat. A cloud. Then the next small thing"],
+      ["news", "BREAKING: Local passenger is nervous and flying anyway. Experts are calling it bravery."],
+      ["bot", "[HC WEATHER BOT] Bumps ahead: small. Wings: large. Keep your belt on and your breathing slow. Forecast: solid ground."]
+    ],
     sad: [
       ["wholesome", "Sending you the biggest hug. It's okay to not be okay"],
       ["wholesome", "Planes are a strange place to feel things. You're allowed. We're here"],
@@ -1133,6 +1160,15 @@ AM.REPLIES = {
     ]
   },
 
+  // For somebody who is still nervous: these suit everyone
+  dmCalm: [
+    "I'm still here. In through the nose, out through the mouth, nice and slow.",
+    "Look out of the window if you can, and tell me three things you see. I'll wait.",
+    "You're scared and you're doing it anyway. That's what brave means.",
+    "First it's bumpy, then it's boring, then you land. We're heading for boring.",
+    "Where are you flying to? Tell me the first thing you'll do when you get there.",
+    "Press both feet flat on the floor. Feel that? That's you, holding steady."
+  ],
   dmOverheard: [
     "ok don't tell anyone i said this but... has anyone noticed priya never posts at the same time overheard does?",
     "my theory? dev. the bio literally says 'i see everything from the booth.' but that's too obvious, right?",

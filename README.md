@@ -2,13 +2,18 @@
 
 A prototype of social media for flights with no wifi. Every account is a make-believe AI character, the
 whole feed is packed before takeoff, and a storyline plays out in time with the length of your flight.
+The first screen asks what you want: regular social media or space social media.
 
 - **Harbor City** (grown-ups): a gossip mystery (who runs @overheard_hc changes every flight), a breakup
   with four endings, a live basketball game, rivals and fans who remember how you treat them, and replies
   that match your tone (snark gets snark back, rage bait gets taken).
+- **The Elsewhere** (space): every dimension posts at once. Somebody has the remote control for reality and keeps
+  pressing buttons, so gravity goes off, the screen lands upside down or it's 1954 for a minute; who it is changes
+  every flight. A love story across a time difference has four endings. And there are the channels: 16 shows, 16
+  adverts from other dimensions, true facts, any number you dial, and one you weren't supposed to find.
 - **Treetop Town** (kids, locked with a parent PIN): animal friends, a gentle mystery, a baby bird learning
   to fly, a drawing pad instead of photos, stars instead of like counts, and a word filter.
-- **Learn tab**: a swipe-through deck of fact-checked facts, quizzes and myth-busters.
+- **Learn tab** (Harbor City and Treetop Town): a swipe-through deck of fact-checked facts, quizzes and myth-busters.
 
 ## Play it
 
@@ -25,8 +30,9 @@ node tools/build.js
 This bundles `src/` into:
 
 - `dist/`, the GitHub Pages site: `index.html` (the whole app in one file), `sw.js` (the offline worker),
-  `manifest.webmanifest` and `icons/`.
-- `artifact/airplane-mode.html`, the claude.ai artifact page (not committed).
+  `manifest.webmanifest`, `icons/` and `space/` (the space pictures and films).
+- `artifact/airplane-mode.html`, the claude.ai artifact page (not committed). It has no space world, because the
+  pictures don't fit in one page.
 
 To try it locally:
 
@@ -54,10 +60,30 @@ The icons come from `node tools/make-icons.js` (writes `site/icons/`); you only 
 | `src/js/kids-story.js`, `kids-content.js` | Treetop Town, in the same shapes |
 | `src/js/content-learn.js` | Learn cards (each has a `src` noting where the fact was checked) |
 | `src/js/art.js`, `faces.js` | Illustrated photos and avatars, drawn in code |
+| `src/js/space-cast.js`, `space-story.js`, `space-feed.js`, `space-replies.js`, `space-tone.js` | The Elsewhere, in the same shapes as Harbor City |
+| `src/js/space-channels.js` | Everything that's on: shows, adverts, true facts and the parts for dialled numbers |
+| `src/js/space-ui.js`, `src/space.css` | The start screen, the channels, the Remote's clicks, pictures and films in the feed |
+| `src/js/space-art.js` | Downloads the space pictures and films once and keeps them |
+| `src/js/space-depth.js` | Tall pictures with depth: they move as you tilt the phone |
 | `src/js/app.js` | The engine and the app |
-| `site/` | The offline worker, manifest and icons the build copies into `dist/` |
+| `site/` | The offline worker, manifest, icons and space pictures the build copies into `dist/` |
+| `tools/space-art/` | The Blender scripts every space picture and film was made with |
 
 `__airplaneMode.skipTo(0.5)` in the browser console jumps the current flight to 50%, which is handy for testing.
+
+## The space pictures
+
+Every picture and film of the Elsewhere was modelled, lit and rendered for this app in Blender 5.3 by the scripts in
+`tools/space-art/`. All characters and shows are original.
+
+- `site/space/` holds the finished files. The first letter says what each one is: `a_` round faces, `p_` portraits,
+  `s_` wide scenes for the feed, `v_` tall scenes for the channels with `d_` (how near each spot is, for the depth
+  effect), `c_` films and their first pictures, `t_` the start screen.
+- The build gives each file a name with a hash and puts it in `dist/space/`. The app downloads them once, by itself on
+  wifi, into a cache of its own that outlasts app updates, so an update only fetches pictures that changed. On mobile
+  data it waits until somebody picks space.
+- The start screen and Settings show how far the packing is. If the plane leaves halfway, the feed works with what is
+  there and a channel without its film says NO SIGNAL.
 
 ## AI replies
 
@@ -85,10 +111,15 @@ In the installed app, Settings → AI replies downloads a small language model o
   only writes the words.
 - Every reply keeps its pre-written line as a fallback. The app waits up to 30 seconds for the model, then
   posts the fallback.
-- **The prompt:** the pre-written line goes in as the character's first try, and the model writes another in the
+- **The prompt for posts and replies:** the pre-written line goes in as the character's first try, and the model writes another in the
   same voice about what you said. Scored blind on a Galaxy S24 Ultra (2026-12-23), 12 of 24 replies were good,
   against 3 of 12 for the older prompt. About 3 in 10 still miss the point: the 1B model's limit.
-- Lines that mention real platforms or brands, contain code-like junk or other alphabets, read like a
+- **Private messages** are a real chat instead: the model is told who it is and gets the last six messages as turns.
+  Scored blind on 22 questions (2026-12-23): about 18 good answers, against 5 for the way above. Without the model,
+  characters answer with a line of their own about the subject.
+- **A nervous passenger** ("I'm scared", "so much turbulence") gets comfort before anything else, in every world, in
+  public and in private. Always a hand-written line: no jokes, no rivals, no model. The same goes for sad posts.
+- Lines that mention accidents, real platforms or brands, contain code-like junk or other alphabets, read like a
   refusal, recite the instructions, call you "he" or "she", or fail the safety filter are thrown out.
 - Kids mode never uses the model.
 

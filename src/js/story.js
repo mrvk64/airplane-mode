@@ -268,7 +268,7 @@ AM.STORY.dms = {
     messages: ["did you really post that??", "that was private. i didn't even know about the restaurant"],
     choices: [
       { label: "I'm sorry", set: { apologized: true }, reply: ["i know you didn't mean harm. still. ugh", "people are lining up outside ferri's so... i don't know how to feel"] },
-      { label: "People deserved to know", reply: ["wow. ok."], action: 'jadeUnfollow' }
+      { label: "People deserved to know", reply: ["wow. ok."], action: 'unfollow' }
     ] },
 
   luca1: { with: 'luca',
@@ -281,7 +281,7 @@ AM.STORY.dms = {
         "Could you tell her I'm sorry she had to find out like that? She follows you."] }
     ],
     choices: [
-      { label: "I'll tell her", set: { relayed: true }, reply: ["Grazie. Really."], action: 'relayToJade' },
+      { label: "I'll tell her", set: { relayed: true }, reply: ["Grazie. Really."], action: 'relay' },
       { label: "Stay out of it", reply: ["Capisco. Okay."] }
     ] }
 };
@@ -289,10 +289,13 @@ AM.STORY.dms = {
 // What the player sends Jade when relaying Luca's message, and how she answers.
 AM.STORY.relay = {
   plain: { you: "Luca asked me to tell you: the fight wasn't about you. Ferri's is closing next month and he didn't know how to say it.",
-    jade: ["...oh.", "oh no. ok. thank you for telling me 🤍", "i'm going to call him"] },
+    them: ["...oh.", "oh no. ok. thank you for telling me 🤍", "i'm going to call him"] },
   posted: { you: "Luca asked me to tell you he's sorry you found out about the restaurant like that.",
-    jade: ["...ok.", "i'm still mad at you. but thank you", "i'm going to call him"] }
+    them: ["...ok.", "i'm still mad at you. but thank you", "i'm going to call him"] }
 };
+
+// Who those choices touch: whose heart is at stake, and what follows when the player posts the leak.
+AM.STORY.act = { heart: 'jade', leakPost: 's_ferris_saved', leakDm: 'jade2', leakDmAt: 0.58 };
 
 // The leaked screenshot, shown in DMs and on the player's post.
 AM.STORY.leak = {
@@ -340,8 +343,9 @@ AM.STORY.world = {
   name: 'Harbor City',
   mysteryTitle: 'Who runs Overheard?',
   mysteryIntro: 'Four people everyone suspects. Read how each of them writes, then make your call before the unmasking.',
-  mysteryRx: 'overheard|gossip|blind item|who runs|unmask|\bpriya\b|\bmargot\b|\btheo\b|\bdev\b|detective|suspect',
-  interests: ['food', 'sports', 'music', 'tech', 'pets', 'travel', 'fashion', 'gaming', 'memes', 'city', 'fitness', 'art']
+  mysteryRx: 'overheard|gossip|blind item|who runs|unmask|detective|suspect',
+  interests: ['food', 'sports', 'music', 'tech', 'pets', 'travel', 'fashion', 'gaming', 'memes', 'city', 'fitness', 'art'],
+  learnHost: 'hcnow', learnLead: 'Did you know? '
 };
 AM.STORY.roles = { priya: 'Food critic', dev: 'DJ', margot: 'Designer', theo: 'Fitness coach' };
 AM.STORY.noReply = ['overheard', 'jade', 'luca'];
