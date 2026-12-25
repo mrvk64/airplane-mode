@@ -12,7 +12,7 @@ const root = path.join(__dirname, '..');
 const src = p => fs.readFileSync(path.join(root, 'src', p), 'utf8');
 const crypto = require('crypto');
 const JS_ALL = ['js/cast.js', 'js/content-feed.js', 'js/content-replies.js', 'js/content-tone.js', 'js/content-react.js', 'js/story.js', 'js/kids-story.js', 'js/kids-content.js', 'js/content-learn.js', 'js/art.js', 'js/faces.js', 'js/ai.js'];
-const JS_SPACE = ['js/space-art.js', 'js/space-cast.js', 'js/space-story.js', 'js/space-feed.js', 'js/space-replies.js', 'js/space-tone.js', 'js/space-channels.js', 'js/space-depth.js', 'js/space-ui.js'];
+const JS_SPACE = ['js/space-art.js', 'js/space-wherish.js', 'js/space-cast.js', 'js/space-story.js', 'js/space-feed.js', 'js/space-replies.js', 'js/space-tone.js', 'js/space-channels.js', 'js/space-signs.js', 'js/space-depth.js', 'js/space-translate.js', 'js/space-ui.js'];
 const JS_APP = 'js/app.js';
 
 // ---- the space pictures and films: hashed names, so a changed picture is a new file and an unchanged one is never fetched twice ----
@@ -34,7 +34,7 @@ artFiles.forEach(f => {
 const sandbox = { window: {}, console };
 sandbox.window = sandbox;
 vm.createContext(sandbox);
-JS_ALL.concat(JS_SPACE.filter(f => !/space-(art|ui|depth)/.test(f))).forEach(f => vm.runInContext(src(f), sandbox, { filename: f }));
+JS_ALL.concat(JS_SPACE.filter(f => !/space-(art|ui|depth|translate)/.test(f))).forEach(f => vm.runInContext(src(f), sandbox, { filename: f }));
 const AM = sandbox.AM;
 const problems = [];
 const ids = new Set(AM.CAST.map(c => c.id));
@@ -78,7 +78,7 @@ function checkSpace(X) {
   X.STORY.beats.filter(b => b.dm).forEach(b => { if (!X.STORY.dms[b.dm]) bad(`beat dm ${b.dm} is not defined`); });
   Object.values(X.STORY.dms).forEach(d => { if (!here.has(d.with)) bad(`dm with unknown ${d.with}`); });
   const tagged = (lines, where) => { if (!lines || !lines.length) bad(`${where} is empty`); (lines || []).forEach(l => { if (!Array.isArray(l) || (!voices_.has(l[0]) && !here.has(l[0]))) bad(`${where}: unknown tag in ${JSON.stringify(l).slice(0, 70)}`); }); };
-  Object.keys(AM.REPLIES.topics).concat('space').forEach(t => tagged(X.REPLIES.topics[t], 'replies ' + t));
+  Object.keys(AM.REPLIES.topics).concat('space', 'wherish', 'accent').forEach(t => tagged(X.REPLIES.topics[t], 'replies ' + t));
   tagged(X.REPLIES.generic, 'generic');
   ['snark', 'rage', 'unbothered', 'pileon', 'insult', 'nice', 'exit', 'makeup', 'rivalReply', 'friendReply', 'subtweet', 'shoutout', 'bait'].forEach(k => tagged(X.TONE[k], 'tone ' + k));
   X.TONE.escalate.forEach((l, i) => tagged(l, 'escalate ' + i)); Object.entries(X.TONE.echo).forEach(([k, l]) => tagged(l, 'echo ' + k));
@@ -93,6 +93,14 @@ function checkSpace(X) {
   needTall.forEach(n => ['v_', 'd_'].forEach(k => { if (!art(k + n)) bad(`channels: no tall picture ${k + n}`); }));
   X.CHANNELS.forEach(c => { if (c.film && !art('c_' + c.film + '.mp4')) bad(`channel ${c.id}: no film ${c.film}`); if (c.scene && !art('s_' + c.scene)) bad(`channel ${c.id}: no picture ${c.scene}`);
     if (!c.scripts || !c.scripts.length) bad(`channel ${c.id} has no script`); if (nums.has(c.no)) bad(`channel number ${c.no} is used twice`); nums.add(c.no); });
+  // Everything said in Wherish is made of its words (or somebody's name), and no two originals share a translation:
+  // the translation is how an original is found again.
+  const W = X.WHERISH, names = new Set(X.CAST.flatMap(c => c.name.toLowerCase().split(/[^a-z]+/).concat(c.id)).concat('pudding'));
+  const word = w => W.gloss[w] || names.has(w) || (/mu$/.test(w) && (W.gloss[w.slice(0, -2)] || names.has(w.slice(0, -2))));
+  const signs = wh => { if ((wh.match(/~/g) || []).length % 2) bad(`Wherish: a ~ is missing in "${wh}"`); (W.parts(wh).filter(x => x[1]).map(x => x[0]).join(' ').toLowerCase().match(/[a-z]+/g) || []).forEach(w => { if (!word(w)) bad(`Wherish has no word "${w}": ${wh}`); }); };
+  W.all().forEach(e => { signs(e.wh); if (/[{}]/.test(e.en)) bad(`Wherish: "${e.en}" would be filled in and then not found again`); });
+  W.clash.forEach(en => bad(`Wherish: two originals for "${en}"`));
+  X.CHANNELS.forEach(c => (c.scripts || []).forEach(l => l.forEach(x => { const t = Array.isArray(x) ? x[1] : x; if (t.includes('~')) signs(t); })));
   const all = JSON.stringify([X.CAST, X.FEED, X.REPLIES, X.TONE, X.REACT, X.CHANNELS, X.PLAYERS, X.STORY]).replace(X.STORY.world.startRegular, '');   // the start screen names the other world
   (all.match(/harbor city|overheard hc|\bferri'?s?\b|\bbiscuit\b|\bmoe'?s\b|rick and morty|\bmorty\b|interdimensional cable|portal gun|schwifty|plumbus|undefined/gi) || []).forEach(w => bad('should not mention ' + w));
 }
@@ -103,7 +111,10 @@ const bundle = (files, before = '') => {
   new vm.Script(js, { filename: 'bundle.js' }); // throws on a syntax error
   return js.replace(/<\/script/gi, '<\\/script');
 };
-const css = src('app.css'), cssAll = css + '\n' + src('space.css');
+// The alien alphabet is 3 KB, so it travels inside the styles.
+const font = 'url(data:font/woff2;base64,' + fs.readFileSync(path.join(root, 'src', 'wherish.woff2')).toString('base64') + ')';
+const css = src('app.css'), cssAll = css + '\n' + src('space.css').replace(/url\("wherish\.woff2"\)/g, font);
+if (cssAll.split(font).length !== 3) { console.error('space.css: the Wherish font has to be named twice'); process.exit(1); }
 
 const fonts = `<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -179,4 +190,4 @@ console.log(`Built artifact/airplane-mode.html (${kb(artifact)}) and the Pages s
 console.log(`Content: ${AM.CAST.length} accounts, ${AM.FEED.length} feed posts, ${allStory.length} story posts, ` +
   `${Object.values(AM.REPLIES.topics).reduce((a, l) => a + l.length, 0)} reply lines.`);
 console.log(`Space: ${AM.SPACE.CAST.length} accounts, ${AM.SPACE.FEED.length} feed posts, ${AM.SPACE.STORY.backlog.length + AM.SPACE.STORY.beats.filter(b => b.post).length} story posts, ` +
-  `${AM.SPACE.CHANNELS.length} channels, ${artFiles.length} pictures and films (${(ART.total / 1048576).toFixed(1)} MB).`);
+  `${AM.SPACE.CHANNELS.length} channels, ${AM.SPACE.WHERISH.all().length} things said in Wherish, ${artFiles.length} pictures and films (${(ART.total / 1048576).toFixed(1)} MB).`);

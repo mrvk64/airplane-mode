@@ -3,7 +3,7 @@
 import os, subprocess, sys
 from PIL import Image
 ART = 'E:/ClaudeWork/airplane-mode/space/art'; FIN = 'E:/ClaudeWork/airplane-mode/space/final'
-SCENES = 'diner sofa whale market mushrooms islands desert beach donut coffee cocktail pancakes hats spoon tuesday picnic snowglobe eyeflowers trophy laundry singularity giant eclipse wormkit wormafter pudding gravball rings nebula galaxy station rocketlot spaghetti void rave poster clones lecture marathon'.split()
+SCENES = 'diner sofa whale market mushrooms islands desert beach donut coffee cocktail pancakes hats spoon tuesday picnic snowglobe eyeflowers trophy laundry singularity giant eclipse wormkit wormafter pudding gravball rings nebula galaxy station rocketlot spaghetti void rave poster clones lecture marathon alley lesson'.split()
 CAST = 'edna blorp hollis gorb zib wub vanta brock solenne trip fib doug jar hayley iris soup sputter weather thad zaz gill fenn gleeb wta remote'.split()
 PLAYERS = 'p_blip p_noodle p_moss p_lava p_astro p_ghost p_cubo p_octo p_cactus p_moon p_frog p_tricat'.split()
 JOBS = {

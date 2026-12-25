@@ -363,6 +363,6 @@ AM.SPACE.STORY.noReply = ['overheard', 'solenne', 'hollis'];
 AM.SPACE.STORY.welcome = [
   { who: 'zaz', text: "Welcome aboard, {name}! I'm Zaz, your flight attendant in every dimension. I'd shake your hand, but I'm holding snacks in three of mine and somebody else's baby in the fourth." },
   { who: 'zaz', text: "Post something! Everyone out here is dying to meet you. A few are already dead and still very keen. And if things start floating, that's not us. Somebody has the Remote." },
-  { who: 'zaz', text: "Oh, and tap the little TV at the bottom. That's the channels. All of them." }
+  { who: 'zaz', text: "Oh, and tap the little TV at the bottom. That's the channels. All of them. And if somebody posts in squiggles, that's Wherish: tap Translate. It's right most of the time." }
 ];
 AM.SPACE.STORY.game = { teams: ['spinners', 'yetis'], names: { spinners: 'Spinners', yetis: 'Yetis' }, closesAt: 0.47, post: 'xs_game5' };

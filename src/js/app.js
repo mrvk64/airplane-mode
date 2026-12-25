@@ -4,7 +4,7 @@
 (function () {
   'use strict';
 
-  const APP_VERSION = '0.4.0';
+  const APP_VERSION = '0.4.1';
   const MIN = 60000;
   const KEY = 'airplane-mode/v1';
 
@@ -183,11 +183,13 @@
   const scrub = s => String(s).replace(SIG, '');
   // For those who never use capitals, except to shout: lines shared between characters are fitted to that.
   const small = s => String(s).replace(/[A-Za-z']+/g, w => (w.length > 1 && w === w.toUpperCase() ? w : w.toLowerCase()));
+  // Said in Wherish: the text is the translation, with a mark that leads to the original (see space-wherish.js).
+  const inWherish = s => W.space && SP.words.is(s), unmarked = s => (W.space ? SP.words.raw(s) : s);
   // Suspects (and Overheard, written by whichever suspect runs it) always type the same way.
   function style(by, text) {
     const sid = by === 'overheard' ? S.flight.culprit : by;
     const c = C[sid];
-    if (!c || !c.suspect) return c && c.lower ? small(text) : text;
+    if (!c || !c.suspect) return c && c.lower && !inWherish(text) ? small(text) : text;
     let out = String(text).replace(SIG, ' ').trim();
     if (c.suspect.lower) out = out.toLowerCase();
     return out + ' ' + c.suspect.emoji;
@@ -314,7 +316,7 @@
         no: 'AM ' + (100 + (seed % 900)) },
       algo: 'balanced', flags: {}, accuse: null, revealT: 0, fired: {}, dmSent: {}, posts: [], slots: [], slotIdx: 0, usedFeed: [],
       revealedUntil: start, liked: {}, reposted: {}, polls: {}, notifs: [], seenNotifT: start, dms: {}, following: {}, followedBy: {},
-      mine: [], stats: { posts: 0, repliesGot: 0 }, bonus: 0, lastF: 0, lastFT: 0, queue: [], usedLines: {}, seq: 0,
+      mine: [], stats: { posts: 0, repliesGot: 0 }, bonus: 0, lastF: 0, lastFT: 0, queue: [], usedLines: {}, tr: {}, seq: 0,
       landed: false, wrapped: false, sound: true, sawSpace: 1
     };
     S.lastF = S.player.startFollowers;
@@ -370,7 +372,7 @@
     const fresh = now() - bt < 45000;
     if (b.pa) {
       const text = fill(b.pa);
-      addNotif({ t: bt, type: 'flight', html: esc(text) });
+      addNotif(inWherish(text) ? { t: bt, type: 'flight', html: '<b>The captain</b> said something in Wherish', quote: text } : { t: bt, type: 'flight', html: esc(text) });
       if (fresh) showPA(text, b);
     }
     if (b.notify) addNotif({ t: bt, type: b.notify.icon, html: esc(b.notify.text), go: { profile: 'overheard' } });
@@ -446,7 +448,8 @@
   // Asking a suspect whether they run the gossip account. "How are you?" and "what are you playing?" are not that.
   const ACCUSE = /\b(is|was) (it|that|this) you\b|\bit(['’]?s| is| was) you\b|\bare you (the one|behind|running|her|him|it|them)\b|\byou(['’]?re| are) (behind|running) (it|this|that|the)\b|^\W*are you\W*$/;
   function dmReply(who, text) {
-    const low = text.toLowerCase(), c = C[who], v = c.voice;
+    if (isDark(text)) return { text: CARE(W).text, styled: true };
+    const low = (W.space ? text.replace(/\bplim\b/gi, 'hello') : text).toLowerCase(), c = C[who], v = c.voice;
     const aboutOH = TOPICS[0][1].test(low) || /secret|leak|\btea\b|clue/.test(low);
     const tone = T ? detectTone(text, true) : null;
     if (REACT && tone === 'insult' && who !== 'overheard') return Object.assign(reactToInsult(who, hostility(text, true)), { styled: true });
@@ -513,7 +516,8 @@
   function sendDm(who, text) {
     if (isBlocked(who)) return;
     pushMsg(who, { from: 'me', text, t: now() });
-    const r = dmReply(who, text), at = now() + rand(2600, 6200), ev = { t: at, kind: 'dm', who, text: r.text, styled: !!r.styled };
+    const told = who !== 'overheard' && meaningOf(text, who);
+    const r = told ? { text: told, styled: true } : dmReply(who, text), at = now() + rand(2600, 6200), ev = { t: at, kind: 'dm', who, text: r.text, styled: !!r.styled };
     schedule(r.kind ? aiAttach(ev, who, r.kind === 'insult' ? 'clap' : r.kind, { dm: who, text, hello: r.hello }, 4) : ev);
     if (r.block) schedule({ t: at + 900, kind: 'block', who });
     refreshOpen(); saveSoon();
@@ -662,6 +666,7 @@
   const STARS = /space|planet|rocket|\bmoons?\b|\bstars?\b|alien|astronaut|galax|nebula|comet|asteroid|satellite|\bufo\b|black hole|tentacle|\bmars\b|saturn|jupiter|gravity/;
   const HERE = /dimension|universe|portal|wormhole|elsewhere|warp/;
   const SPACE_TOPICS = [
+    ['wherish', /\bwherish\b|\b(alien|space|their|your|local) (language|word|alphabet|writing)s?\b|\bphrasebook\b|\btranslat(e|es|ed|ion|or)\b/],
     ['sports', /gravball|spinners|yetis/],
     ['space', new RegExp(STARS.source + '|' + HERE.source)]
   ];
@@ -710,12 +715,24 @@
     const other = /^( out)? (about|of|for|to) /.test(low.slice(m.index + word.length)) || /^(fear of|phobia)/.test(word);
     return !other ? 'nervous' : /^(nervous|anxi|panic|freak)/.test(word) ? 'sad' : null;
   }
+  // Somebody has died or is very ill, people and pets alike. A dead phone and "I'm dying laughing" are something else.
+  const DEAR = "(?:mom|mum|mommy|mummy|mama|mother|dad|daddy|papa|father|parents?|step(?:mom|mum|dad)|grand(?:ma|pa|mother|father|dad|parents?|son|daughter)|granny|gran|nana|nan|grampa|gramps|aunt|auntie|uncle|cousin|niece|nephew|brother|sister|twin|son|daughter|kid|child|baby|wife|husband|fianc(?:e|é)e?|boyfriend|girlfriend|partner|(?:best )?friend|neighbou?r|teacher|dog|cat|puppy|kitten|pet|hamster|rabbit|bunny|bird|parrot|horse|pony|goldfish|guinea pig)";
+  const GRIEF = new RegExp("\\bpassed away\\b|\\bfunerals?\\b|\\bgriev(?:e|ing)\\b|(?:^|\\b(?!good )[a-z']+ )grief\\b|\\bin mourning\\b|\\b(?:lost|losing) (?:my|our|his|her|their) " + DEAR + "\\b(?!['’]s)|\\b" + DEAR +
+    "\\b[^.!?,]{0,24}\\b(?:died\\b(?! (?:laughing|inside|of (?:laughter|boredom|embarrassment)|in (?:the|a|this) game|at level))|(?:is|was) dead\\b(?! (?:tired|serious|asleep|set|wrong|right|silent))|(?:is|was) dying\\b(?! (?:to|for|laughing|inside|of (?:laughter|boredom|embarrassment|curiosity|thirst|hunger|heat)))|(?:is|was) in (?:the |a )?(?:hospital|hospice|coma)|(?:has|had|got) cancer\\b(?! (?:rising|moon|sun|season|placement)))|\\bdiagnosed with\\b");
+  // Not wanting to live is no joke, in any world. One plain answer, out of character, that points to a real person.
+  const DARK = /\bkill(ing)? myself\b|\bend(ing)? (it all|my (own )?life)\b|\b(want(ed)? to|wanna|wish i (could|would|was|were)) (die|dead)\b(?! (laughing|of (laughter|boredom|embarrassment)))|\b(don'?t|do not) (want to|wanna) (live|be alive|exist)\b(?! (in (?!this (world|life|body)\b)|with\b|next\b|near\b|on\b|at\b|like\b|under\b|here\b))|\bsuicidal\b|\bhurting myself\b|\b(want to|wanna|going to|gonna) hurt myself\b|\bself.?harm/;
+  const isDark = text => DARK.test(text.toLowerCase().replace(/’/g, "'"));
+  const CARE = W => (W.kids ? { by: ['olive', 'hazel', 'rosie'], text: "That sounds very, very heavy, and I'm glad you said it. Please tell the grown-up who is with you, right now. If it's hard to say, show them this. You're not in trouble. They love you, and they can help." }
+    : { by: W.space ? ['zaz', 'hollis', 'edna'] : ['nina', 'june', 'lena'], text: "No jokes for a minute. If you mean that, please tell somebody real, right now: the crew, or whoever is next to you. You don't need the right words, and you're not in trouble. They'll stay with you and help. This app can't do that. You matter." });
   function classify(text, tag, hasPhoto, shot) {
     const low = text.toLowerCase(), out = [];
     if (shot) out.push('overheard');
     if (tag && PHOTO_TOPIC[tag]) out.push(PHOTO_TOPIC[tag]);
     TOPICS.forEach(([k, rx]) => { if (rx.test(low) && !out.includes(k)) out.push(k); });
     if (W.space && out.includes('space')) out.sort(spaceOrder(low));
+    // A word of Wherish in a post about something else is a detail. In "plim!" or "what does plim mean?" it's the point.
+    if (W.space && !out.includes('wherish') && SP.words.uses(text).length) { if (out.some(k => k !== 'question' && k !== 'greeting')) out.push('wherish'); else out.unshift('wherish'); }
+    if ((GRIEF.test(low) || isDark(low)) && !out.includes('sad')) out.push('sad');
     const nerve = nerves(text);
     if (nerve && !out.includes(nerve)) out.push(nerve);
     if (hasPhoto && !out.length) out.push('photo');
@@ -731,6 +748,7 @@
   const HARD_INSULT = /\b(stupid|dumb(est)?|idiot(ic|s)?|moron|fool|clown|loser|trash|garbage|pathetic|ugly|disgusting|weirdo|freak|creep|jerk|fraud|bozo|dork|dweeb|worthless|irrelevant|delusional|clueless|npc|try-?hard|embarrassing|gross)\b/;
   const SOFT_INSULT = /\b(hate|worst|terrible|awful|boring|annoying|irritating|sucks?|stinks?|mid|lame|cringe|useless|fake|nasty|flop|joke)\b/;
   const SWEAR = /\b(f+u+c+k\w*|fk|f off|wtf|shit\w*|bitch\w*|ass(hole)?s?|bastard|dick|piss off|stfu|gtfo)\b/;
+  const SWEARS = new RegExp(SWEAR.source, 'gi');
   const DISMISS = /(shut up|go away|get lost|nobody asked|who asked|didn'?t ask|nobody cares|who cares|cry about it|go cry|touch grass|delete (your|ur) account|log off|stop posting|be quiet|get a life|do better|(nobody|no one) likes you|you'?re a joke|what a joke|blocked lol|l \+ ratio|\b(terrible|awful|bad|worst|dumb|stupid) take|\bkys\b|kill (yourself|urself))/;
   // Words that are harmless about anything else ("plane food is so bland") and a dig about someone's work or
   // about them: "your sandwiches are bland", "why is your food so bland", "bland, just like you".
@@ -885,22 +903,24 @@
   // The last few private messages as turns, theirs and the character's, with the newest one at the end.
   function aiChat(id, kind, hello) {
     const turns = [];
-    (S.dms[id] ? S.dms[id].msgs : []).filter(m => m.from !== 'sys' && m.kind !== 'shot').slice(-6).forEach(m => {
+    (S.dms[id] ? S.dms[id].msgs : []).filter(m => m.from !== 'sys' && m.kind !== 'shot' && !inWherish(m.text)).slice(-6).forEach(m => {
       const role = m.from === 'me' ? 'user' : 'assistant', content = scrub(m.text).trim().slice(0, 200), last = turns[turns.length - 1];
       if (last && last.role === role) last.content += ' ' + content; else turns.push({ role, content });
     });
     const met = turns.some(t => t.role === 'assistant');
-    if (!met) turns.unshift({ role: 'assistant', content: hello });
+    if (!met) turns.unshift({ role: 'assistant', content: unmarked(hello) });
+    if (W.space && turns[turns.length - 1].role === 'user') turns[turns.length - 1].content += SP.words.hint(turns[turns.length - 1].content);
     if (turns[0].role === 'assistant') turns.unshift({ role: 'user', content: 'Hi! Is this seat taken?' });
     const rules = BRAIN.rules.replace(CHAT_AS[0], CHAT_AS[1]).replace(CHAT_ONE[0], CHAT_ONE[1]);
     return [{ role: 'system', content: `${rules}\n${aiPersona(id).replace('The character is', 'You are')}\nThe passenger is ${S.player.name}. ${moodOf(kind, id).replace('{name}', S.player.name)}` }].concat(turns);
   }
-  const quoteIt = s => '"' + String(s || '').replace(/\s+/g, ' ').trim().slice(0, 280) + '"';
+  const quoteIt = s => '"' + unmarked(String(s || '')).replace(/\s+/g, ' ').trim().slice(0, 280) + '"';
   function aiTask(mood, x) {
     const who = `${S.player.name} (@${S.player.handle}), a passenger on a flight`;
     if (x.victim) return `${who} just insulted ${x.victim} in public: ${quoteIt(x.text)}. Stand up for ${x.victim} in one short reply aimed at them.`;
-    if (x.prev) return `You said: ${quoteIt(x.prev)}. ${who} answered: ${quoteIt(x.text)}. ${mood}`;
-    return `${who} posted: ${quoteIt(x.text || '(just a photo)')}${x.photo ? ` They attached a photo of ${x.photo}.` : ''} ${mood}`;
+    const hint = W.space ? SP.words.hint(x.text) : '';
+    if (x.prev) return `You said: ${quoteIt(x.prev)}. ${who} answered: ${quoteIt(x.text)}.${hint} ${mood}`;
+    return `${who} posted: ${quoteIt(x.text || '(just a photo)')}${hint}${x.photo ? ` They attached a photo of ${x.photo}.` : ''} ${mood}`;
   }
   const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const AI_BAD = /\b(as an ai|language model|i can'?t (help|assist|do that|create|provide|participate|write|engage)|i cannot|i (won'?t|will not) (create|write|engage)|anything else i can help|i'?m sorry,? but|n+[i1]+g+|f+a+g+|r+e+t+a+r+d|sex\w*|porn\w*|nude|horny|g[eo]t(ting|ten)? laid(?! (off|out|back|up|down))|rape|suicid\w*|kill (yourself|urself|you)|kys)\b|<\||\[\/?inst/i;
@@ -975,7 +995,7 @@
   // Hands an event to the AI. `e.ai` is 1 while it writes, 2 when its line replaced the fallback, 3 when the
   // fallback stays (too slow, filtered, or failed).
   function aiAttach(e, id, kind, x, priority) {
-    if (!aiOn() || !C[id] || id === 'overheard') return e;
+    if (!aiOn() || !C[id] || id === 'overheard' || inWherish(e.text)) return e;   // no small AI speaks Wherish
     e.ai = 1;
     AM.AI.write(aiMessages(id, kind, x || {}, e.text), { priority: priority || 1, temp: 0.8, stale: () => e.ai !== 1 })
       .then(raw => { const t = aiClean(raw, id, kind, x && x.text); if (t) { e.text = style(id, scrub(t)); e.styled = true; e.ai = 2; } else e.ai = 3; })
@@ -1026,10 +1046,17 @@
   const TONE_MIX = { rage: [['rage', 0.45], ['unbothered', 0.2], ['pileon', 0.2]], snark: [['snark', 0.6], ['pileon', 0.1]],
     insult: [['insult', 0.6], ['pileon', 0.15]], nice: [['nice', 0.6]] };
   const GENTLE = ['nervous', 'sad'];
+  // The answer to "what does that word mean?" in space. Whoever is sad or scared while asking gets comfort instead.
+  // Nobody repeats what shouldn't be said.
+  const meaningOf = (text, by) => (W.space && !GENTLE.includes(classify(text)[0]) && !AI_BAD.test(text.replace(SWEARS, '')) ? SP.words.answer(text, by, SWEAR.test(text.toLowerCase())) : null);
   function buildReplies(p, n) {
     const used = new Set(), out = [];
+    if (isDark(p.text)) { const c = CARE(W); return [{ by: c.by.find(id => !isBlocked(id)) || c.by[0], text: c.text, mood: 'calm' }]; }
     // Nervous or sad: no teasing, no rivals, just comfort.
     const calm = GENTLE.includes(p.topics[0]) && p.tone !== 'insult' && p.tone !== 'snark';
+    // Asked what a word means in Wherish? The professor knows.
+    const told = !p.wh && !isBlocked('jar') && meaningOf(p.text, 'jar');
+    if (told) { used.add('jar'); out.push({ by: 'jar', text: told, done: true, mood: 'words' }); }
     p.mentions.forEach(id => {
       if (out.length >= n || used.has(id) || NO_REPLY.has(id) || isBlocked(id)) return;
       used.add(id);
@@ -1063,6 +1090,7 @@
       if (!pool) {
         const tp = guard > 70 ? 'generic' : (Math.random() < 0.72 || p.topics.length === 1) ? p.topics[0] : pick(p.topics.slice(1).concat('generic'));
         pool = poolFor(tp);
+        if (tp === 'wherish' || tp === 'accent') mood = 'words';
       }
       if (!pool || !pool.length) continue;
       const o = drawFrom(pool, used);
@@ -1073,7 +1101,8 @@
   function playerPost(o) {
     const t = now(), id = 'me' + (++S.seq), text = (o.text || '').trim();
     const topics = classify(text, o.tag, !!o.photo, !!o.shot);
-    const tone = T ? detectTone(text) : null, echo = T ? echoOf(text) : null;
+    const tone = T ? detectTone(text) : null, wh = o.wh && W.space && SP.words.is(SP.words.mine(text)) ? 1 : undefined, echo = T && !wh ? echoOf(text) : null;
+    if (wh && !GENTLE.includes(topics[0])) topics.unshift('accent');
     const mentions = (text.match(/@([a-z0-9_.]+)/gi) || [])
       .map(m => CAST.find(c => c.handle.toLowerCase() === m.slice(1).toLowerCase().replace(/\.$/, ''))).filter(Boolean).map(c => c.id);
     const hostile = T ? hostility(text, false) : null;
@@ -1095,7 +1124,7 @@
     likes = Math.max(2, Math.round(likes));
     const gain = Math.round(likes * 0.6 * Math.pow(Math.max(F, 10), -0.15) * (viral ? 1.5 : 1));
     const tau = clamp(S.flight.duration * 0.03, 25000, 12 * MIN) * (viral ? 1.6 : 1);
-    const p = { id, by: 'me', t, text, photo: o.photo || null, drawing: !!o.drawing, shot: !!o.shot, clip: o.clip || undefined, likes, gain, tau, topics, tone, echo, mentions, viral, hostile,
+    const p = { id, by: 'me', t, text: wh ? SP.words.mine(text) : text, wh, photo: o.photo || null, drawing: !!o.drawing, shot: !!o.shot, clip: o.clip || undefined, likes, gain, tau, topics, tone, echo, mentions, viral, hostile,
       replies: [], ms: 0, seed: AM.hash(id + ':' + S.flight.seed), tags: [] };
     addPost(p);
     S.mine.push(id);
@@ -1115,7 +1144,7 @@
     reps.forEach((rp, i) => {
       const likes = i === ratioIdx ? Math.round(p.likes * rand(1.3, 2.2)) : Math.round(p.likes * rand(0.01, 0.12) + Math.random() * 4);
       const ev = { t, kind: 'reply', post: p.id, by: rp.by, text: rp.text, likes, ratio: i === ratioIdx };
-      schedule(rp.mood === 'calm' ? ev : aiAttach(ev, rp.by,   // comfort stays as we wrote it
+      schedule(rp.mood === 'calm' || rp.mood === 'words' ? ev : aiAttach(ev, rp.by,   // comfort and grammar stay as we wrote them
         rp.victim ? 'defend' : rp.mood || 'topic', { text: p.text, photo: photoOf(p), victim: rp.victim ? short(C[rp.victim]) : null }, 2));
       if (rp.block) schedule({ t: t + 900, kind: 'block', who: rp.by });
       t += rand(6000, 20000) * (1 + i * 0.3);
@@ -1137,6 +1166,12 @@
     const tone = T ? detectTone(text, true) : null;
     // what the target said that the player is answering
     const theirs = toRid ? (p.replies.find(x => x.id === toRid) || {}).text : p.by === target ? p.text : null;
+    if (isDark(text)) {
+      const c = CARE(W);
+      schedule({ t: now() + rand(2500, 4500), kind: 'reply', post: postId, by: target && target !== 'me' && target !== 'overheard' && !isBlocked(target) ? target : c.by.find(id => !isBlocked(id)) || c.by[0], text: c.text, to: r.id });
+      saveSoon();
+      return;
+    }
     if (target && target !== 'me' && target !== 'overheard' && REACT && tone === 'insult' && !isBlocked(target)) {
       const re = reactToInsult(target, hostility(text, true)), at = now() + rand(2500, 6500);
       schedule(aiAttach({ t: at, kind: 'reply', post: postId, by: target, text: re.text, to: myReply.id }, target, re.kind, { prev: theirs, text }, 3));
@@ -1149,6 +1184,12 @@
       return;
     }
     if (target && isBlocked(target)) { saveSoon(); return; }
+    const told = meaningOf(text, target);
+    if (told) {
+      schedule({ t: now() + rand(3000, 7000), kind: 'reply', post: postId, by: target && target !== 'me' && target !== 'overheard' ? target : 'jar', text: told, to: r.id });
+      saveSoon();
+      return;
+    }
     if (target && target !== 'me' && target !== 'overheard' && tone !== 'snark' && classify(text)[0] === 'nervous') {
       schedule({ t: now() + rand(3000, 7000), kind: 'reply', post: postId, by: target, text: style(target, scrub(fill(lineFor(target, ['nervous'])))), to: r.id });
       saveSoon();
@@ -1259,8 +1300,11 @@
     return `<span class="av ${cls}${a.anon ? ' anon' : ''}${face ? ' face' : ''}" style="--h:${a.hue}"${act ? ` data-act="profile" data-who="${id}"` : ''} aria-hidden="true">${face ? `<img src="${face}" alt=""${pic ? ` data-e="${a.emoji}"` : ''}>` : a.emoji}</span>`;
   }
   const verHTML = a => (a.verified ? `<span class="badge-ver">${I.verified}</span>` : '');
-  function richText(s) {
-    return esc(s)
+  // In space some texts come in Wherish, and its words turn up in plain ones, ready to be tapped (space-translate.js).
+  const richText = (s, by) => (W.space && SP.words.text(s, by)) || plainText(s);
+  const lineHTML = s => (W.space ? SP.words.line(s) : esc(s));
+  function plainText(s) {
+    return (W.space ? SP.words.spot(esc(SP.words.raw(s))) : esc(s))
       .replace(/(^|[^\w&])@([a-z0-9_.]*[a-z0-9_])/gi, (m, pre, h) => {
         const c = CAST.find(x => x.handle.toLowerCase() === h.toLowerCase());
         const isMe = h.toLowerCase() === S.player.handle.toLowerCase();
@@ -1292,8 +1336,8 @@
     const opts = p.poll.map((opt, i) => {
       const pct = Math.round((w[i] / total) * 100);
       return results
-        ? `<div class="poll-opt${mine === i ? ' mine' : ''}"><span class="bar" style="width:${pct}%"></span><span>${esc(opt)}${mine === i ? ' · your pick' : ''}</span><span class="pct">${pct}%</span></div>`
-        : `<button class="poll-opt" data-act="poll" data-id="${p.id}" data-i="${i}"><span>${esc(opt)}</span></button>`;
+        ? `<div class="poll-opt${mine === i ? ' mine' : ''}"><span class="bar" style="width:${pct}%"></span><span>${W.space ? SP.words.line(opt, true) : esc(opt)}${mine === i ? ' · your pick' : ''}</span><span class="pct">${pct}%</span></div>`
+        : `<button class="poll-opt" data-act="poll" data-id="${p.id}" data-i="${i}"><span>${lineHTML(opt)}</span></button>`;
     }).join('');
     return `<div class="poll">${opts}<div class="poll-meta">${fmtNum(votes)} votes · ${closed ? 'Final results' : results ? 'You voted' : 'Tap to vote'}</div></div>`;
   }
@@ -1302,7 +1346,7 @@
     if (!q) return '';
     const a = author(q.by);
     return `<div class="quote-card" data-act="open-post" data-id="${q.id}"><div class="post-head">${avatarHTML(q.by, 'xs', false)}<span class="name">${esc(a.name)}</span><span class="handle">@${esc(a.handle)}</span></div>
-      <div class="post-text">${esc(trimText(q.text || (q.shot ? 'Screenshot' : 'Photo'), 160))}</div>${q.shot ? '<div class="quote-note">Screenshot attached</div>' : ''}</div>`;
+      <div class="post-text">${inWherish(q.text) ? lineHTML(q.text) : esc(trimText(q.text || (q.shot ? 'Screenshot' : 'Photo'), 160))}</div>${q.shot ? '<div class="quote-note">Screenshot attached</div>' : ''}</div>`;
   }
   function actionsHTML(p, t) {
     if (W.kids) {
@@ -1325,7 +1369,7 @@
     return `<article class="post${p.by === 'me' ? ' mine' : ''}${fresh ? ' fresh' : ''}" data-act="open-post" data-id="${p.id}" data-pid="${p.id}">
       ${avatarHTML(p.by)}
       <div class="post-body">${headHTML(p, t)}
-        ${p.text ? `<div class="post-text">${richText(p.text)}</div>` : ''}${mediaHTML(p)}${p.poll ? pollHTML(p) : ''}${p.quoteOf ? quoteCardHTML(p.quoteOf) : ''}
+        ${p.text ? `<div class="post-text">${richText(p.text, p.by)}</div>` : ''}${mediaHTML(p)}${p.poll ? pollHTML(p) : ''}${p.quoteOf ? quoteCardHTML(p.quoteOf) : ''}
         ${!p.learnId ? '' : W.space ? `<button class="chip soft learn-link" data-act="channel" data-ch="true">${I.tv}Suspiciously true</button>`
           : `<button class="chip soft learn-link" data-act="tab" data-tab="learn">${I.bulb}More in Learn</button>`}
         ${actionsHTML(p, t)}</div></article>`;
@@ -1439,7 +1483,7 @@
       const alts = q.split('|').map(s => s.trim()).filter(Boolean);
       const hit = s => alts.some(a => s.toLowerCase().includes(a));
       const people = CAST.filter(c => hit(c.name) || hit(c.handle));
-      const posts = S.posts.filter(p => p.t <= t && (hit(p.text || '') || (p.by !== 'me' && hit(C[p.by].handle)))).reverse().slice(0, 80);
+      const posts = S.posts.filter(p => p.t <= t && (hit(p.text || '') || (W.space && SP.words.has(p.text, hit)) || (p.by !== 'me' && hit(C[p.by].handle)))).reverse().slice(0, 80);
       body.innerHTML = (people.length ? `<div class="section-label">People</div>` + people.map(whoHTML).join('') : '') +
         `<div class="section-label">Posts</div>` + (posts.length ? posts.map(p => postHTML(p)).join('') : `<div class="empty"><b>Nothing yet</b>Try another word, or wait. ${esc(ST.world.name.charAt(0).toUpperCase() + ST.world.name.slice(1))} posts a lot.</div>`);
       return;
@@ -1447,7 +1491,7 @@
     const trends = trendList(t);
     const follow = shuffle(CAST.filter(c => !S.following[c.id] && c.id !== 'overheard'), AM.rng(S.flight.seed)).slice(0, 5);
     body.innerHTML = (W.space ? SP.rail() : '') + `<div class="section-label">Trending in ${esc(ST.world.name)}</div>` +
-      trends.map((tr, i) => `<button class="trend" data-act="search" data-q="${esc(tr.q)}" data-label="${esc(tr.tag)}"><span class="rank">${i + 1}</span><span class="t-main"><small>${tr.story ? 'Trending now' : 'Trending'}</small><b>#${esc(tr.tag)}</b><small>${fmtNum(tr.count)} posts</small></span>${tr.story && i < 3 ? '<span class="hot">Hot</span>' : ''}</button>`).join('') +
+      trends.map((tr, i) => `<button class="trend" data-act="search" data-q="${esc(tr.q)}" data-label="${esc(tr.tag)}"><span class="rank">${i + 1}</span><span class="t-main"><small>${tr.story ? 'Trending now' : 'Trending'}</small><b>#${esc(tr.tag)}</b><small>${fmtNum(tr.count)} posts</small></span>${tr.story && i < 3 ? '<span class="hot">Hot</span>' : ''}</button>`).join('') + (W.space ? SP.words.hourly() : '') +
       `<div class="section-label">Who to follow</div>` + follow.map(whoHTML).join('');
   }
   function whoHTML(c) {
@@ -1463,9 +1507,11 @@
     const list = S.notifs.filter(n => n.t <= t).slice().reverse();
     $('#activity-body').innerHTML = list.length ? list.map(n => {
       const ic = N_ICON[n.type] || N_ICON.flight;
-      return `<button class="notif${n.t > ui.activitySeen ? ' unread' : ''}" data-act="notif" data-id="${n.id}"><span class="n-icon ${ic[1]}">${I[ic[0]]}</span>
+      // What the captain said in Wherish is nowhere else, so it can be translated right here (and buttons can't sit in a button).
+      const said = n.type === 'flight' && inWherish(n.quote), tag = said ? 'div' : 'button';
+      return `<${tag} class="notif${n.t > ui.activitySeen ? ' unread' : ''}"${said ? '' : ` data-act="notif" data-id="${n.id}"`}><span class="n-icon ${ic[1]}">${I[ic[0]]}</span>
         <span class="n-main">${n.by && n.by.length ? `<span class="n-avs">${n.by.map(b => avatarHTML(b, 'xs', false)).join('')}</span>` : ''}
-        <span class="n-text">${n.html} <span class="n-time">· ${fmtAgo(t - n.t)}</span></span>${n.quote ? `<span class="n-quote">${esc(n.quote)}</span>` : ''}</span></button>`;
+        <span class="n-text">${n.html} <span class="n-time">· ${fmtAgo(t - n.t)}</span></span>${said ? richText(n.quote, 'zaz') : n.quote ? `<span class="n-quote">${lineHTML(n.quote)}</span>` : ''}</span></${tag}>`;
     }).join('') : '<div class="empty"><b>Quiet up here</b>Post something and see who shows up.</div>';
   }
 
@@ -1477,9 +1523,9 @@
     $('#messages-body').innerHTML =
       (convos.length ? convos.map(k => {
         const d = S.dms[k], m = d.msgs[d.msgs.length - 1], a = author(k);
-        const prev = d.choices ? 'Waiting for your reply' : m.kind === 'shot' ? 'Sent a screenshot' : (m.from === 'me' ? 'You: ' : '') + m.text;
+        const prev = d.choices ? 'Waiting for your reply' : m.kind === 'shot' ? 'Sent a screenshot' : (m.from === 'me' ? 'You: ' : '') + lineHTML(m.text);
         const unread = d.unread > 0 || !!d.choices;
-        return `<button class="convo${unread ? ' unread' : ''}" data-act="chat" data-who="${k}">${avatarHTML(k, '', false)}<span class="c-main"><b>${esc(a.name)}</b><small>${esc(prev)}</small></span>
+        return `<button class="convo${unread ? ' unread' : ''}" data-act="chat" data-who="${k}">${avatarHTML(k, '', false)}<span class="c-main"><b>${esc(a.name)}</b><small>${prev}</small></span>
           <span class="c-side"><span>${fmtAgo(t - m.t)}</span>${unread ? '<span class="c-dot"></span>' : ''}</span></button>`;
       }).join('') : '<div class="empty"><b>No messages yet</b>Characters will slide into your DMs. You can also start a chat below.</div>') +
       `<div class="section-label">Start a chat</div>` + starters.map(whoHTML).join('').replace(/data-act="profile"/g, 'data-act="chat"');
@@ -1604,7 +1650,7 @@
     keepScroll(body, () => {
       body.innerHTML = `<div class="thread-main" data-pid="${p.id}">
           <div class="tm-author">${avatarHTML(p.by)}<div class="tm-names"><span class="name" data-act="profile" data-who="${p.by}">${esc(a.name)}${verHTML(a)}</span><span class="handle">@${esc(a.handle)}</span></div></div>
-          ${p.text ? `<div class="post-text">${richText(p.text)}</div>` : ''}${mediaHTML(p)}${p.poll ? pollHTML(p) : ''}${p.quoteOf ? quoteCardHTML(p.quoteOf) : ''}
+          ${p.text ? `<div class="post-text">${richText(p.text, p.by)}</div>` : ''}${mediaHTML(p)}${p.poll ? pollHTML(p) : ''}${p.quoteOf ? quoteCardHTML(p.quoteOf) : ''}
           <div class="stamp">${clockTime(p.t - (S.skew || 0) + (S.skew || 0))} · ${p.t < S.flight.start ? 'Before your flight' : 'On ' + esc(S.flight.no)}</div>
           <div class="stats"${W.kids ? ' hidden' : ''}><span><b data-k="rp" data-full="1">${fmtNum(repostsNow(p, t))}</b> Reposts</span><span><b data-k="l" data-full="1">${fmtNum(likesNow(p, t))}</b> Likes</span><span><b data-k="v" data-full="1">${fmtNum(viewsNow(p, t))}</b> Views</span></div>
           ${actionsHTML(p, t)}</div>` +
@@ -1625,7 +1671,7 @@
     return `<div class="reply-row">${avatarHTML(r.by, 'sm')}<div class="post-body">
       <div class="post-head"><span class="name" data-act="profile" data-who="${r.by}">${esc(a.name)}</span>${verHTML(a)}<span class="handle">@${esc(a.handle)}</span><span class="time">· <span data-ts="${r.t}">${fmtAgo(t - r.t)}</span></span></div>
       ${to ? `<div class="reply-to">Replying to @${esc(author(to.by).handle)}</div>` : ''}
-      <div class="post-text">${richText(r.text)}</div>
+      <div class="post-text">${richText(r.text, r.by)}</div>
       <div class="r-actions"><button data-act="reply-to" data-post="${p.id}" data-rid="${r.id}">${I.reply}Reply</button>
         <button class="${liked ? 'on' : ''}" data-act="like-reply" data-post="${p.id}" data-rid="${r.id}" aria-label="Like reply">${W.kids ? I.star : I.heart}${W.kids ? '' : countText(r.likes + (liked ? 1 : 0))}</button>
         ${r.ratio ? '<span class="ratio-tag">RATIO</span>' : ''}${r.likedBy ? `<span class="liked-by">Liked by @${esc(author(r.likedBy).handle)}</span>` : ''}</div></div></div>`;
@@ -1720,7 +1766,7 @@
       if (m.t - lastStamp > 5 * MIN) { stamp = `<div class="chat-stamp">${clockTime(m.t)}</div>`; }
       lastStamp = m.t;
       if (m.kind === 'shot') return stamp + `<div class="bubble them shot-bubble">${shotHTML()}</div>`;
-      return stamp + `<div class="bubble ${m.from}">${richText(m.text)}</div>`;
+      return stamp + `<div class="bubble ${m.from}">${richText(m.text, m.from === 'me' ? 'me' : who)}</div>`;
     }).join('');
     const body = $('[data-role="body"]', pg.el);
     keepScroll(body, () => {
@@ -1732,7 +1778,7 @@
     const sig = (opts ? JSON.stringify(d.choices) : '') + (blocked ? ':blocked:' + !!S.apologized[who] : '');
     if (ch.dataset.sig !== sig) {
       ch.dataset.sig = sig;
-      ch.innerHTML = blocked ? `<div class="choices"><div class="choices-label">@${esc(a.handle)} blocked you</div><p class="blocked-note">You can't message them right now.</p>${S.apologized[who] ? '<p class="blocked-note">Apology sent. It\'s up to them now.</p>' : `<button class="choice" data-act="apologize" data-who="${who}">Send an apology</button>`}</div>` : opts ? `<div class="choices"><div class="choices-label">Your reply</div>${opts.map((o, i) => `<button class="choice" data-act="choice" data-who="${who}" data-i="${i}">${esc(o.label)}</button>`).join('')}</div>` : '';
+      ch.innerHTML = blocked ? `<div class="choices"><div class="choices-label">@${esc(a.handle)} blocked you</div><p class="blocked-note">You can't message them right now.</p>${S.apologized[who] ? '<p class="blocked-note">Apology sent. It\'s up to them now.</p>' : `<button class="choice" data-act="apologize" data-who="${who}">Send an apology</button>`}</div>` : opts ? `<div class="choices"><div class="choices-label">Your reply</div>${opts.map((o, i) => `<button class="choice" data-act="choice" data-who="${who}" data-i="${i}">${lineHTML(o.label)}</button>`).join('')}</div>` : '';
       $('[data-role="composer"]', pg.el).hidden = !!opts || blocked;
     }
   }
@@ -1767,10 +1813,10 @@
     const w = openSheet('New post', `
       <div class="compose">${avatarHTML('me', '', false)}<div>
         <textarea id="compose-text" maxlength="280" placeholder="${W.kids ? `What's up, ${esc(first(S.player.name))}?` : W.space ? 'What\'s happening, and in which dimension?' : 'What\'s happening at 37,000 feet?'}" aria-label="Post text"></textarea>
-        <div id="compose-photo"></div><div class="compose-warn" id="compose-warn" hidden></div></div></div>
+        <div id="compose-photo"></div><div class="compose-wh" id="compose-wh" hidden></div><div class="compose-warn" id="compose-warn" hidden></div></div></div>
       <div class="prompt-row">${prompts.map(p => `<button class="chip soft" data-act="prompt" data-text="${esc(p)}">${esc(p)}</button>`).join('')}</div>`,
       `<div class="compose-foot"><div class="left">${W.kids ? '' : `<label class="icon-btn file-btn" aria-label="Add a photo">${I.image}<input type="file" id="compose-file" accept="image/*"></label>`}
-        <button class="icon-btn${W.kids ? ' draw-big' : ''}" data-act="draw" aria-label="Draw something">${I.brush}${W.kids ? '<span>Draw</span>' : ''}</button><span class="count-ring" id="compose-count">280</span></div>
+        <button class="icon-btn${W.kids ? ' draw-big' : ''}" data-act="draw" aria-label="Draw something">${I.brush}${W.kids ? '<span>Draw</span>' : ''}</button>${W.space ? SP.words.toggle() : ''}<span class="count-ring" id="compose-count">280</span></div>
         <button class="btn primary" data-act="post-now" id="post-btn" disabled>Post</button></div>`);
     ui.compose = { photo: null, tag: null, drawing: false, clip: clip || null };
     const ta = $('#compose-text', w);
@@ -1787,6 +1833,7 @@
     const left = 280 - ta.value.length, cnt = $('#compose-count');
     cnt.textContent = left; cnt.classList.toggle('warn', left < 20);
     $('#post-btn').disabled = !ta.value.trim() && !ui.compose.photo && !ui.compose.clip;
+    if (W.space) SP.words.preview();
   }
   function renderComposePhoto() {
     const box = $('#compose-photo');
@@ -1932,11 +1979,12 @@
     if (old) old.remove();
     const el = document.createElement('div');
     el.className = 'pa'; el.dataset.act = 'pa-close';
-    el.innerHTML = `<span class="pa-icon">${I.speaker}</span><div><small>${W.space ? 'Announcement, all dimensions' : 'Cabin announcement'}</small><span>${esc(text)}</span></div>`;
+    el.innerHTML = `<span class="pa-icon">${I.speaker}</span><div><small>${W.space ? 'Announcement, all dimensions' : 'Cabin announcement'}</small><span>${lineHTML(text)}</span></div>`;
     const strip = $('#strip').getBoundingClientRect(), app = $('#app').getBoundingClientRect();
     el.style.top = Math.round(strip.bottom - app.top + 8) + 'px';
     $('#overlay').appendChild(el);
-    setTimeout(() => el.remove(), 8000);
+    setTimeout(() => el.remove(), inWherish(text) ? 14000 : 8000);
+    if (inWherish(text)) SP.words.announce(el);
     chime(!!b.chime);
     if (b.shake) { const v = $('#views'); v.classList.add('shake'); setTimeout(() => v.classList.remove('shake'), 1300); }
   }
@@ -1948,7 +1996,7 @@
     const el = document.createElement('div');
     el.className = 'toast'; el.dataset.act = 'toast';
     ui.toastGo = o.go || null;
-    el.innerHTML = `${avatarHTML(o.who, 'sm', false)}<div><b>${esc(o.title)}</b><span>${esc(o.text)}</span></div>`;
+    el.innerHTML = `${avatarHTML(o.who, 'sm', false)}<div><b>${esc(o.title)}</b><span>${lineHTML(o.text)}</span></div>`;
     $('#overlay').appendChild(el);
     ui.toastTimer = setTimeout(() => el.remove(), 4500);
   }
@@ -2277,7 +2325,7 @@
         if (!text && !ui.compose.photo && !ui.compose.clip) break;
         const warn = kidCheck(text), wb = $('#compose-warn');
         if (warn) { if (wb) { wb.hidden = false; wb.textContent = warn; } break; }
-        playerPost({ text, photo: ui.compose.photo, drawing: !!ui.compose.drawing, clip: ui.compose.photo ? null : ui.compose.clip,
+        playerPost({ text, wh: ui.compose.wh, photo: ui.compose.photo, drawing: !!ui.compose.drawing, clip: ui.compose.photo ? null : ui.compose.clip,
           tag: ui.compose.photo ? ui.compose.tag : ui.compose.clip ? 'space' : null });
         closeSheet(); closeAllPages(); setTab('home'); ui.prevRevealed = S.revealedUntil - 1; renderHome(true); $('#v-home').scrollTop = 0;
         break;
@@ -2410,7 +2458,7 @@
   }
   // Old saves predate some fields; fill them in so the engine never meets an undefined.
   function migrate(s) {
-    ['rel', 'argue', 'learned', 'quiz', 'dmSent', 'followedBy', 'blocked', 'insults', 'apologized'].forEach(k => { if (!s[k]) s[k] = {}; });
+    ['rel', 'argue', 'learned', 'quiz', 'dmSent', 'followedBy', 'blocked', 'insults', 'apologized', 'tr'].forEach(k => { if (!s[k]) s[k] = {}; });
     s.world = worldKind(s.world);
     if (!ST || ST !== worldData(s.world).STORY) useWorld(s.world);
     if (!ST.game.teams.includes(s.flight.winner)) s.flight.winner = ST.game.teams[0];
@@ -2421,8 +2469,8 @@
   // The space world's own screens (the start choice, the channels, the Remote's clicks) live in space-ui.js.
   // It is null where there is no space art to show, and then the app is Harbor City and Treetop Town as before.
   const SP = AM.SpaceUI ? AM.SpaceUI({ state: () => S, world: () => W, cast: () => C, story: () => ST, ctx, fill, ui, I, $, $$, esc, clamp, rand, pick, shuffle,
-    fmtNum, fmtDur, now, progress, author, avatarHTML, verHTML, toast, saveSoon, tone, showBoarding, setTab, closeAllPages, openCompose, closeSheet,
-    redraw: () => { renderHome(true); refreshOpen(); } }) : null;
+    fmtNum, fmtDur, now, progress, author, avatarHTML, verHTML, toast, saveSoon, tone, showBoarding, setTab, closeAllPages, openCompose, openSheet, closeSheet,
+    rich: s => plainText(s), redraw: () => { renderHome(true); refreshOpen(); } }) : null;
 
   // ---------- boot ----------
   function boot(snapshot) {
@@ -2460,6 +2508,7 @@
       return;
     }
     reindex();
+    if (W.space) SP.words.restore(S);
     // A flight that began before 0.4.0 never saw the choice on the first screen, so its passenger hears about it once.
     const tell = SP && W.kind === 'city' && !S.sawSpace && progress(now()) < 1;
     if (tell) addNotif({ t: now(), type: 'flight', html: '<b>New: space social media.</b> 25 strange characters and 17 shows from other dimensions. To go there, start a new flight in Settings.', go: { settings: true } });
@@ -2477,7 +2526,7 @@
   window.__airplaneMode = {
     state: () => S,
     skipTo: f => { if (!S) return; S.skew = (S.skew || 0) + Math.max(0, S.flight.start + S.flight.duration * f - now()); tick(); return progress(now()); },
-    post: (text, tag) => { const p = playerPost({ text, tag }); renderHome(true); return p.id; },
+    post: (text, tag, wh) => { const p = playerPost({ text, tag, wh }); renderHome(true); return p.id; },
     choose: (who, i) => choose(who, i),
     reply: (postId, text, rid) => sendReply(postId, text, rid),
     dm: (who, text) => sendDm(who, text),

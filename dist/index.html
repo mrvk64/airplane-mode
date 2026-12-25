@@ -619,6 +619,10 @@ svg { display: block; }
 /* The space world. Everything here is on top of app.css: `.space` sits on <html> while a space flight is on, `.warp`
    on the pass and the recap that belong to one, and the start screen shows before either. Nothing in the two other
    worlds changes. No backdrop blur in anything that scrolls: phones drop frames on it. */
+/* The alien alphabet. The build puts the font itself in here, so it's there without a download. WherishFit is the same
+   one, a bit smaller, for the minute in which the Remote switches the whole app over to it. */
+@font-face { font-family: "Wherish"; src: url(data:font/woff2;base64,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) format("woff2"); font-display: block; }
+@font-face { font-family: "WherishFit"; src: url(data:font/woff2;base64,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) format("woff2"); font-display: block; size-adjust: 80%; }
 :root.space {
   --bg: #04070F; --surface: #070B19; --raised: rgba(132, 184, 255, 0.1); --ink: #EDF5FF; --muted: #A3B7D6; --faint: #64799A; --line: rgba(146, 190, 255, 0.15);
   --accent: #FF7A45; --accent-ink: #21060E; --accent-soft: rgba(255, 92, 110, 0.2); --link: #5CE1FF; --like: #FF5C93; --repost: #52EFB4;
@@ -946,13 +950,124 @@ img.gone { visibility: hidden; }
   .spc .h-copy { bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
 }
 
+/* ---------- Wherish ---------- */
+.wh { font-family: "Wherish", var(--font-body); font-weight: 400; font-size: 1.38em; line-height: 1.32; letter-spacing: 0; word-spacing: 0.1em; text-transform: none; color: #A6ECFF; text-shadow: 0 0 12px rgba(92, 225, 255, 0.55), 0 0 2px rgba(92, 225, 255, 0.5); }
+.wh i, .w-one b { font-style: normal; transition: color 0.12s, text-shadow 0.12s; }
+.wh i.on, .w-one.on b { color: #FFFFFF; text-shadow: 0 0 16px #FF8FC8, 0 0 5px #FFFFFF; }
+.wh-t[data-act] { cursor: pointer; }
+.wh-t { animation: wh-show 0.25s; }
+@keyframes wh-show { from { opacity: 0.2; } }
+.wh-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; margin-top: 3px; font-size: 13.5px; line-height: 1.3; white-space: normal; color: var(--muted); }
+.wh-bar small { flex: 0 0 100%; font-size: 13px; padding: 5px 0 0; }
+.wh-bar button { min-height: 34px; font-size: 13.5px; font-weight: 600; color: var(--link); }
+.wh-ear { display: inline-flex; align-items: center; gap: 7px; color: var(--link); font-weight: 600; }
+.wh-bar .wh-ear { padding: 0 6px; margin-left: -6px; }
+.wh-ear svg { width: 19px; height: 19px; flex: none; }
+.wh-ear.on { color: #FF9CCB; }
+.wh-ear.on svg { animation: wh-ear 0.5s ease-in-out infinite alternate; }
+@keyframes wh-ear { to { transform: scale(1.18); } }
+/* While a text turns into English: the finished word already takes its place, and the signs lie on top of it. */
+.wh-in { position: relative; color: transparent; }
+.wh-in::after { content: attr(data-s); position: absolute; left: 50%; bottom: -0.12em; transform: translateX(-50%); font-family: "Wherish"; font-size: 1.16em; line-height: 1.2; white-space: nowrap; color: #A6ECFF; text-shadow: 0 0 12px rgba(92, 225, 255, 0.7); }
+.wh-in.in { color: inherit; animation: wh-land 0.34s ease-out; }
+.wh-in.in::after { content: none; }
+@keyframes wh-land { from { color: #FFFFFF; text-shadow: 0 0 14px #5CE1FF; } }
+/* Word for word: sign, sound, meaning. */
+.wh-words { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 7px 2px; margin: 9px 0 3px; padding: 9px 7px 8px; border-radius: 14px; background: rgba(92, 225, 255, 0.07); border: 1px solid rgba(120, 210, 255, 0.2); white-space: normal; }
+.w-one { display: grid; justify-items: center; gap: 1px; padding: 3px 6px; border-radius: 10px; line-height: 1.2; }
+.w-one:active { background: rgba(92, 225, 255, 0.16); }
+.w-one b { font-size: 23px; line-height: 1.25; }
+.w-one small { font-size: 11.5px; color: var(--muted); }
+.w-one span { font-size: 13.5px; font-weight: 600; }
+.w-plain { align-self: flex-end; padding: 0 5px 3px; font-size: 13.5px; color: var(--muted); }
+.wword { text-decoration: underline dotted 1.5px rgba(92, 225, 255, 0.8); text-underline-offset: 3px; cursor: pointer; }
+/* in the places around it */
+.bubble .wh-box { display: block; }
+.bubble.me .wh { color: #FFFFFF; text-shadow: 0 0 10px rgba(190, 240, 255, 0.8); }
+.bubble.me .wh-bar, .bubble.me .wh-bar button, .bubble.me .wh-ear { color: rgba(255, 255, 255, 0.9); }
+.bubble.me .wh-bar button { text-decoration: underline; text-underline-offset: 3px; }
+.bubble.me .wh-ear { text-decoration: none; }
+.bubble.me .wh-words { background: rgba(6, 14, 50, 0.32); border-color: rgba(255, 255, 255, 0.24); }
+.bubble.me .w-one small { color: rgba(255, 255, 255, 0.76); }
+.choice .wh { color: inherit; font-size: 1.32em; }
+.choice:hover .wh { text-shadow: none; }
+.toast .wh, .n-quote .wh, .convo .wh, .quote-card .wh { font-size: 1.22em; line-height: 1.1; }
+.toast > div > span .wh, .toast [data-whl] { display: inline; }
+.notif .wh-box { display: block; margin-top: 3px; font-size: 14.5px; }
+.space .strip .seatbelt { align-items: baseline; }
+.space .strip .seatbelt svg { align-self: center; }
+.pa .wh { font-size: 1.36em; color: #FFE3F0; text-shadow: 0 0 12px rgba(255, 150, 200, 0.7); }
+.pa .wh-in::after { color: #FFE3F0; }
+.poll-opt em { font-style: normal; font-weight: 500; color: var(--muted); }
+.poll-opt [data-whl], .poll-opt .wh { position: static; }
+.ch-cap p > span.wh-cap { display: inline-grid; justify-items: center; line-height: 1.05; vertical-align: bottom; margin: 0 3px; }
+.wh-cap b { font-size: 35px; line-height: 1.15; color: #FFE27A; text-shadow: 0 0 16px rgba(255, 210, 90, 0.8), 0 1px 4px rgba(0, 0, 0, 0.8); }
+.ch-cap .wh-cap small { margin: 0; padding: 0; background: none; color: #FFFFFF; font-family: var(--font-body); font-size: 15px; letter-spacing: 0; text-transform: none; }
+
+/* a word, the word of the hour */
+.w-card { display: grid; gap: 4px; text-align: center; justify-items: center; }
+.w-big { padding: 6px 0 0; font-size: min(92px, calc((100vw - 52px) / var(--fit, 6) / 0.64)); line-height: 1.12; text-shadow: 0 0 34px rgba(92, 225, 255, 0.75), 0 0 6px rgba(160, 240, 255, 0.7); }
+.w-name { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px 12px; }
+.w-name > b { font-size: 21px; }
+.w-name > small { font-size: 14px; font-style: italic; color: var(--muted); }
+.w-card .wh-ear { align-self: center; height: 40px; padding: 0 14px; border-radius: 20px; background: var(--raised); font-size: 14px; }
+.sheet-body .w-means { margin: 8px 0 10px; max-width: 34ch; font-size: 16.5px; line-height: 1.42; color: var(--ink); text-wrap: pretty; }
+.w-two { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; padding: 6px 14px; border-radius: 16px; background: rgba(92, 225, 255, 0.07); border: 1px solid rgba(120, 210, 255, 0.2); }
+.w-two > i { font-style: normal; color: var(--muted); }
+.w-card .wh-words { justify-content: center; margin: 0 0 12px; }
+.w-more { width: 100%; }
+.w-hour { position: relative; overflow: hidden; margin: 2px 16px 8px; padding: 10px 16px 6px; border-radius: 20px; border: 1px solid rgba(150, 215, 255, 0.26); background: radial-gradient(90% 130% at 88% 0%, rgba(139, 92, 255, 0.4), transparent 62%), radial-gradient(80% 120% at 8% 100%, rgba(41, 199, 240, 0.22), transparent 60%), rgba(9, 14, 34, 0.82); }
+.w-hour .w-sign { display: block; font-size: 50px; line-height: 1.24; text-align: left; text-shadow: 0 0 26px rgba(92, 225, 255, 0.85), 0 0 5px rgba(160, 240, 255, 0.6); }
+.w-hour .w-name { justify-content: flex-start; }
+.w-hour p { margin: 3px 0 0; font-size: 15px; line-height: 1.42; color: #D5E3F8; text-wrap: pretty; }
+.w-hour .wh-bar { margin-top: 2px; gap: 0 18px; }
+
+/* the phrasebook */
+.wb input { width: 100%; height: 46px; padding: 0 15px; border-radius: 15px; border: 1.5px solid rgba(150, 210, 255, 0.34); background: rgba(3, 6, 18, 0.6); color: var(--ink); font-size: 16px; outline: none; }
+.wb input:focus { border-color: var(--link); }
+.wb-out { min-height: 92px; margin: 10px 0; padding: 12px 15px 11px; border-radius: 18px; overflow-wrap: anywhere; border: 1px solid rgba(120, 210, 255, 0.22); background: radial-gradient(100% 120% at 100% 0%, rgba(139, 92, 255, 0.3), transparent 60%), rgba(4, 8, 24, 0.7); }
+.wb-out .wh { font-size: 33px; line-height: 1.28; }
+.wb-out small { display: block; margin-top: 5px; font-size: 14px; color: var(--muted); }
+.wb-act { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.wb-act .wh-ear { height: 40px; padding: 0 16px; border-radius: 20px; background: var(--raised); }
+.wb h4 { margin: 20px 0 6px; font-family: var(--font-display); font-weight: 600; font-size: 14px; letter-spacing: 0.13em; text-transform: uppercase; color: var(--muted); }
+.wb-row { display: block; width: 100%; padding: 8px 0 9px; text-align: left; border-bottom: 1px solid var(--line); }
+.wb-row .wh { display: block; font-size: 25px; }
+.wb-row b { font-size: 15px; font-weight: 600; }
+.wb-row small { margin-left: 8px; font-size: 13px; color: var(--muted); }
+.wb-row.on b { color: #FF9CCB; }
+.wb-abc { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; }
+.wb-abc button { display: grid; justify-items: center; padding: 5px 0 6px; border-radius: 13px; background: rgba(92, 225, 255, 0.07); border: 1px solid rgba(120, 210, 255, 0.18); }
+.wb-abc button:active, .wb-abc button.on { background: rgba(255, 143, 200, 0.24); border-color: #FF8FC8; }
+.wb-abc b { font-size: 31px; line-height: 1.2; }
+.wb-abc small { font-size: 13px; color: var(--muted); }
+.wb-rule { padding: 7px 0 9px; border-bottom: 1px solid var(--line); }
+.wb-rule .wh { font-size: 24px; }
+.sheet-body .wb-rule p { margin: 1px 0 0; font-size: 15px; line-height: 1.42; color: var(--ink); }
+
+/* posting in it */
+.wh-mode { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px 0 9px; border-radius: 17px; border: 1.5px solid rgba(150, 210, 255, 0.36); font-size: 13.5px; font-weight: 700; color: var(--ink); }
+.wh-mode .wh { font-size: 21px; line-height: 1; }
+.wh-mode[aria-pressed="true"] { border-color: transparent; background: linear-gradient(100deg, #29C7F0, #8B5CFF); color: #FFFFFF; }
+.wh-mode[aria-pressed="true"] .wh { color: #FFFFFF; }
+.compose-wh { max-height: 150px; overflow-y: auto; margin: 2px 0 8px; padding: 9px 12px; border-radius: 14px; overflow-wrap: anywhere; background: rgba(92, 225, 255, 0.07); border: 1px solid rgba(120, 210, 255, 0.2); font-size: 17px; }
+.compose-wh small { font-size: 14px; color: var(--muted); }
+
+/* The Remote finds the language button: every letter turns into its sign, and what was Wherish is now in ours. */
+.fx-tongue { --font-body: "WherishFit", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; --font-display: "WherishFit", "Barlow Condensed", system-ui, sans-serif; }
+.fx-tongue #app * { letter-spacing: 0 !important; }
+.fx-tongue #app .wh, .fx-tongue #app .fx-osd, .fx-tongue #app .fx-osd *, .fx-tongue #app input, .fx-tongue #app textarea { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.fx-tongue #app .wh { font-size: 1em; line-height: inherit; }
+.fx-tongue #app .w-big { font-size: 46px; }
+@media (prefers-reduced-motion: reduce) { .wh-t, .wh-in.in, .wh-ear.on svg { animation: none; } }
+
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script>
 window.AM = window.AM || {};
-AM.SPACE_ART = {"base":"space/","files":{"t_elsewhere":"t_elsewhere.0d0a0a5e.webp","t_harbor":"t_harbor.209b4f98.webp","a_blorp":"a_blorp.c7202a14.webp","a_brock":"a_brock.509e9bb5.webp","a_doug":"a_doug.97cab454.webp","a_edna":"a_edna.e4c7394b.webp","a_fenn":"a_fenn.f920543f.webp","a_fib":"a_fib.485a9578.webp","a_gill":"a_gill.356cee57.webp","a_gleeb":"a_gleeb.38ca6dc5.webp","a_gorb":"a_gorb.792bb9f0.webp","a_hayley":"a_hayley.326cbf65.webp","a_hollis":"a_hollis.2019abbd.webp","a_iris":"a_iris.32c5ddc4.webp","a_jar":"a_jar.c0ed2d1f.webp","a_overheard":"a_overheard.c7ea2fc0.webp","a_p_astro":"a_p_astro.1db96af4.webp","a_p_blip":"a_p_blip.548dadb9.webp","a_p_cactus":"a_p_cactus.d9d25c6f.webp","a_p_cubo":"a_p_cubo.b388a660.webp","a_p_frog":"a_p_frog.fef6442e.webp","a_p_ghost":"a_p_ghost.66d4e28a.webp","a_p_lava":"a_p_lava.f668b36e.webp","a_p_moon":"a_p_moon.75278d65.webp","a_p_moss":"a_p_moss.c6d10fc1.webp","a_p_noodle":"a_p_noodle.8938d752.webp","a_p_octo":"a_p_octo.dafa0e4e.webp","a_p_tricat":"a_p_tricat.3451b332.webp","a_solenne":"a_solenne.49840593.webp","a_soup":"a_soup.4d7ee157.webp","a_sputter":"a_sputter.14c10e85.webp","a_thad":"a_thad.d292d56b.webp","a_trip":"a_trip.e23dc463.webp","a_vanta":"a_vanta.806d2b8e.webp","a_weather":"a_weather.a1687465.webp","a_wta":"a_wta.82a2b938.webp","a_wub":"a_wub.34c89616.webp","a_zaz":"a_zaz.ec127ecf.webp","a_zib":"a_zib.5678b67c.webp","s_beach":"s_beach.5ca785e2.webp","s_clones":"s_clones.828e81f6.webp","s_cocktail":"s_cocktail.4abd3f4e.webp","s_coffee":"s_coffee.6a1c5937.webp","s_desert":"s_desert.73572048.webp","s_diner":"s_diner.8b293d57.webp","s_donut":"s_donut.438e20dd.webp","s_eclipse":"s_eclipse.89900d8a.webp","s_eyeflowers":"s_eyeflowers.b9af15ad.webp","s_galaxy":"s_galaxy.d3093e55.webp","s_giant":"s_giant.a314f7b9.webp","s_gravball":"s_gravball.e87b714a.webp","s_hats":"s_hats.d71bc331.webp","s_islands":"s_islands.0e22cbb6.webp","s_laundry":"s_laundry.be9ca640.webp","s_lecture":"s_lecture.de3f6ff0.webp","s_marathon":"s_marathon.d02af2e3.webp","s_market":"s_market.ac79bec8.webp","s_mushrooms":"s_mushrooms.04a0e8f2.webp","s_nebula":"s_nebula.43f64794.webp","s_pancakes":"s_pancakes.33bb3fbe.webp","s_picnic":"s_picnic.8624968b.webp","s_portal":"s_portal.d59f785f.webp","s_poster":"s_poster.6ac28883.webp","s_pudding":"s_pudding.11d16b02.webp","s_rave":"s_rave.dbee3a94.webp","s_rings":"s_rings.461ceb2f.webp","s_rocketlot":"s_rocketlot.cdeac4c9.webp","s_singularity":"s_singularity.77564c25.webp","s_snowglobe":"s_snowglobe.e5976c18.webp","s_sofa":"s_sofa.663b66d1.webp","s_spaghetti":"s_spaghetti.edb0aff9.webp","s_spoon":"s_spoon.1a1a3a4e.webp","s_station":"s_station.3d35e8be.webp","s_trophy":"s_trophy.5319254a.webp","s_tuesday":"s_tuesday.f991866d.webp","s_tvwall":"s_tvwall.57dedd81.webp","s_void":"s_void.62992a1b.webp","s_whale":"s_whale.252b5f34.webp","s_wormafter":"s_wormafter.65b1fbd7.webp","s_wormkit":"s_wormkit.23cf38c3.webp","wall":"wall.520b7964.webp","p_blorp":"p_blorp.bc160f7e.webp","p_brock":"p_brock.e1b1d9cb.webp","p_doug":"p_doug.30cfa8bd.webp","p_edna":"p_edna.5f0da30d.webp","p_fenn":"p_fenn.78b73165.webp","p_fib":"p_fib.f1dfae43.webp","p_gill":"p_gill.c28793b9.webp","p_gleeb":"p_gleeb.3b5a2132.webp","p_gorb":"p_gorb.eb3572c0.webp","p_hayley":"p_hayley.2b841ac8.webp","p_hollis":"p_hollis.a17aefac.webp","p_iris":"p_iris.9f313431.webp","p_jar":"p_jar.81a63986.webp","p_overheard":"p_overheard.d5b07a2e.webp","p_p_astro":"p_p_astro.10cde2b3.webp","p_p_blip":"p_p_blip.049e0ec8.webp","p_p_cactus":"p_p_cactus.afca5390.webp","p_p_cubo":"p_p_cubo.bc70d8bc.webp","p_p_frog":"p_p_frog.b9ebe44a.webp","p_p_ghost":"p_p_ghost.2fd54686.webp","p_p_lava":"p_p_lava.ae67c302.webp","p_p_moon":"p_p_moon.aff89e5d.webp","p_p_moss":"p_p_moss.b8b3ca2a.webp","p_p_noodle":"p_p_noodle.6fb378b6.webp","p_p_octo":"p_p_octo.84abcd99.webp","p_p_tricat":"p_p_tricat.fd704fa0.webp","p_solenne":"p_solenne.74cda504.webp","p_soup":"p_soup.3cbb2a68.webp","p_sputter":"p_sputter.2279f8b9.webp","p_thad":"p_thad.ccdc07de.webp","p_trip":"p_trip.f463e503.webp","p_vanta":"p_vanta.46b39fda.webp","p_weather":"p_weather.db148801.webp","p_wta":"p_wta.3bbc57f8.webp","p_wub":"p_wub.12345685.webp","p_zaz":"p_zaz.f9a32cec.webp","p_zib":"p_zib.2e3748ed.webp","c_aerobics":"c_aerobics.9d7b8c7d.webp","c_cooking":"c_cooking.a7db31e7.webp","c_doug":"c_doug.942fdf9d.webp","c_eye":"c_eye.350cc241.webp","c_gleeb":"c_gleeb.f31264b8.webp","c_goodnight":"c_goodnight.832ba1b5.webp","c_hat":"c_hat.0a2b8d8b.webp","c_house":"c_house.d7fd02af.webp","c_news":"c_news.d2d81f65.webp","c_pottery":"c_pottery.62af3e4f.webp","c_remote":"c_remote.d6663568.webp","c_ride":"c_ride.2924757f.webp","c_sitting":"c_sitting.e8e23462.webp","c_soup":"c_soup.19b34d6f.webp","c_sputter":"c_sputter.cd8f5164.webp","c_tuesday":"c_tuesday.927311e9.webp","c_whale":"c_whale.93bc4334.webp","d_beach":"d_beach.4fc9911e.webp","d_clones":"d_clones.1a016117.webp","d_cocktail":"d_cocktail.fb039670.webp","d_coffee":"d_coffee.5eb9568b.webp","d_desert":"d_desert.aec2343e.webp","d_donut":"d_donut.799fe371.webp","d_eyeflowers":"d_eyeflowers.279503dd.webp","d_galaxy":"d_galaxy.eebd9465.webp","d_giant":"d_giant.ddb51e2f.webp","d_gravball":"d_gravball.fe70c7c0.webp","d_islands":"d_islands.ebe975ef.webp","d_laundry":"d_laundry.710261b6.webp","d_lecture":"d_lecture.e812025b.webp","d_market":"d_market.b4d18613.webp","d_mushrooms":"d_mushrooms.9fc895d6.webp","d_nebula":"d_nebula.85a68158.webp","d_pancakes":"d_pancakes.62d3a52e.webp","d_picnic":"d_picnic.805d5785.webp","d_portal":"d_portal.b7e3df2e.webp","d_poster":"d_poster.89cffee8.webp","d_rave":"d_rave.3f2f144c.webp","d_rings":"d_rings.12cf7ae3.webp","d_rocketlot":"d_rocketlot.b84793f3.webp","d_singularity":"d_singularity.2423e773.webp","d_snowglobe":"d_snowglobe.9ed934b0.webp","d_sofa":"d_sofa.7f007809.webp","d_spaghetti":"d_spaghetti.c32b00f5.webp","d_spoon":"d_spoon.032d35a3.webp","d_station":"d_station.bdc8ec3c.webp","d_trophy":"d_trophy.7bc07c73.webp","d_tuesday":"d_tuesday.1f855c65.webp","d_void":"d_void.20b7f0f5.webp","v_beach":"v_beach.3abf3735.webp","v_clones":"v_clones.2c2a6efc.webp","v_cocktail":"v_cocktail.b36f27cb.webp","v_coffee":"v_coffee.b22e7996.webp","v_desert":"v_desert.71de7f26.webp","v_donut":"v_donut.8806aa39.webp","v_eyeflowers":"v_eyeflowers.d00c2daa.webp","v_galaxy":"v_galaxy.3ecd32ad.webp","v_giant":"v_giant.cedb6791.webp","v_gravball":"v_gravball.e9393c6b.webp","v_islands":"v_islands.1954f50d.webp","v_laundry":"v_laundry.6db19fd1.webp","v_lecture":"v_lecture.f1dfceda.webp","v_market":"v_market.7d5f8a9a.webp","v_mushrooms":"v_mushrooms.6c49b3f8.webp","v_nebula":"v_nebula.5baeebe8.webp","v_pancakes":"v_pancakes.b67f099b.webp","v_picnic":"v_picnic.763478f7.webp","v_portal":"v_portal.c4c8be59.webp","v_poster":"v_poster.e9d580b8.webp","v_rave":"v_rave.3716f156.webp","v_rings":"v_rings.7e265f4b.webp","v_rocketlot":"v_rocketlot.8bd7e6b1.webp","v_singularity":"v_singularity.8be01b65.webp","v_snowglobe":"v_snowglobe.8e04393d.webp","v_sofa":"v_sofa.616f75ab.webp","v_spaghetti":"v_spaghetti.6ce76edc.webp","v_spoon":"v_spoon.fe429b50.webp","v_station":"v_station.75a21b57.webp","v_trophy":"v_trophy.d5cada8b.webp","v_tuesday":"v_tuesday.339190ce.webp","v_void":"v_void.02e76069.webp","c_aerobics.mp4":"c_aerobics.6b8472c9.mp4","c_cooking.mp4":"c_cooking.04b0660e.mp4","c_doug.mp4":"c_doug.c4b360d4.mp4","c_eye.mp4":"c_eye.e00e3943.mp4","c_gleeb.mp4":"c_gleeb.7434ea17.mp4","c_goodnight.mp4":"c_goodnight.15fbb86a.mp4","c_hat.mp4":"c_hat.1cb4a521.mp4","c_house.mp4":"c_house.dc67f418.mp4","c_news.mp4":"c_news.353c34f3.mp4","c_pottery.mp4":"c_pottery.22240040.mp4","c_remote.mp4":"c_remote.9d877ebf.mp4","c_ride.mp4":"c_ride.3adba66d.mp4","c_sitting.mp4":"c_sitting.a4bb87fe.mp4","c_soup.mp4":"c_soup.90590b97.mp4","c_sputter.mp4":"c_sputter.2e251394.mp4","c_tuesday.mp4":"c_tuesday.ba5057df.mp4","c_whale.mp4":"c_whale.97573416.mp4"},"sizes":{"t_elsewhere":234712,"t_harbor":157688,"a_blorp":9470,"a_brock":7842,"a_doug":6452,"a_edna":13426,"a_fenn":6460,"a_fib":8666,"a_gill":8080,"a_gleeb":8396,"a_gorb":7864,"a_hayley":7254,"a_hollis":7646,"a_iris":9260,"a_jar":8622,"a_overheard":7762,"a_p_astro":8000,"a_p_blip":5514,"a_p_cactus":8036,"a_p_cubo":6384,"a_p_frog":7028,"a_p_ghost":5990,"a_p_lava":11504,"a_p_moon":8192,"a_p_moss":10724,"a_p_noodle":6122,"a_p_octo":8410,"a_p_tricat":11122,"a_solenne":8474,"a_soup":8322,"a_sputter":11976,"a_thad":5300,"a_trip":9780,"a_vanta":9044,"a_weather":7512,"a_wta":9464,"a_wub":10000,"a_zaz":6826,"a_zib":6692,"s_beach":62470,"s_clones":61024,"s_cocktail":63088,"s_coffee":51250,"s_desert":53130,"s_diner":65464,"s_donut":84272,"s_eclipse":82190,"s_eyeflowers":137200,"s_galaxy":140614,"s_giant":70334,"s_gravball":136000,"s_hats":38732,"s_islands":67346,"s_laundry":55260,"s_lecture":52420,"s_marathon":91030,"s_market":94406,"s_mushrooms":103102,"s_nebula":95752,"s_pancakes":44502,"s_picnic":71610,"s_portal":66512,"s_poster":63910,"s_pudding":96200,"s_rave":90916,"s_rings":80866,"s_rocketlot":83482,"s_singularity":71664,"s_snowglobe":67630,"s_sofa":70686,"s_spaghetti":72780,"s_spoon":30764,"s_station":61970,"s_trophy":87402,"s_tuesday":68932,"s_tvwall":116718,"s_void":101738,"s_whale":70896,"s_wormafter":126144,"s_wormkit":113780,"wall":54486,"p_blorp":27454,"p_brock":26208,"p_doug":17998,"p_edna":63366,"p_fenn":31834,"p_fib":29276,"p_gill":25190,"p_gleeb":29860,"p_gorb":23874,"p_hayley":27088,"p_hollis":22558,"p_iris":29822,"p_jar":25804,"p_overheard":23684,"p_p_astro":24198,"p_p_blip":16790,"p_p_cactus":23536,"p_p_cubo":17036,"p_p_frog":23692,"p_p_ghost":16848,"p_p_lava":36022,"p_p_moon":24650,"p_p_moss":41868,"p_p_noodle":19404,"p_p_octo":24942,"p_p_tricat":41580,"p_solenne":27908,"p_soup":21602,"p_sputter":36788,"p_thad":27492,"p_trip":27790,"p_vanta":30862,"p_weather":21388,"p_wta":31630,"p_wub":29942,"p_zaz":27470,"p_zib":21332,"c_aerobics":86564,"c_cooking":64794,"c_doug":54252,"c_eye":51688,"c_gleeb":57918,"c_goodnight":63226,"c_hat":27828,"c_house":37836,"c_news":63652,"c_pottery":61836,"c_remote":110872,"c_ride":100844,"c_sitting":64136,"c_soup":73020,"c_sputter":50718,"c_tuesday":61070,"c_whale":51208,"d_beach":1716,"d_clones":2298,"d_cocktail":2802,"d_coffee":1614,"d_desert":1722,"d_donut":3888,"d_eyeflowers":2870,"d_galaxy":2052,"d_giant":3048,"d_gravball":2938,"d_islands":3728,"d_laundry":2404,"d_lecture":1354,"d_market":1916,"d_mushrooms":2196,"d_nebula":3282,"d_pancakes":2554,"d_picnic":2640,"d_portal":1584,"d_poster":3348,"d_rave":2456,"d_rings":1738,"d_rocketlot":2258,"d_singularity":1684,"d_snowglobe":2196,"d_sofa":2478,"d_spaghetti":2962,"d_spoon":1532,"d_station":1760,"d_trophy":4788,"d_tuesday":2080,"d_void":2564,"v_beach":110496,"v_clones":108838,"v_cocktail":109130,"v_coffee":78052,"v_desert":80396,"v_donut":139818,"v_eyeflowers":192256,"v_galaxy":191886,"v_giant":152028,"v_gravball":177880,"v_islands":119122,"v_laundry":80278,"v_lecture":95770,"v_market":178860,"v_mushrooms":168386,"v_nebula":179728,"v_pancakes":70990,"v_picnic":140966,"v_portal":95302,"v_poster":87876,"v_rave":130976,"v_rings":147284,"v_rocketlot":128132,"v_singularity":105040,"v_snowglobe":106190,"v_sofa":127846,"v_spaghetti":108918,"v_spoon":62666,"v_station":130626,"v_trophy":129516,"v_tuesday":102228,"v_void":162592,"c_aerobics.mp4":1768052,"c_cooking.mp4":809656,"c_doug.mp4":616169,"c_eye.mp4":1132550,"c_gleeb.mp4":1084574,"c_goodnight.mp4":874449,"c_hat.mp4":283936,"c_house.mp4":481118,"c_news.mp4":1056270,"c_pottery.mp4":727455,"c_remote.mp4":3396360,"c_ride.mp4":2003909,"c_sitting.mp4":948117,"c_soup.mp4":396454,"c_sputter.mp4":919508,"c_tuesday.mp4":731030,"c_whale.mp4":1023637},"total":28450702};
+AM.SPACE_ART = {"base":"space/","files":{"t_elsewhere":"t_elsewhere.0d0a0a5e.webp","t_harbor":"t_harbor.209b4f98.webp","a_blorp":"a_blorp.c7202a14.webp","a_brock":"a_brock.509e9bb5.webp","a_doug":"a_doug.97cab454.webp","a_edna":"a_edna.e4c7394b.webp","a_fenn":"a_fenn.f920543f.webp","a_fib":"a_fib.485a9578.webp","a_gill":"a_gill.356cee57.webp","a_gleeb":"a_gleeb.38ca6dc5.webp","a_gorb":"a_gorb.792bb9f0.webp","a_hayley":"a_hayley.326cbf65.webp","a_hollis":"a_hollis.2019abbd.webp","a_iris":"a_iris.32c5ddc4.webp","a_jar":"a_jar.c0ed2d1f.webp","a_overheard":"a_overheard.c7ea2fc0.webp","a_p_astro":"a_p_astro.1db96af4.webp","a_p_blip":"a_p_blip.548dadb9.webp","a_p_cactus":"a_p_cactus.d9d25c6f.webp","a_p_cubo":"a_p_cubo.b388a660.webp","a_p_frog":"a_p_frog.fef6442e.webp","a_p_ghost":"a_p_ghost.66d4e28a.webp","a_p_lava":"a_p_lava.f668b36e.webp","a_p_moon":"a_p_moon.75278d65.webp","a_p_moss":"a_p_moss.c6d10fc1.webp","a_p_noodle":"a_p_noodle.8938d752.webp","a_p_octo":"a_p_octo.dafa0e4e.webp","a_p_tricat":"a_p_tricat.3451b332.webp","a_solenne":"a_solenne.49840593.webp","a_soup":"a_soup.4d7ee157.webp","a_sputter":"a_sputter.14c10e85.webp","a_thad":"a_thad.d292d56b.webp","a_trip":"a_trip.e23dc463.webp","a_vanta":"a_vanta.806d2b8e.webp","a_weather":"a_weather.a1687465.webp","a_wta":"a_wta.82a2b938.webp","a_wub":"a_wub.34c89616.webp","a_zaz":"a_zaz.ec127ecf.webp","a_zib":"a_zib.5678b67c.webp","s_alley":"s_alley.04f2999a.webp","s_beach":"s_beach.5ca785e2.webp","s_clones":"s_clones.828e81f6.webp","s_cocktail":"s_cocktail.4abd3f4e.webp","s_coffee":"s_coffee.6a1c5937.webp","s_desert":"s_desert.73572048.webp","s_diner":"s_diner.8b293d57.webp","s_donut":"s_donut.438e20dd.webp","s_eclipse":"s_eclipse.89900d8a.webp","s_eyeflowers":"s_eyeflowers.b9af15ad.webp","s_galaxy":"s_galaxy.d3093e55.webp","s_giant":"s_giant.a314f7b9.webp","s_gravball":"s_gravball.e87b714a.webp","s_hats":"s_hats.d71bc331.webp","s_islands":"s_islands.0e22cbb6.webp","s_laundry":"s_laundry.be9ca640.webp","s_lecture":"s_lecture.de3f6ff0.webp","s_lesson":"s_lesson.9a7fdb23.webp","s_marathon":"s_marathon.d02af2e3.webp","s_market":"s_market.ac79bec8.webp","s_mushrooms":"s_mushrooms.04a0e8f2.webp","s_nebula":"s_nebula.43f64794.webp","s_pancakes":"s_pancakes.33bb3fbe.webp","s_picnic":"s_picnic.8624968b.webp","s_portal":"s_portal.d59f785f.webp","s_poster":"s_poster.6ac28883.webp","s_pudding":"s_pudding.11d16b02.webp","s_rave":"s_rave.dbee3a94.webp","s_rings":"s_rings.461ceb2f.webp","s_rocketlot":"s_rocketlot.cdeac4c9.webp","s_singularity":"s_singularity.77564c25.webp","s_snowglobe":"s_snowglobe.e5976c18.webp","s_sofa":"s_sofa.663b66d1.webp","s_spaghetti":"s_spaghetti.edb0aff9.webp","s_spoon":"s_spoon.1a1a3a4e.webp","s_station":"s_station.3d35e8be.webp","s_trophy":"s_trophy.5319254a.webp","s_tuesday":"s_tuesday.f991866d.webp","s_tvwall":"s_tvwall.57dedd81.webp","s_void":"s_void.62992a1b.webp","s_whale":"s_whale.252b5f34.webp","s_wormafter":"s_wormafter.65b1fbd7.webp","s_wormkit":"s_wormkit.23cf38c3.webp","wall":"wall.520b7964.webp","p_blorp":"p_blorp.bc160f7e.webp","p_brock":"p_brock.e1b1d9cb.webp","p_doug":"p_doug.30cfa8bd.webp","p_edna":"p_edna.5f0da30d.webp","p_fenn":"p_fenn.78b73165.webp","p_fib":"p_fib.f1dfae43.webp","p_gill":"p_gill.c28793b9.webp","p_gleeb":"p_gleeb.3b5a2132.webp","p_gorb":"p_gorb.eb3572c0.webp","p_hayley":"p_hayley.2b841ac8.webp","p_hollis":"p_hollis.a17aefac.webp","p_iris":"p_iris.9f313431.webp","p_jar":"p_jar.81a63986.webp","p_overheard":"p_overheard.d5b07a2e.webp","p_p_astro":"p_p_astro.10cde2b3.webp","p_p_blip":"p_p_blip.049e0ec8.webp","p_p_cactus":"p_p_cactus.afca5390.webp","p_p_cubo":"p_p_cubo.bc70d8bc.webp","p_p_frog":"p_p_frog.b9ebe44a.webp","p_p_ghost":"p_p_ghost.2fd54686.webp","p_p_lava":"p_p_lava.ae67c302.webp","p_p_moon":"p_p_moon.aff89e5d.webp","p_p_moss":"p_p_moss.b8b3ca2a.webp","p_p_noodle":"p_p_noodle.6fb378b6.webp","p_p_octo":"p_p_octo.84abcd99.webp","p_p_tricat":"p_p_tricat.fd704fa0.webp","p_solenne":"p_solenne.74cda504.webp","p_soup":"p_soup.3cbb2a68.webp","p_sputter":"p_sputter.2279f8b9.webp","p_thad":"p_thad.ccdc07de.webp","p_trip":"p_trip.f463e503.webp","p_vanta":"p_vanta.46b39fda.webp","p_weather":"p_weather.db148801.webp","p_wta":"p_wta.3bbc57f8.webp","p_wub":"p_wub.12345685.webp","p_zaz":"p_zaz.f9a32cec.webp","p_zib":"p_zib.2e3748ed.webp","c_aerobics":"c_aerobics.9d7b8c7d.webp","c_cooking":"c_cooking.a7db31e7.webp","c_doug":"c_doug.942fdf9d.webp","c_eye":"c_eye.350cc241.webp","c_gleeb":"c_gleeb.f31264b8.webp","c_goodnight":"c_goodnight.832ba1b5.webp","c_hat":"c_hat.0a2b8d8b.webp","c_house":"c_house.d7fd02af.webp","c_news":"c_news.d2d81f65.webp","c_pottery":"c_pottery.62af3e4f.webp","c_remote":"c_remote.d6663568.webp","c_ride":"c_ride.2924757f.webp","c_sitting":"c_sitting.e8e23462.webp","c_soup":"c_soup.19b34d6f.webp","c_sputter":"c_sputter.cd8f5164.webp","c_tuesday":"c_tuesday.927311e9.webp","c_whale":"c_whale.93bc4334.webp","d_beach":"d_beach.4fc9911e.webp","d_clones":"d_clones.1a016117.webp","d_cocktail":"d_cocktail.fb039670.webp","d_coffee":"d_coffee.5eb9568b.webp","d_desert":"d_desert.aec2343e.webp","d_donut":"d_donut.799fe371.webp","d_eyeflowers":"d_eyeflowers.279503dd.webp","d_galaxy":"d_galaxy.eebd9465.webp","d_giant":"d_giant.ddb51e2f.webp","d_gravball":"d_gravball.fe70c7c0.webp","d_islands":"d_islands.ebe975ef.webp","d_laundry":"d_laundry.710261b6.webp","d_lecture":"d_lecture.e812025b.webp","d_lesson":"d_lesson.df963263.webp","d_market":"d_market.b4d18613.webp","d_mushrooms":"d_mushrooms.9fc895d6.webp","d_nebula":"d_nebula.85a68158.webp","d_pancakes":"d_pancakes.62d3a52e.webp","d_picnic":"d_picnic.805d5785.webp","d_portal":"d_portal.b7e3df2e.webp","d_poster":"d_poster.89cffee8.webp","d_rave":"d_rave.3f2f144c.webp","d_rings":"d_rings.12cf7ae3.webp","d_rocketlot":"d_rocketlot.b84793f3.webp","d_singularity":"d_singularity.2423e773.webp","d_snowglobe":"d_snowglobe.9ed934b0.webp","d_sofa":"d_sofa.7f007809.webp","d_spaghetti":"d_spaghetti.c32b00f5.webp","d_spoon":"d_spoon.032d35a3.webp","d_station":"d_station.bdc8ec3c.webp","d_trophy":"d_trophy.7bc07c73.webp","d_tuesday":"d_tuesday.1f855c65.webp","d_void":"d_void.20b7f0f5.webp","v_beach":"v_beach.3abf3735.webp","v_clones":"v_clones.2c2a6efc.webp","v_cocktail":"v_cocktail.b36f27cb.webp","v_coffee":"v_coffee.b22e7996.webp","v_desert":"v_desert.71de7f26.webp","v_donut":"v_donut.8806aa39.webp","v_eyeflowers":"v_eyeflowers.d00c2daa.webp","v_galaxy":"v_galaxy.3ecd32ad.webp","v_giant":"v_giant.cedb6791.webp","v_gravball":"v_gravball.e9393c6b.webp","v_islands":"v_islands.1954f50d.webp","v_laundry":"v_laundry.6db19fd1.webp","v_lecture":"v_lecture.f1dfceda.webp","v_lesson":"v_lesson.19d8c2c4.webp","v_market":"v_market.7d5f8a9a.webp","v_mushrooms":"v_mushrooms.6c49b3f8.webp","v_nebula":"v_nebula.5baeebe8.webp","v_pancakes":"v_pancakes.b67f099b.webp","v_picnic":"v_picnic.763478f7.webp","v_portal":"v_portal.c4c8be59.webp","v_poster":"v_poster.e9d580b8.webp","v_rave":"v_rave.3716f156.webp","v_rings":"v_rings.7e265f4b.webp","v_rocketlot":"v_rocketlot.8bd7e6b1.webp","v_singularity":"v_singularity.8be01b65.webp","v_snowglobe":"v_snowglobe.8e04393d.webp","v_sofa":"v_sofa.616f75ab.webp","v_spaghetti":"v_spaghetti.6ce76edc.webp","v_spoon":"v_spoon.fe429b50.webp","v_station":"v_station.75a21b57.webp","v_trophy":"v_trophy.d5cada8b.webp","v_tuesday":"v_tuesday.339190ce.webp","v_void":"v_void.02e76069.webp","c_aerobics.mp4":"c_aerobics.6b8472c9.mp4","c_cooking.mp4":"c_cooking.04b0660e.mp4","c_doug.mp4":"c_doug.c4b360d4.mp4","c_eye.mp4":"c_eye.e00e3943.mp4","c_gleeb.mp4":"c_gleeb.7434ea17.mp4","c_goodnight.mp4":"c_goodnight.15fbb86a.mp4","c_hat.mp4":"c_hat.1cb4a521.mp4","c_house.mp4":"c_house.dc67f418.mp4","c_news.mp4":"c_news.353c34f3.mp4","c_pottery.mp4":"c_pottery.22240040.mp4","c_remote.mp4":"c_remote.9d877ebf.mp4","c_ride.mp4":"c_ride.3adba66d.mp4","c_sitting.mp4":"c_sitting.a4bb87fe.mp4","c_soup.mp4":"c_soup.90590b97.mp4","c_sputter.mp4":"c_sputter.2e251394.mp4","c_tuesday.mp4":"c_tuesday.ba5057df.mp4","c_whale.mp4":"c_whale.97573416.mp4"},"sizes":{"t_elsewhere":234712,"t_harbor":157688,"a_blorp":9470,"a_brock":7842,"a_doug":6452,"a_edna":13426,"a_fenn":6460,"a_fib":8666,"a_gill":8080,"a_gleeb":8396,"a_gorb":7864,"a_hayley":7254,"a_hollis":7646,"a_iris":9260,"a_jar":8622,"a_overheard":7762,"a_p_astro":8000,"a_p_blip":5514,"a_p_cactus":8036,"a_p_cubo":6384,"a_p_frog":7028,"a_p_ghost":5990,"a_p_lava":11504,"a_p_moon":8192,"a_p_moss":10724,"a_p_noodle":6122,"a_p_octo":8410,"a_p_tricat":11122,"a_solenne":8474,"a_soup":8322,"a_sputter":11976,"a_thad":5300,"a_trip":9780,"a_vanta":9044,"a_weather":7512,"a_wta":9464,"a_wub":10000,"a_zaz":6826,"a_zib":6692,"s_alley":105346,"s_beach":62470,"s_clones":61024,"s_cocktail":63088,"s_coffee":51250,"s_desert":53130,"s_diner":65464,"s_donut":84272,"s_eclipse":82190,"s_eyeflowers":137200,"s_galaxy":140614,"s_giant":70334,"s_gravball":136000,"s_hats":38732,"s_islands":67346,"s_laundry":55260,"s_lecture":52420,"s_lesson":64750,"s_marathon":91030,"s_market":94406,"s_mushrooms":103102,"s_nebula":95752,"s_pancakes":44502,"s_picnic":71610,"s_portal":66512,"s_poster":63910,"s_pudding":96200,"s_rave":90916,"s_rings":80866,"s_rocketlot":83482,"s_singularity":71664,"s_snowglobe":67630,"s_sofa":70686,"s_spaghetti":72780,"s_spoon":30764,"s_station":61970,"s_trophy":87402,"s_tuesday":68932,"s_tvwall":116718,"s_void":101738,"s_whale":70896,"s_wormafter":126144,"s_wormkit":113780,"wall":54486,"p_blorp":27454,"p_brock":26208,"p_doug":17998,"p_edna":63366,"p_fenn":31834,"p_fib":29276,"p_gill":25190,"p_gleeb":29860,"p_gorb":23874,"p_hayley":27088,"p_hollis":22558,"p_iris":29822,"p_jar":25804,"p_overheard":23684,"p_p_astro":24198,"p_p_blip":16790,"p_p_cactus":23536,"p_p_cubo":17036,"p_p_frog":23692,"p_p_ghost":16848,"p_p_lava":36022,"p_p_moon":24650,"p_p_moss":41868,"p_p_noodle":19404,"p_p_octo":24942,"p_p_tricat":41580,"p_solenne":27908,"p_soup":21602,"p_sputter":36788,"p_thad":27492,"p_trip":27790,"p_vanta":30862,"p_weather":21388,"p_wta":31630,"p_wub":29942,"p_zaz":27470,"p_zib":21332,"c_aerobics":86564,"c_cooking":64794,"c_doug":54252,"c_eye":51688,"c_gleeb":57918,"c_goodnight":63226,"c_hat":27828,"c_house":37836,"c_news":63652,"c_pottery":61836,"c_remote":110872,"c_ride":100844,"c_sitting":64136,"c_soup":73020,"c_sputter":50718,"c_tuesday":61070,"c_whale":51208,"d_beach":1716,"d_clones":2298,"d_cocktail":2802,"d_coffee":1614,"d_desert":1722,"d_donut":3888,"d_eyeflowers":2870,"d_galaxy":2052,"d_giant":3048,"d_gravball":2938,"d_islands":3728,"d_laundry":2404,"d_lecture":1354,"d_lesson":1492,"d_market":1916,"d_mushrooms":2196,"d_nebula":3282,"d_pancakes":2554,"d_picnic":2640,"d_portal":1584,"d_poster":3348,"d_rave":2456,"d_rings":1738,"d_rocketlot":2258,"d_singularity":1684,"d_snowglobe":2196,"d_sofa":2478,"d_spaghetti":2962,"d_spoon":1532,"d_station":1760,"d_trophy":4788,"d_tuesday":2080,"d_void":2564,"v_beach":110496,"v_clones":108838,"v_cocktail":109130,"v_coffee":78052,"v_desert":80396,"v_donut":139818,"v_eyeflowers":192256,"v_galaxy":191886,"v_giant":152028,"v_gravball":177880,"v_islands":119122,"v_laundry":80278,"v_lecture":95770,"v_lesson":126984,"v_market":178860,"v_mushrooms":168386,"v_nebula":179728,"v_pancakes":70990,"v_picnic":140966,"v_portal":95302,"v_poster":87876,"v_rave":130976,"v_rings":147284,"v_rocketlot":128132,"v_singularity":105040,"v_snowglobe":106190,"v_sofa":127846,"v_spaghetti":108918,"v_spoon":62666,"v_station":130626,"v_trophy":129516,"v_tuesday":102228,"v_void":162592,"c_aerobics.mp4":1768052,"c_cooking.mp4":809656,"c_doug.mp4":616169,"c_eye.mp4":1132550,"c_gleeb.mp4":1084574,"c_goodnight.mp4":874449,"c_hat.mp4":283936,"c_house.mp4":481118,"c_news.mp4":1056270,"c_pottery.mp4":727455,"c_remote.mp4":3396360,"c_ride.mp4":2003909,"c_sitting.mp4":948117,"c_soup.mp4":396454,"c_sputter.mp4":919508,"c_tuesday.mp4":731030,"c_whale.mp4":1023637},"total":28749274};
 /* ---- js/cast.js ---- */
 // Airplane Mode: the cast. Every account in the fictional world of Harbor City lives here.
 // voice    = how the account sounds when it replies to the player (reply pools are keyed by voice)
@@ -7035,6 +7150,320 @@ window.AM = window.AM || {};
   }
 })();
 
+/* ---- js/space-wherish.js ---- */
+// Airplane Mode: Wherish, the language people speak in the Elsewhere when they forget that you're a visitor.
+// Its words and few rules, a translator for what the player types, a phrasebook, and a voice. It is written with a
+// small font of its own (src/wherish.woff2, see README): one sign per letter, and one more for "oo", so a patient
+// passenger can work it all out.
+//
+// In the content files say('plim. ko ga mumba.', 'Hello. This is mom.') stands wherever a text is expected. It hands
+// back the translation with an invisible mark on it and keeps the original. So the search, the AI and everything else
+// simply see English, and the screens ask of() whether there is an original to show first.
+window.AM = window.AM || {};
+AM.SPACE = AM.SPACE || {};
+
+AM.SPACE.WHERISH = (function () {
+  'use strict';
+  const MARK = '\u2063';
+
+  // ---------- the words ----------
+  // Each with what it means, word for word, and the other English words the translator turns into it.
+  // -bo makes a person of something, -la a place, -mu says whose it is. Twice means more than one, or very much.
+  const WORDS = {
+    // people
+    ma: 'I|me', zo: 'you|u|ya', mazo: 'we|us', fa: 'they|he|she|it|him|her|them',
+    mamu: 'my|mine', zomu: 'your|yours|ur', mazomu: 'our|ours', famu: 'their|his|hers|its|theirs',
+    bo: 'person|somebody|someone|anybody|anyone|man|woman|guy|stranger|seatmate', bobo: 'everybody|everyone|people|folks|crowd', nubo: 'nobody|none',
+    mumba: 'mother|mom|mum|mommy|grandma', gorb: 'father|dad|daddy|grandpa', bloopa: 'child|kid|baby|son|daughter|children', mibbo: 'friend|buddy|bestie|pal|bro',
+    loofbo: 'sweetheart|husband|wife|boyfriend|girlfriend|fan|crush', fwipbo: 'passenger|pilot|crew|attendant', snorfbo: 'sleeper', zneepbo: 'human',
+    // small words
+    yib: 'yes|yeah|yep|yup|sure', nu: 'no|not|nope|without', eb: 'and|plus', umbo: 'but|though|however', ib: 'or', ibba: 'if|unless|maybe|perhaps|may|might', woob: 'because|since|therefore',
+    mib: 'with|together|beside', oon: 'in|inside|into|during', obbo: 'about|around|near|between|across|along|through', uppa: 'up|on|above|over|top|high|higher', dunna: 'down|under|below|low|beneath|floor|behind', vum: 'from|off|out|of|away|outside',
+    zu: 'to|for|at|toward|towards|by|until', la: 'place|here|there|somewhere|city|town|country', ko: 'this|that|these|those|such', wuh: 'what|how|which|whatever',
+    wuhbo: 'who|whose', wuhla: 'where|wherever', wuhtum: 'when|whenever', ga: 'is|are|am|be|was|were|been|being|seems|become', glim: 'thing|something|stuff|anything|item',
+    tum: 'Tuesday|now|then|soon|later|today|tomorrow|yesterday|time|already|yet|week|month|tonight|finally|again|always|ever|still|just|before|after|while|often',
+    wim: 'one|only|single|alone|once|first|1', ubba: 'other|another|else|different|next', oba: 'also|too|even|really|quite', plip: 'same|as|equal|than',
+    // doing
+    hudda: 'have|has|had|got|get|gets|keep|own|kept|getting', frib: 'do|make|did|does|made|build|built|try|use|cook|create', zoop: 'go|went|goes|gone|travel|walk|move|leaving|trip|vacation|holiday',
+    zeep: 'come|came|arrive|land|landed|landing|return|back|reach', yumba: 'want|wish|hope|need|must|should|gotta|would|could|can|will', loof: 'like|enjoy|liked',
+    nomba: 'eat|ate|eating|hungry|chew|bite', glugga: 'drink|drank|thirsty|drunk', oob: 'eye|see|look|watch|saw|seen|read|stare', eep: 'ear|hear|listen|heard',
+    blubba: 'speak|say|said|talk|tell|told|says|ask|asked|answer|call|called|scream', blub: 'word|language|story|joke|opinion|question|news|message|hot take', mazoblub: 'our-word|wherish',
+    krinn: 'know|think|thought|knew|believe|understand|idea|guess|learn|smart|wonder', snorf: 'sleep|nap|asleep|dream|slept|rest|sleepy', dwimble: 'wait|waited|delay|delayed|patience|queue|line',
+    flomp: 'fall|fell|drop|bump|turbulence|crash|dropped', jimba: 'dance|party|celebrate|jump', zivva: 'run|ran|hurry|race|rush|chase', domp: 'stop|end|quit|finish|finished|enough|done', plok: 'open|start|begin|started|began|unlock',
+    mloop: 'leave|left|close|closed|exit|vanish|escape', tinka: 'fix|repair|fixed|solve', loola: 'sing|song|sang|album|tune', gleeb: 'buy|sell|bought|sold|sale|pay|paid|cheap|price|money|expensive|cost|free|shop',
+    dabba: 'give|gave|send|sent|bring|brought|share|put|throw', snib: 'take|took|steal|stole|grab|pick|catch', hoomf: 'hug|hold|cuddle|squeeze', drobble: 'cry|cried|weep|tear', wibba: 'help|save|rescue|support',
+    memma: 'remember|miss|missed|memory', skrib: 'write|post|wrote|type|posted|draw|drew|email|letter|book|text', grunka: 'work|job|boss|meeting|deadline|career|business', jibba: 'play|game|sport|match|toy|fun|playing',
+    hibba: 'laugh|happy|smile|glad|joy|lol|haha|laughing|excited|yay|proud', frimble: 'worry|worried|nervous|anxious|stress|stressed', flepp: 'hand|arm|finger|wave|touch',
+    // things
+    moom: 'moon', leem: 'star', leemo: 'sun|sunset|sunrise|light|bright|sunshine', glonk: 'planet|world|earth|globe', voo: 'nothing|space|empty|void|zero|air|sky|nowhere', plonk: 'hole|drain|pipe|wormhole|tunnel|portal|pit',
+    klonk: 'door|gate|wall', pabba: 'food|pie|bread|meal|dinner|lunch|breakfast|pizza|cake|chicken|pasta|cheese|sandwich|tasty|delicious|dessert|pancake|burger', blimf: 'snack|pretzel|cookie|chip|peanut|nut|candy|chocolate|cracker',
+    sloob: 'soup|stew|sauce', lumbo: 'spoon|fork|knife', kofoo: 'coffee|tea|espresso', blish: 'water|sea|ocean|rain|wet|juice|wine|beer|soda|milk|lake|river|cloud',
+    mirra: 'cat|kitten|kitty', wuffa: 'dog|puppy|pup|doggo', glibb: 'fish|goldfish', zneep: 'knee|leg|foot|legroom|feet|toe', bolbo: 'head|brain|hair|mind', nom: 'mouth|tooth|teeth|lip|tongue', snoof: 'nose|smell|smells|sniff|stink',
+    thumma: 'heart|feel|feeling|felt|soul', fwizz: 'face|picture|photo|selfie|art|image', dib: 'day|morning|afternoon|monday|friday|saturday|sunday|weekend|wednesday|thursday', noomf: 'night|evening|dark|midnight|black', yonk: 'year|age|forever|century|birthday|decade',
+    tikka: 'minute|hour|moment|second|clock', zap: 'channel|tv|show|movie|film|screen', klik: 'button|switch|press', klikka: 'remote', wub: 'music|sound|beat|band|dj|concert', flib: 'sock|shoe|boot|sneaker', dimf: 'hat|coat|jacket|shirt|dress|outfit|clothes|scarf',
+    nimmo: 'name|title', blorp: 'puddle', hubba: 'house|home|hotel|apartment|room', fwip: 'plane|fly|flight|flying|flew|airplane|ship|rocket|jet|wing|spaceship', fwipla: 'airport|runway', skeeb: 'seat|chair|sit|row|sitting|sat|armrest|sofa|couch',
+    oobla: 'window|view', snorfla: 'bed|pillow|blanket', nombala: 'restaurant|diner|kitchen|cafe|bar', grunkala: 'office|school|desk', eepblub: 'phone|wifi|internet|app|laptop|computer|online|battery', zumple: 'mess|chaos|disaster|accident', flumbit: 'flumbit|key|keys|charger|wallet',
+    // being
+    oo: 'behold|wow|whoa|ooh|woah', yimma: 'good|nice|great|fine|ok|okay|well|best|better|cool|right|perfect|amazing|awesome|excellent|wonderful|true|yum|safe', grumf: 'bad|terrible|awful|worst|worse|wrong|rude|hate|horrible|ugly|gross|annoying|sick|hurt|problem',
+    fweem: 'beautiful|lovely|gorgeous|stunning|elegant', smoo: 'cute|soft|sweet|adorable|fluffy|cozy', vorf: 'loud|shout|noisy|yell|snore|snoring', shuu: 'quiet|silence|whisper|secret|silent|calm|peace|hush',
+    fuvva: 'hot|warm|fire|burn|summer', brrib: 'cold|ice|snow|freezing|frozen|winter', zivv: 'fast|quick|quickly|early|sudden', dwim: 'slow|slowly|long|boring|bored|late', wibbet: 'small|little|tiny|bit|short|less|mini|few',
+    womp: 'big|large|huge|giant|enormous|massive|more|most|full|heavy|tall|whole', noopy: 'new|young|fresh|modern', krenk: 'broken|old|tired|exhausted|worn|sore|weak', glump: 'sad|lonely|gloomy|homesick', grakk: 'angry|mad|furious|fight|war|hates',
+    skwee: 'weird|strange|odd|funny|alien|crazy|bizarre|confusing', oom: 'round|circle|ball|curve', nula: 'lost|missing', yibla: 'found|find|discover|finding', zib: 'meh|average|mediocre|mid', fib: 'noise', doug: 'flat|thin', thad: 'copy|clone|twin',
+    // manners
+    plim: 'hello|hi|hey|greetings|welcome|howdy|bonjour|hola', pobo: 'please', fweeb: 'thanks|thank|grateful|congrats|congratulations', oopla: 'oops|sorry|apologies|excuse|pardon', grubnit: 'grubnit|damn|darn|ugh|heck|hell|crap|omg|wtf|argh'
+  };
+  const PAIRS = { hello: 'plim', goodbye: 'plim plim', bye: 'plim plim', love: 'loof loof', loves: 'loof loof', loved: 'loof loof', everything: 'glim glim', all: 'glim glim', every: 'glim glim', many: 'wim wim', two: 'wim wim', some: 'wim wim', much: 'wim wim', lots: 'wim wim', lot: 'wim wim',
+    three: 'wim wim', four: 'wim wim', five: 'wim wim', hundred: 'wim wim', thousand: 'wim wim', million: 'wim wim', why: 'wuh wuh', never: 'nu tum', forget: 'nu memma', forgot: 'nu memma', outside: 'oobla vum', whale: 'womp glibb', bathroom: 'blish la', toilet: 'blish la', middle: 'oon oon' };
+  const SHORT = { "i'm": 'ma ga', "i've": 'ma hudda', "i'll": 'ma tum', "i'd": 'ma yumba', "you're": 'zo ga', "youre": 'zo ga', "you've": 'zo hudda', "you'll": 'zo tum', "we're": 'mazo ga', "we've": 'mazo hudda', "we'll": 'mazo tum', "they're": 'fa ga', "it's": 'fa ga', "he's": 'fa ga', "she's": 'fa ga',
+    "that's": 'ko ga', "there's": 'la ga', "here's": 'la ga', "what's": 'wuh ga', "who's": 'wuhbo ga', "where's": 'wuhla ga', "let's": 'mazo', im: 'ma ga', "won't": 'nu', "can't": 'nu', "don't": 'nu', "doesn't": 'nu', "didn't": 'nu', "isn't": 'ga nu', "aren't": 'ga nu', "wasn't": 'ga nu', cannot: 'nu', dont: 'nu', cant: 'nu', gonna: 'tum', wanna: 'yumba' };
+  const SKIP = new Set(['a', 'an', 'the', 'do', 'does', 'did']);   // there is no word for "the". They looked
+  const VERY = new Set(['so', 'very', 'really', 'super', 'extremely', 'totally', 'pretty', 'absolutely', 'incredibly']);   // no word for these either: the next one is said twice
+  const gloss = {}, back = {};
+  Object.keys(WORDS).forEach(w => { const m = WORDS[w].split('|'); gloss[w] = m[0]; m.forEach(e => { e = e.toLowerCase(); if (!back[e]) back[e] = w; }); });
+  Object.assign(back, PAIRS);
+
+  // ---------- originals and their translations ----------
+  const said = new Map(), clash = [];   // clash: two originals with the same translation, for the build to complain about
+  const key = s => s.split(MARK)[0].toLowerCase().replace(/\s+/g, ' ').trim();
+  // `way` is how it was said ("whispered"), `lit` also shows it word for word.
+  function say(wh, en, way, lit) { const k = key(en), had = said.get(k); if (had && had.wh !== wh) clash.push(en); said.set(k, { wh, en, way: way || '', lit: !!lit }); return en + MARK; }
+  function of(s) {
+    if (!s || s.indexOf(MARK) < 0) return null;
+    const e = said.get(key(s));
+    return e ? Object.assign({ tail: s.split(MARK)[1].trim() }, e) : null;   // the tail is a suspect's closing emoji
+  }
+  // The original as the screen shows it. Usually all of it is in signs; in 'the sign says ~nu zoop~' only a part is.
+  const parts = wh => (wh.indexOf('~') < 0 ? [['', false], [wh, true]] : wh.split('~').map((x, i) => [x, i % 2 === 1])).filter(p => p[0]);
+  const spoken = wh => parts(wh).filter(p => p[1]).map(p => p[0]).join('. ');
+
+  // Word for word: every sentence starts with a capital, two of the same become "moon moon".
+  const means = w => gloss[w] || (/mu$/.test(w) && w.length > 4 ? (gloss[w.slice(0, -2)] || w.slice(0, -2)) + "'s" : w);
+  function literal(wh) {
+    return parts(wh).map(p => !p[1] ? p[0] : p[0].replace(/[a-z]+/gi, w => means(w.toLowerCase()))).join('').replace(/(^|[.!?] )([a-z])/g, (m, a, b) => a + b.toUpperCase());
+  }
+
+  // ---------- English to Wherish ----------
+  // Known words come from the list above. The rest get a word made for them, always the same one, that sounds as if it
+  // had been there all along (and never comes out as something you can't say on a plane).
+  const ON = ['b', 'bl', 'br', 'd', 'dr', 'f', 'fl', 'fr', 'g', 'gl', 'gr', 'h', 'kl', 'kr', 'l', 'm', 'n', 'p', 'pl', 'pr', 'sk', 'sm', 'sn', 'sp', 'sw', 't', 'tr', 'tw', 'v', 'w', 'y', 'z'];
+  const NU = ['a', 'e', 'i', 'o', 'u', 'oo', 'a', 'o', 'i'], CO = ['b', 'f', 'l', 'm', 'n', 'x', 'z', 'mf', 'rb', 'mp', 'lb', 'zz'];
+  const NOT_NICE = /tard|pis|klan|krap|skat|pimp|tramp|heb|bob|tos|pof|ped[oi]|gay|gey|moro[nx]|slav|islam|rekt|skrot|giz+|hump|bolo|nud|hore|gang|ganj|kooz|snuf|bast|tosr|boob|poo|pee|pip+i|tit|tw[ao]t|kum|cum|homo|dago|spa[sz]|paki|koon|goo?k|negr|nig|fag|dyk|kik|tran|sp[eo]rm|semen|anal|anus|penis|penif|pus|pub|rap[ei]|kaka|nazi|hitl|kunt|kok|dik|dil[bd]|fuk|fux|sex|sux|slut|smeg|smut|turd|vag|wank|wog|porn|hoor|suck|prik|bimbo|nonz|minge|gimp|damn|loli|krip|spik|yid|shmu|muf|knob|bum|fan+y|tosz|klit|labia|orgy|obama|allah|jesus|krist|isis|death|dead|die$|kil+|bom|bomb/;
+  const made = {};
+  function make(word) {
+    if (made[word]) return made[word];
+    for (let k = 0; ; k++) {
+      const r = AM.rng(AM.hash('wherish:' + word + ':' + k)), p = a => a[Math.floor(r() * a.length)], n = word.length < 4 ? 1 : word.length < 9 ? 2 : 3;
+      let out = '';
+      for (let i = 0; i < n; i++) out += p(ON) + p(NU) + (i === n - 1 ? (r() < 0.6 ? p(CO) : n > 1 && r() < 0.5 ? '' : 'b') : r() < 0.3 ? p(['m', 'n', 'l', 'b', 'z']) : '');
+      if (NOT_NICE.test(out) || gloss[out] || /(.)\1\1/.test(out)) continue;
+      return made[word] = out;
+    }
+  }
+  function word(w) {
+    const low = w.toLowerCase().replace(/’/g, "'");
+    if (SHORT[low]) return SHORT[low];
+    if (back[low]) return back[low];
+    const bare = low.replace(/'s?$/, '');
+    if (bare !== low && back[bare]) return back[bare] + 'mu';
+    // moons: moom moom. Loving, loved, lover: the word they come from.
+    const many = [[/ies$/, 'y'], [/es$/, ''], [/s$/, '']].map(([rx, to]) => (rx.test(bare) ? bare.replace(rx, to) : '')).find(x => back[x]);
+    if (many) return / /.test(back[many]) ? back[many] : back[many] + ' ' + back[many];
+    for (const rx of [/ing$/, /ed$/, /er$/, /est$/, /ly$/, /y$/, /d$/]) {
+      if (!rx.test(bare) || bare.length < 5) continue;
+      const stem = bare.replace(rx, ''), hit = [stem, stem + 'e', stem.replace(/(.)\1$/, '$1'), stem + 'y'].find(x => back[x]);
+      if (hit) return back[hit];
+    }
+    if (/^[a-z']+$/.test(bare)) return /[^s]s$/.test(bare) && bare.length > 4 ? make(bare.slice(0, -1)) + ' ' + make(bare.slice(0, -1)) : make(bare.replace(/'/g, ''));
+    return null;
+  }
+  // Tags, numbers and emoji stay as they are; only what turned into Wherish is set in signs. A name keeps its letters.
+  const isName = (w, begins) => /^[A-Z][a-z']+$/.test(w) && (!begins || (AM.SPACE.CAST || []).some(c => c.name.split(/[ -]/).includes(w)));
+  function to(text) {
+    const out = [];
+    let begins = true, twice = false, last = '';
+    String(text).split(/(\s+)/).forEach(chunk => {
+      if (!chunk) return;
+      if (/^\s+$/.test(chunk)) { out.push([' ', null]); return; }
+      const m = chunk.match(/^([^A-Za-z@#]*)([A-Za-z][A-Za-z'’]*)?([\s\S]*)$/);
+      if (!m[2] || /^[@#]/.test(chunk) || /https?:|@\w|\w@/.test(chunk)) { out.push([chunk, false]); begins = /[.!?]$/.test(chunk); last = ''; return; }
+      const low = m[2].toLowerCase(), first = begins;
+      begins = /[.!?]["')]*$/.test(m[3]);
+      if (SKIP.has(low)) { out.push([m[1] + m[3], false]); return; }
+      if (VERY.has(low) && !m[3]) { twice = true; return; }
+      let w = gloss[low] ? low : back[low] || SHORT[low] || !isName(m[2], first) ? word(m[2]) : low;
+      if (w && twice && !/ /.test(w)) w += ' ' + w;
+      twice = false;
+      if (w === last && !m[1]) { out.push([m[3], false]); return; }
+      last = m[3] ? '' : w;
+      out.push([m[1], false]); out.push([w || m[2], !!w]);
+      const more = m[3].match(/^([^A-Za-z]*)([A-Za-z][\s\S]*)$/);   // "snack/nap", "well...fine"
+      if (more) { out.push([more[1], false]); to(more[2]).split('~').forEach((x, i) => out.push([x, i % 2 === 1])); } else out.push([m[3], false]);
+    });
+    if (twice) out.push(['oba', true]);
+    let s = '', on = false;
+    out.filter(p => p[0]).forEach(([t, wh]) => {
+      if (wh === null) { s += ' '; return; }
+      const simple = /^[.,!?:"'-]+$/.test(t), want = wh || (simple && on);
+      if (want !== on) { s = on ? s.replace(/(\s*)$/, '~$1') : s + '~'; on = want; }
+      s += t;
+    });
+    if (on) s = s.replace(/(\s*)$/, '~$1');
+    return s.replace(/~\s*~/g, m => m.slice(1, -1)).replace(/ {2,}/g, ' ').replace(/ ([.,!?])/g, '$1').trim();
+  }
+
+  // ---------- Wherish in an ordinary sentence ----------
+  // These have made it into everybody's English, so they turn up in posts in plain letters. Tap one and it explains itself.
+  const LOAN = {
+    plim: ['hello', 'Hello. Twice means goodbye, because you are about to say hello to somebody else.'],
+    grubnit: ['swear word', 'Mild on a Monday, unforgivable at a wedding. Your elbow and the drinks cart will teach it to you.'],
+    frimble: ['verb', 'To worry about an oven you left on in another dimension.'],
+    zumple: ['noun', 'A mess that somebody made while trying to help.'],
+    mloop: ['verb', 'To leave without saying goodbye. It is the sound a wormhole makes as it closes behind you.'],
+    flumbit: ['noun', 'The thing that was in your hand a second ago.'],
+    dwimble: ['verb', 'To wait politely for something that has already happened.'],
+    hoomf: ['noun', 'A hug with at least three arms in it.'],
+    smoo: ['noise', 'What you say to something small and round that is none of your business.'],
+    zneepbo: ['noun', 'A human. Word for word: the one with knees.'],
+    blimf: ['noun', "The snack you said you didn't want, eaten out of somebody else's bag."],
+    snorf: ['verb', 'To fall asleep sitting up, with great confidence.'],
+    sloob: ['noun', 'Soup. Also the correct way to address a judge who is one.'],
+    oobla: ['noun', 'The moment you look out of a plane and forget what you were worried about. Also: a window.'],
+    'hubba hubba': ['noun', 'Two houses.'],
+    'womp womp': ['adjective', 'Enormous.'],
+    'moom moom': ['noun', 'Moons. Say a word twice and there is more than one of it.']
+  };
+  const FORMS = {};
+  Object.keys(LOAN).forEach(w => { const le = /le$/.test(w); [w, w + 's', le ? w + 'd' : w + 'ed', le ? w.slice(0, -1) + 'ing' : w + 'ing'].forEach(f => { FORMS[f] = w; }); });
+  const loan = w => FORMS[w.toLowerCase()] || null;
+  // A few of them are also names or syllables out here, so on their own they don't count.
+  const SHY = new Set(('oo ma la bo ko eb ib ga zo fa nu zu tum oon oom mib zap klik plip domp dib wim vum doug gorb fib wub zib blorp gleeb thad blub yib womp hubba glim voo eep oob oba flib nom').split(' '));
+  // Takes escaped text, gives it back with every Wherish word or phrase in it ready to be tapped.
+  function spot(html) {
+    return html.replace(/(^|&quot;|&#39;|[^\w@#&;/-])([a-z]+(?: [a-z]+)*)/gi, (all, pre, run) => {
+      const ws = run.split(' ');
+      let out = [], i = 0;
+      while (i < ws.length) {
+        let n = 0;
+        while (i + n < ws.length && gloss[ws[i + n].toLowerCase()]) n++;
+        const piece = ws.slice(i, i + n), low = piece.join(' ').toLowerCase();
+        if (n > 1 && (LOAN[low] || piece.some(w => !SHY.has(w.toLowerCase())))) { out.push(tap(low, piece.join(' '))); i += n; continue; }
+        const one = loan(ws[i]);
+        if (one) { out.push(tap(one, ws[i])); i++; continue; }
+        out.push(ws[i]); i++;
+      }
+      return pre + out.join(' ');
+    }).replace(/(&quot;)([a-z]{4,})([.,!?]?&quot;)/gi, (all, a, w, b) => (gloss[w.toLowerCase()] && !NAMES.has(w.toLowerCase()) ? a + tap(w.toLowerCase(), w) + b : all));
+  }
+  // Wherish words that are also somebody's name, or English.
+  const NAMES = new Set('blorp doug gleeb gorb thad plonk tikka'.split(' '));
+  const tap = (w, shown) => `<span class="wword" data-act="wh-word" data-w="${w}">${shown}</span>`;
+
+  // ---------- the phrasebook ----------
+  const SIGNS = ['a', 'b', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm', 'n', 'o', 'oo', 'p', 'r', 's', 't', 'u', 'v', 'w', 'x', 'y', 'z'];
+  const PHRASES = [
+    ['plim. ma ga zneepbo.', "Hello. I'm a human."],
+    ['wuhbo nomba mamu blimf?', 'Who ate my snack?'],
+    ['ma nu nomba zomu blimf.', 'I did not eat your snack.'],
+    ['wuhla ga mamu skeeb?', 'Where is my seat?'],
+    ['ko nu ga mamu flib.', 'That is not my sock.'],
+    ['ma yumba wim moom.', 'One moon, please.'],
+    ['wuh wuh ga ko pabba zoop?', 'Why is this food leaving?'],
+    ['ma loof loof zo.', 'I love you.']
+  ];
+  const RULES = [
+    ['moom, moom moom', "Say it twice and there's more than one. A moon, moons."],
+    ['tum', "Now, later and Tuesday are the same word. That's why nobody is ever late."],
+    ['snorf, snorfbo, snorfla', 'Add -bo for a person, -la for a place. Sleep, sleeper, bed.'],
+    ['wim, wim wim', 'There are three numbers: one, many, and Fish.'],
+    ['nu', "There is no word for \"the\". There's no C and no Q either. There was a vote."]
+  ];
+
+  // ---------- the voice ----------
+  // Nobody ever recorded a language that doesn't exist, so the phone says it by itself: a buzz for the throat and a hiss
+  // for the breath, through three filters that move the way a mouth does (the vowels sit where people's vowels sit).
+  const VOW = { a: [760, 1240, 2550], e: [530, 1800, 2550], i: [390, 2000, 2650], o: [560, 900, 2450], u: [420, 1020, 2300], O: [320, 780, 2250], E: [290, 2300, 3000] };
+  // [voice, breath, hiss, its pitch, seconds, the three filters]. Stops are silent first and let go after.
+  const CON = {
+    m: [0.5, 0, 0, 0, 0.075, 270, 1000, 2200], n: [0.5, 0, 0, 0, 0.068, 280, 1500, 2500], l: [0.8, 0, 0, 0, 0.09, 350, 1050, 2800], r: [0.65, 0, 0, 0, 0.066, 360, 1150, 1650],
+    w: [0.6, 0, 0, 0, 0.06, 310, 700, 2200], y: [0.6, 0, 0, 0, 0.055, 290, 2150, 2900], v: [0.4, 0, 0.05, 4200, 0.062, 320, 1100, 2400], f: [0, 0, 0.07, 5200, 0.1, 320, 1100, 2400],
+    s: [0, 0, 0.2, 6400, 0.095, 320, 1700, 2600], z: [0.4, 0, 0.11, 5800, 0.08, 300, 1600, 2600], h: [0, 0.35, 0, 0, 0.066, 500, 1400, 2500], S: [0, 0, 0.22, 3100, 0.1, 320, 1800, 2600]
+  };
+  const STOP = { b: [1, 700, 380, 900, 2300], p: [0, 900, 380, 900, 2300], d: [1, 3600, 350, 1750, 2600], t: [0, 4200, 350, 1750, 2600], g: [1, 1800, 330, 1950, 2400], k: [0, 2000, 330, 1950, 2400] };
+  const PITCH = { me: 190, zib: 178, gleeb: 150, iris: 118, edna: 232, jar: 124, thad: 128, wub: 94, soup: 104, fenn: 205, gorb: 108, vanta: 168, hollis: 82, solenne: 220, fib: 310, hayley: 262, wta: 184, brock: 112, blorp: 214, sputter: 288, zaz: 212, gill: 276, trip: 152, doug: 138, weather: 146, overheard: 132 };
+
+  // What the mouth does when: a list of short moments, and when each word starts.
+  function plan(text, pitch, seed) {
+    const at = [], words = [], r = AM.rng(AM.hash(text + (seed || '')));
+    let t = 0.04, fin = 0.04;
+    const quiet = d => { const z = at[at.length - 1]; if (z) at.push({ t, d, f: z.f, p: z.p, off: 1 }); };
+    const all = text.toLowerCase().match(/[a-z]+|[.,!?:]+/g) || [], n = all.filter(x => /[a-z]/.test(x)).length;
+    let k = 0;
+    all.forEach((w, wi) => {
+      if (!/[a-z]/.test(w)) { const d = /[.!?]/.test(w) ? 0.26 : 0.14; quiet(d); t += d; return; }
+      const after = all[wi + 1] || '', ends = !after || /[.!?]/.test(after), asks = /\?/.test(after), shouts = /!/.test(after);
+      words.push(t);
+      const ph = w.replace(/oo/g, 'O').replace(/ee/g, 'E').replace(/sh/g, 'S').replace(/x/g, 'ks').replace(/j/g, 'dS').replace(/[cq]/g, 'k').replace(/([a-zS])\1/g, '$1').split('');
+      const total = ph.filter(c => VOW[c]).length;
+      let v = 0;
+      ph.forEach((c, i) => {
+        const next = ph.slice(i).find(x => VOW[x]), stress = v === (total > 2 ? 1 : 0), last = v >= total - 1;
+        let f0 = pitch * (1.1 - 0.2 * (k / Math.max(1, n))) * (stress ? 1.09 : 0.95) * (0.97 + r() * 0.06) * (shouts ? 1.16 : 1);
+        if (asks) f0 *= last ? 1.34 : 1.05; else if (ends && last && !shouts) f0 *= 0.86;
+        if (VOW[c]) {
+          v++;
+          const d = (/[OE]/.test(c) ? 0.17 : 0.118) * (stress ? 1.16 : 0.94) * (last && ends ? 1.35 : 1);
+          at.push({ t, d, f: VOW[c], v: 1, b: 0.02, p: f0 }); t += d;
+        } else if (STOP[c]) {
+          const [voiced, burst, f1, f2, f3] = STOP[c], shut = voiced ? 0.038 : 0.05;
+          at.push({ t, d: shut, f: [f1, f2, f3], v: voiced ? 0.1 : 0, b: 0, p: f0 }); t += shut;
+          at.push({ t, d: 0.018, f: [f1, f2, f3], v: voiced ? 0.35 : 0, b: 0.1, h: voiced ? 0.09 : 0.2, hf: burst, p: f0 }); t += 0.018;
+          if (!voiced && next) { at.push({ t, d: 0.03, f: VOW[next], v: 0.08, b: 0.3, p: f0 }); t += 0.03; }
+          if (i === ph.length - 1) quiet(0.05);
+        } else if (CON[c]) {
+          const [voice, breath, hiss, hf, d, f1, f2, f3] = CON[c];
+          at.push({ t, d, f: c === 'h' && next ? VOW[next] : [f1, f2, f3], v: voice, b: breath, h: hiss, hf, p: f0 }); t += d;
+        }
+      });
+      k++; fin = t; t += 0.05;
+    });
+    return { at, words, end: fin + 0.2 };
+  }
+
+  // Says it. Gives back { words: when each one starts, end, stop() }; times are seconds from the call.
+  // A buzz and some breath go through five resonances in a row, which is what a throat is. The hiss of an f or an s joins
+  // at the end. (Windows' speech recogniser gets two words out of three, so it does say what it says.)
+  function speak(ac, text, who, out) {
+    const pitch = PITCH[who] || 170, size = Math.pow(pitch / 150, 0.3), P = plan(text, pitch, who), t0 = ac.currentTime + 0.06, r = AM.rng(7);
+    const gain = v => { const g = ac.createGain(); g.gain.value = v; return g; };
+    const filter = (type, f, q) => { const b = ac.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; return b; };
+    const osc = ac.createOscillator(), low = ac.createOscillator(), lfo = ac.createOscillator(), noise = ac.createBufferSource(), all = [osc, low, noise, lfo];
+    const voice = gain(0), breath = gain(0), hiss = gain(0), lowG = gain(0.3), warble = gain(0.84), lfoG = gain(0.16), hissG = gain(3), master = gain(0.16), hissF = filter('bandpass', 4000, 1.1);
+    const buf = ac.createBuffer(1, Math.floor(ac.sampleRate * 0.9), ac.sampleRate), ch = buf.getChannelData(0);
+    for (let i = 0; i < ch.length; i++) ch[i] = r() * 2 - 1;
+    noise.buffer = buf; noise.loop = true; osc.type = 'sawtooth'; low.type = 'triangle'; lfo.frequency.value = 31;
+    const throat = [[500, 75], [1500, 105], [2500, 160], [3500 * size, 260], [4600 * size, 380]].map(([f, wide]) => filter('lowpass', f, 20 * Math.log10(f / wide)));
+    osc.connect(voice); low.connect(lowG).connect(voice); voice.connect(throat[0]); noise.connect(breath).connect(throat[0]); noise.connect(hissF).connect(hiss).connect(hissG).connect(master);
+    throat.reduce((a, b) => a.connect(b)).connect(warble).connect(master); lfo.connect(lfoG).connect(warble.gain); master.connect(out || ac.destination);
+    [voice, breath, hiss].forEach(g => g.gain.setValueAtTime(0, 0));
+    // Loudness jumps in a few milliseconds, the mouth takes a little longer to get where it's going.
+    P.at.forEach((s, i) => {
+      const t = t0 + s.t, move = Math.min(0.045, s.d * 0.5);
+      voice.gain.setTargetAtTime(s.v || 0, t, s.off ? 0.03 : 0.007); breath.gain.setTargetAtTime(s.b || 0, t, s.off ? 0.025 : 0.006); hiss.gain.setTargetAtTime(s.h || 0, t, s.off ? 0.014 : 0.005);
+      if (s.hf) hissF.frequency.setValueAtTime(s.hf, t);
+      s.f.forEach((f, k) => { if (!i) throat[k].frequency.setValueAtTime(f * size, 0); else throat[k].frequency.setTargetAtTime(f * size, t, move / 2.2); });
+      [[osc, 1], [low, 0.5]].forEach(([o, m]) => { if (!i) o.frequency.setValueAtTime(s.p * m, 0); else o.frequency.setTargetAtTime(s.p * m, t, 0.03); });
+    });
+    const end = t0 + P.end;
+    [voice, breath, hiss].forEach(g => g.gain.setTargetAtTime(0, end - 0.2, 0.035));
+    all.forEach(o => { o.start(t0); o.stop(end + 0.1); });
+    osc.onended = () => { try { master.disconnect(); } catch (e) { /* already gone */ } };
+    return { words: P.words.map(w => w + 0.06), end: P.end + 0.06, stop: () => { try { master.gain.setTargetAtTime(0, ac.currentTime, 0.015); all.forEach(o => o.stop(ac.currentTime + 0.08)); } catch (e) { /* already done */ } } };
+  }
+
+  return { MARK, WORDS, LOAN, SIGNS, PHRASES, RULES, PITCH, gloss, say, of, parts, spoken, literal, means, loan, NAMES, clash, to, make, spot, plan, speak, all: () => Array.from(said.values()) };
+})();
+AM.SPACE.say = AM.SPACE.WHERISH.say;
+
 /* ---- js/space-cast.js ---- */
 // Airplane Mode: the accounts of the Elsewhere, the space world. Same shape as cast.js.
 // The four suspects come first and in this order: the poll in space-story.js lists them the same way. Each has a
@@ -7539,7 +7968,7 @@ AM.SPACE.STORY.noReply = ['overheard', 'solenne', 'hollis'];
 AM.SPACE.STORY.welcome = [
   { who: 'zaz', text: "Welcome aboard, {name}! I'm Zaz, your flight attendant in every dimension. I'd shake your hand, but I'm holding snacks in three of mine and somebody else's baby in the fourth." },
   { who: 'zaz', text: "Post something! Everyone out here is dying to meet you. A few are already dead and still very keen. And if things start floating, that's not us. Somebody has the Remote." },
-  { who: 'zaz', text: "Oh, and tap the little TV at the bottom. That's the channels. All of them." }
+  { who: 'zaz', text: "Oh, and tap the little TV at the bottom. That's the channels. All of them. And if somebody posts in squiggles, that's Wherish: tap Translate. It's right most of the time." }
 ];
 AM.SPACE.STORY.game = { teams: ['spinners', 'yetis'], names: { spinners: 'Spinners', yetis: 'Yetis' }, closesAt: 0.47, post: 'xs_game5' };
 
@@ -9671,6 +10100,309 @@ AM.SPACE.remoteLines = (ctx, culprit) => {
   return sets[Math.floor(Math.random() * sets.length)];
 };
 
+/* ---- js/space-signs.js ---- */
+// Airplane Mode: everything anybody says in Wherish or about it (the language itself is in space-wherish.js), sprinkled
+// over the feed, the replies, the messages, the story and the channels of the Elsewhere.
+//   say(original, translation, how it was said, true to show it word for word as well)
+// Originals use only words from the list in space-wherish.js, and names; the build checks that. What stands outside
+// ~ ~ is not Wherish and is shown as it is.
+window.AM = window.AM || {};
+
+(function (X) {
+  'use strict';
+  const say = X.say;
+
+  // ---------- posts ----------
+  X.FEED.push(
+    // already there when you board
+    { id: 'x127', by: 'zaz', early: true, tags: ['travel', 'science'], vibe: 'wholesome',
+      text: "Some of our passengers write in Wherish. That's what people spoke out here before anybody visited. Tap Translate, and your phone will do its best. It's a good phone. Last week it translated a sneeze.",
+      replies: [ { by: 'gorb', text: say("plim plim plim!", "Hello, goodbye, hello!", 'waving') }, { by: 'sputter', text: "I already know one word. Plim. Beep." } ] },
+    { id: 'x128', by: 'zib', scene: 'alley', early: true, tags: ['travel', 'food', 'art'], vibe: 'memes',
+      text: "found a street where every sign is in wherish. the pink one says coffee. the green one says not coffee. finally, an honest neighborhood. three moons out of five",
+      replies: [ { by: 'gleeb', text: "The BLUE one is MINE! It says HOUSES! It says it TWICE, so there's MORE THAN ONE!" }, { by: 'edna', text: say("wim kofoo, pobo. mib leem.", "One coffee for me, please. With a star in it. Love, Edna") } ] },
+    { id: 'x129', by: 'edna', early: true, tags: ['pets'], vibe: 'wholesome',
+      text: say("~pudding! wuhla ga zo? ma hudda glibb. zeep zu hubba, pobo.~ Love, Edna", "Pudding! Where are you? I have fish. Come home, please. Love, Edna", 'called out of a window'),
+      replies: [ { by: 'fenn', text: "Fenn: she's behind you. Also Fenn: she's also in front of you." }, { by: 'gill', text: say("glibb?", "Which fish.", 'very quietly') } ] },
+
+    // the language, and how people get on with it
+    { id: 'x130', by: 'zib', tags: ['food', 'travel'], vibe: 'memes',
+      text: say("zib.", "i have now eaten at all nine hundred restaurants on this planet. in one of them the bread was warm. two moons out of five", 'with a sigh'),
+      replies: [ { by: 'jar', text: "Wherish is a very efficient language when it's disappointed." }, { by: 'gorb', text: say("wuhla ga fuvva pabba?", "Which one had the warm bread?") } ] },
+    { id: 'x131', by: 'wta', tags: ['travel', 'weird'], vibe: 'memes',
+      text: say("plim, fwipbo fwipbo. ko ga blub zu bobo. tum zo oob plonk. tum plonk oob zo. nu blubba mib plonk. nu dabba zomu nimmo zu plonk. plonk ga nu zomu mibbo.", "Mind the gap.", 'over a loudspeaker', true),
+      replies: [ { by: 'blorp', text: "too late" }, { by: 'fib', text: "it already knows my name" } ] },
+    { id: 'x132', by: 'sputter', tags: ['science', 'travel'], vibe: 'wholesome',
+      text: "I have been learning Wherish from an old radio. Ma nomba zomu flib. I believe it means \"good morning\". Beep.",
+      replies: [ { by: 'fib', text: "how did you find out" }, { by: 'zaz', text: "Close enough, sweetheart. Good morning!" } ] },
+    { id: 'x133', by: 'brock', tags: ['travel', 'business'], vibe: 'memes',
+      text: "I'm practically fluent in Wherish! I walked up to the mayor of Fourth Moon, shook every one of his hands and said GRUBNIT! He was speechless! So I said it to his mother!",
+      replies: [ { by: 'zaz', text: "Brock. Sweetheart. No." }, { by: 'gorb', text: "That's what I said when I dropped the shed on my foot." } ] },
+    { id: 'x134', by: 'gleeb', tags: ['business'], vibe: 'memes',
+      text: "HUBBA HUBBA! That's Wherish for TWO HOUSES! And we HAVE two houses! One of them has a DOOR! It's a door to the OTHER one!",
+      replies: [ { by: 'edna', text: say("wim hubba, pobo.", "I only need the one, dear. Love, Edna") } ] },
+    { id: 'x135', by: 'jar', scene: 'lesson', tags: ['science', 'art'], vibe: 'neutral',
+      text: "Wherish for beginners, lesson one. There are three numbers: wim, which is one, wim wim, which is many, and Fish. I have taught this for three hundred years. Nobody has ever asked about Fish.",
+      replies: [ { by: 'trip', text: "47 TO FISH! I've been saying it for YEARS!" }, { by: 'gill', text: "Finally." } ] },
+    { id: 'x136', by: 'doug', tags: ['art'], vibe: 'drama',
+      text: "Hot take: Wherish isn't writing. Somebody put down a wet mug, and somebody else took it personally.",
+      replies: [ { by: 'jar', text: "That's exactly how it started, and we celebrate the mug every spring." } ] },
+    { id: 'x137', by: 'solenne', tags: ['art'], vibe: 'wholesome',
+      text: say("~hollis. bobo oob ma. ma oob zo.~ 💛", "Hollis. Everybody looks at me. I look at you. 💛", 'shining'),
+      replies: [ { by: 'fenn', text: "Fenn: I didn't even need the translation. Also Fenn: I'm crying in both languages." } ] },
+    { id: 'x138', by: 'fib', tags: ['weird'], vibe: 'memes',
+      text: say("ma nu ga oon plonk. ko nu ga ma. ko ga fib.", "i'm not in the vent. that isn't me. that's just a noise", 'whispered', true),
+      replies: [ { by: 'doug', text: "\"Fib\" means \"noise\". He signed it." } ] },
+    { id: 'x139', by: 'gorb', tags: ['weird'], vibe: 'memes',
+      text: say("klonk klonk! wuhbo ga la? glonk. glonk wuhbo? nu: glonk, klonk, plonk!", "Knock knock! Who's there? Planet. Planet who? No: planet, door, hole!", 'already laughing'),
+      replies: [ { by: 'jar', text: "This joke only works in Wherish. I'm being generous with \"works\"." }, { by: 'edna', text: say("hibba hibba hibba hibba!", "I had to sit down, dear. Love, Edna") } ] },
+    { id: 'x140', by: 'iris', tags: ['weird', 'art'], vibe: 'memes',
+      text: say("oo.", "i can see you from here. you look comfortable. don't get up", 'without blinking'),
+      replies: [ { by: 'fib', text: "how do i translate it back" } ] },
+    { id: 'x141', by: 'weather', tags: ['weird'], vibe: 'neutral',
+      text: say("[COSMIC WEATHER BOT] ~dib: glump, mib blish. noomf: hoomf hoomf.~", "[COSMIC WEATHER BOT] TODAY: GLOOMY, WITH RAIN. TONIGHT: HUGS, HEAVY AT TIMES.", 'flat, but it means well'),
+      replies: [ { by: 'blorp', text: "finally some good weather" } ] },
+    { id: 'x142', by: 'vanta', tags: ['art', 'fashion'], vibe: 'drama',
+      text: "There is no word for beige in Wherish. I have never felt so understood by a language.",
+      replies: [ { by: 'fenn', text: "Fenn: I'm learning it today. Also Fenn: I'm learning it NOW." } ] },
+    { id: 'x143', by: 'thad', tags: ['business'], vibe: 'memes',
+      text: "In Wherish, \"now\", \"later\" and \"Tuesday\" are the same word. I've moved the whole company over to it. We haven't missed a deadline since. We haven't met one either.",
+      replies: [ { by: 'wta', text: "Our timetable is written in it." } ] },
+    { id: 'x144', by: 'hayley', tags: ['fitness', 'sports'], vibe: 'memes',
+      text: say("ZIVVA! ZIVVA! ZIVVA! NU DOMP! TUM: BLIMF!", "RUN!! RUN!! RUN!! DON'T STOP!! AND THEN: SNACKS!!", 'out of breath'),
+      replies: [ { by: 'edna', text: say("mib dimf!", "With a scarf! Love, Edna") } ] },
+    { id: 'x145', by: 'edna', tags: ['food'], vibe: 'wholesome',
+      text: "My grandson has taught me a new word: frimble. It means to worry about an oven you left on in another dimension. So I went over and looked. It was on. There was a pie in it. Love, Edna",
+      replies: [ { by: 'gorb', text: "That was my pie." } ] },
+    { id: 'x146', by: 'zaz', tags: ['travel'], vibe: 'wholesome',
+      text: "A passenger asked me for a hoomf. That's a hug with at least three arms in it. I've got four, so he got one and a third.",
+      replies: [ { by: 'sputter', text: "I would like the other two thirds, please. Beep." } ] },
+    { id: 'x147', by: 'fib', tags: ['weird'], vibe: 'memes',
+      text: "a zumple is when you make a mess but you were helping. so it wasn't a crime. it was a zumple. i helped the wall be open",
+      replies: [ { by: 'soup', text: "The court has looked it up. Three years." } ] },
+    { id: 'x148', by: 'wta', tags: ['travel'], vibe: 'neutral',
+      text: "Passengers are asked not to mloop. To mloop is to leave without saying goodbye. The wormhole does it every morning, and it has been spoken to.",
+      replies: [ { by: 'fib', text: "mloop" } ] },
+    { id: 'x149', by: 'gill', tags: ['weird'], vibe: 'memes',
+      text: "BREAKING: There is a word for the thing that was in your hand a second ago. It's \"flumbit\". BREAKING: Gill has lost the word.",
+      replies: [ { by: 'edna', text: "It's on your head, dear. Love, Edna" } ] },
+    { id: 'x150', by: 'wub', tags: ['music'], vibe: 'memes',
+      text: say("wub. wub wub. wub wub wub wub.", "wrote a song about a guy who writes a song. it's about me. it's called wub", 'at 128 beats per minute', true),
+      replies: [ { by: 'jar', text: "This is also an old Wherish poem. It's about bees." } ] },
+    { id: 'x151', by: 'fenn', tags: ['fashion'], vibe: 'memes',
+      text: say("Fenn: ~dimf. dimf dimf. dimf dimf dimf dimf.~ Also Fenn: I understood that, and no.", "Fenn: I'm only going in to look at the hats. Also Fenn: I understood that, and no.") },
+    { id: 'x152', by: 'trip', tags: ['sports'], vibe: 'memes',
+      text: say("IT'S GRAVBALL! ~flomp! flomp! yibla! nu, flomp!~ And that's 12 to FISH!", "IT'S GRAVBALL! HE'S DOWN! HE'S DOWN! HE'S GOT IT! NO, HE'S DOWN! And that's 12 to FISH!", 'by one mouth out of three') },
+    { id: 'x153', by: 'soup', tags: ['food'], vibe: 'neutral',
+      text: "RULING: In Wherish, \"sloob\" means soup. It's also how you address a judge. I didn't write the language. I merely enjoy it.",
+      replies: [ { by: 'blorp', text: "yes sloob" } ] },
+    { id: 'x154', by: 'zib', tags: ['travel'], vibe: 'memes',
+      text: "the local word for hello is plim. the word for goodbye is plim plim. a man greeted me twice and i had to leave the party. two moons out of five",
+      replies: [ { by: 'gorb', text: say("plim! plim! plim!", "Hello! Oh no. Goodbye! Oh no. Hello!") } ] },
+    { id: 'x155', by: 'sputter', tags: ['science'], vibe: 'wholesome',
+      text: "There is no word for \"the\" in Wherish. They looked everywhere for it. In the end they left a space where it would go. I think about that space a lot. Beep.",
+      replies: [ { by: 'edna', text: say("zo ga yimma, yimma bo.", "You are a very good satellite, dear. Love, Edna") } ] },
+    { id: 'x156', by: 'jar', tags: ['science'], vibe: 'neutral',
+      text: "A reader asks what \"snorf\" means. It means to fall asleep sitting up, with great confidence. I won't point, but somebody a few rows ahead of you is doing it beautifully.",
+      replies: [ { by: 'blorp', text: say("snorf snorf snorf", "zzzzzz. what. who said snorf", 'face down') } ] },
+    { id: 'x157', by: 'blorp', tags: ['gaming'], vibe: 'memes',
+      text: "some guy called me a puddle in wherish. joke's on him that's just my name",
+      replies: [ { by: 'doug', text: "Mine means \"flat\". We should start a club." } ] },
+    { id: 'x158', by: 'gorb', tags: ['weird'], vibe: 'memes',
+      text: "Wherish only has three numbers, so counting my kids is easy now! First we had one! Then we had many! And as of last summer, it's Fish!",
+      replies: [ { by: 'zaz', text: "That's Fish lunchboxes, every single morning." } ] },
+    { id: 'x159', by: 'zib', tags: ['art'], vibe: 'memes',
+      text: "looked up my own name in the wherish phrasebook. it means \"meh\". i have never felt so reviewed. three moons out of five",
+      replies: [ { by: 'edna', text: "I'm sure that your mother meant it kindly, dear. Love, Edna" } ] },
+    { id: 'x160', by: 'hollis', tags: ['food'], vibe: 'wholesome',
+      text: say("plim, mibbo. ko pabba ga yimma. nubo mloop.", "Come on in, hon. The pie's good. Nobody has ever left.", 'slowly', true) },
+    { id: 'x161', by: 'iris', tags: ['travel', 'art'], vibe: 'wholesome',
+      text: "There is a word in Wherish for the moment when you look out of a plane and forget what you were worried about. It's \"oobla\". It also means \"window\". They never needed two words for that." },
+    { id: 'x162', by: 'gleeb', tags: ['business'], vibe: 'memes',
+      text: say("GLEEB! GLEEB GLEEB! GLEEB GLEEB GLEEB!", "WE BUY! WE SELL! IT'S THE SAME WORD! HALF THE TIME WE DON'T KNOW WHICH ONE WE'RE DOING!", 'at the top of his voice'),
+      replies: [ { by: 'thad', text: "This is the purest business I've ever read." } ] },
+    { id: 'x163', by: 'thad', tags: ['business'], vibe: 'drama',
+      text: "\"Thad\" means \"copy\" in Wherish. People think that bothers me. It only bothers one of me, and we've let him go." },
+    { id: 'x164', by: 'sputter', tags: ['travel'], vibe: 'wholesome',
+      text: say("ma oob fwip. fwip ga wibbet. zo ga oon ko fwip. plim, zo.", "I see a plane. The plane is small. You are in this plane. Hello, you.", 'very carefully'),
+      replies: [ { by: 'zaz', text: "Every word was right, sweetheart. Every single one." } ] },
+    { id: 'x165', by: 'blorp', tags: ['gaming'], vibe: 'memes',
+      text: say("MUMBA. mumba. mumba mumba. MUMBA. nu glim.", "MOM. mom. mom mom. MOM. never mind", 'through a wall'),
+      replies: [ { by: 'fenn', text: "Fenn: what did he want? Also Fenn: we'll never know." } ] },
+    { id: 'x166', by: 'zaz', scene: 'rings', tags: ['travel', 'art'], vibe: 'wholesome',
+      text: say("oobla! oobla! womp fweem oobla!", "Everybody, look out of the window! Quick! No, the OTHER window!", 'running down the aisle'),
+      replies: [ { by: 'doug', text: "It went past me edge-on. I saw a line. Lovely line." } ] },
+    { id: 'x167', by: 'wta', tags: ['travel', 'weird'], vibe: 'neutral',
+      text: "Our emergency exits are marked in Wherish. One of these says \"door\". Please choose before you open anything.",
+      poll: [say('glonk', 'planet'), say('klonk', 'door'), say('plonk', 'hole')],
+      replies: [ { by: 'fib', text: "i picked hole" }, { by: 'zaz', text: "The one in the middle, everybody. The MIDDLE one." } ] }
+  );
+
+  // ---------- and under posts that were there before ----------
+  const UNDER = {
+    x03: { by: 'gill', text: say("womp glibb.", "That's a big fish. I'd like a word with him.") },
+    x15: { by: 'trip', text: say("zivva! zivva! womp zivva!", "SHE'S RUNNING! SHE'S RUNNING! SHE'S RUNNING BIG!") },
+    x19: { by: 'iris', text: say("yib.", "yes. that's how everything out here got started") },
+    x21: { by: 'edna', text: say("leem leem leem leem!", "Look at you all! Has everybody eaten? Love, Edna") },
+    x34: { by: 'zaz', text: say("hoomf?", "Has anybody tried giving it a hug?") },
+    x41: { by: 'sputter', text: say("snorf, glonk glonk.", "Sleep well, little planets. Beep.") },
+    x60: { by: 'wta', text: say("ko nu ga klonk. ko ga plonk.", "That isn't a door. That's a hole. Please don't use it.", '', true) },
+    x64: { by: 'iris', text: say("plim, zo.", "hello, you") },
+    x67: { by: 'gorb', text: say("uppa ga mamu!", "The sense of up is mine!") },
+    x70: { by: 'edna', text: say("snoof snoof, mibbo.", "I'll smell the toast for both of us, dear. Love, Edna") },
+    x77: { by: 'iris', text: say("shuu.", "i heard it once. it was you, breathing") },
+    x84: { by: 'gorb', text: say("yimma! yimma! yimma!", "Congratulations! Congratulations! Congratulations!") },
+    x89: { by: 'zaz', text: say("hoomf.", "That's a hug, little one. It's got four arms in it.") },
+    x102: { by: 'edna', text: say("zo ga wibbet smoo blorp.", "You're the sweetest little puddle I know, dear. Love, Edna", '', true) },
+    x114: { by: 'zaz', text: say("shuu, bobo. snorfbo.", "Shhh, everybody. Let them sleep.") },
+    x117: { by: 'vanta', text: say("smoo.", "If I am to have a favourite in this galaxy, it is the hamster.") },
+    x121: { by: 'edna', text: say("mirra ga bo. bo ga skeeb.", "The cat is right, dear. Love, Edna", '', true) },
+    x125: { by: 'iris', text: say("womp doug.", "the same doug, only more of him", '', true) }
+  };
+  X.FEED.forEach(p => { if (UNDER[p.id]) p.replies = (p.replies || []).concat(UNDER[p.id]); });
+
+  // ---------- replies to what the player posts ----------
+  const T = X.REPLIES.topics;
+  // about the language: the player used one of its words, or asked
+  T.wherish = [
+    ["jar", "You pronounced that very well. I could hear it from here. I'm a brain, I hear everything."],
+    ["jar", "It's older than writing. We know, because we asked it."],
+    ["zaz", "You said it perfectly! Somebody in row 12 is wiping their eyes. All of them."],
+    ["zib", "your grammar has character. the character is a chair falling down some stairs. two moons out of five"],
+    ["gleeb", "THAT'S A GOOD WORD! HOW MUCH? We buy words! We buy them by the POUND!"],
+    ["edna", say("plim, plim, plim!", "Hello, goodbye, hello! Oh, you speak it beautifully. Love, Edna")],
+    ["sputter", "I know that word! I know that one! Beep!"],
+    ["doug", "It's circles. You're all reading circles."],
+    ["brock", "I speak it too! GRUBNIT! And hello to you as well!"],
+    ["blorp", "my mom heard u say that. she wants to know if u eat enough"],
+    ["fenn", "Fenn: what did they say? Also Fenn: something nice about my hats. Fenn: they did NOT."],
+    ["wta", "Your message has been passed on in all eleven dialects. Two of them took it personally."],
+    ["gill", "BREAKING: Passenger learns a word. BREAKING: Gill forgets the same word. The number of words stays the same."],
+    ["thad", "I learned Wherish in one day. There were fourteen of me."],
+    ["fib", "don't say that one near the vents"],
+    ["vanta", "A visitor who makes an effort. How quaint."],
+    ["wub", "that word is in f sharp"],
+    ["hayley", "SAY IT LOUDER!! SAY IT FASTER!! THAT'S CARDIO!!"],
+    ["iris", say("oo, zo!", "i saw your lips move when you read that")],
+    ["gorb", "Our youngest said her first word this morning! It was \"grubnit\"! We're so proud! We're a bit worried!"],
+    ["trip", "Left mouth says PLIM! Right mouth says PLIM! Middle mouth says that's GOODBYE! WHO'S LEAVING?"],
+    ["soup", "The court accepts statements in Wherish, in English and in croutons."],
+    ["weather", "[COSMIC WEATHER BOT] LANGUAGE: PATCHY. UNDERSTANDING EXPECTED BY THURSDAY."],
+    ["zaz", "If you get stuck, just say it twice. Then it means \"many\", and people nod."],
+    ["jar", "Careful with that one near a wormhole. It might answer."]
+  ];
+  // the player wrote the whole post in Wherish
+  T.accent = [
+    ["jar", "A lovely accent. You wrote \"soup\" where you meant \"Tuesday\", but so did our last four presidents."],
+    ["zaz", "Your Wherish is coming along! I read it out to the whole cabin. We've had to hand out tissues."],
+    ["zib", "readable. you dot your moons like a tourist. three moons out of five, and you can keep those too"],
+    ["blorp", "wait u write it better than me. mom is gonna be unbearable about this"],
+    ["vanta", "Such beautiful handwriting. Such a pity about what it says. How quaint."],
+    ["gleeb", "DID YOU JUST AGREE TO BUY A MOON? IT LOOKS LIKE YOU AGREED TO BUY A MOON!"],
+    ["brock", "I read every word! I didn't understand any of them! I've never agreed with anything more!"],
+    ["fenn", "Fenn: what a beautiful poem. Also Fenn: I think it's about a snack."],
+    ["doug", "Thirty circles and a triangle. I feel exactly the same way."],
+    ["sputter", "You wrote in Wherish. I read it three times. I understood it twice. Beep."],
+    ["soup", "The court has had this translated. The court would like to apologize to your sock."],
+    ["fib", say("nu nu nu nu", "ok but who told you about the vent", 'whispered')],
+    ["thad", "All fourteen of us read that. We've come away with nine different meetings."],
+    ["wta", "Thank you for writing in Wherish. Your post will be read out at every stop, including the one that isn't there."],
+    ["gorb", say("hibba hibba hibba!", "Ha! That's the best joke I've heard all day! Wait, was it a joke?")],
+    ["hayley", "LOOK AT THOSE MOONS!! LOOK AT THAT SPIRAL!! PERFECT FORM!!"],
+    ["iris", "I watched you write that. You stuck your tongue out a little. It helped."],
+    ["wub", say("wub! wub!", "i don't know what it says but i can dance to it")],
+    ["weather", "[COSMIC WEATHER BOT] GRAMMAR: SUNNY. SPELLING: SCATTERED. ACCENT: ADORABLE."],
+    ["gill", "BREAKING: Somebody has written something in Wherish. Gill can read it. Gill just doesn't want to."],
+    ["edna", say("fweem blub blub!", "What lovely words, dear. I've put them up next to the lamp. Love, Edna")],
+    ["trip", "Left mouth read it out! Right mouth read it backwards! It's better backwards! It's a RECIPE!"]
+  ];
+  // one or two of these among the answers to anything else
+  const SPRINKLE = {
+    food: [["edna", say("nomba, nomba, nomba!", "Eat, eat, eat! You're traveling. Love, Edna")], ["fib", say("ma nu nomba ko. ma nomba ubba ko.", "i didn't eat this one. i ate the other one", '', true)], ["zib", say("zib zib.", "it was food in the way that a parking lot is a view")]],
+    plane: [["gorb", say("fwip fwip fwip!", "Three planes walk into a bar! The bar was a bit low!", 'already laughing')], ["iris", say("ma oob zomu fwip.", "i can see your plane. it's the brave little one with the lights on")]],
+    view: [["iris", say("oobla, oobla.", "yes. look out of it a little longer. it likes you")]],
+    selfie: [["edna", say("fweem fwizz!", "What a face! I've put it next to the lamp. Love, Edna")]],
+    pet: [["edna", say("mirra? mirra! MIRRA!", "Is that a cat? It's a cat! It might be a cat! Love, Edna")], ["fenn", say("Fenn: ~smoo.~ Also Fenn: ~smoo smoo.~", "Fenn: cute. Also Fenn: I would die for it.")]],
+    work: [["thad", say("grunka grunka grunka.", "I love it. More of that. Put all of me on the call.")]],
+    sports: [["trip", say("womp! womp womp! glibb!", "BIG! HUGE! FISH! What a SCORE!", 'by all three mouths')]],
+    music: [["wub", say("wub wub wub wub", "this goes hard. and i'd know, i have no bones")]],
+    love: [["hayley", say("LOOF! LOOF LOOF! LOOF LOOF LOOF!", "LIKE!! LOVE!! THERE'S NO WORD FOR THE THIRD ONE!!")]],
+    complaint: [["soup", say("grumf. grumf grumf. domp.", "Guilty. Very guilty. Court is over.")]],
+    question: [["jar", say("yib. nu. tum.", "Yes. No. Or possibly Tuesday.", '', true)]],
+    hottake: [["doug", say("nu.", "I have thought about this for eleven years. I have read everything there is to read about it. I have asked my wife. No.", 'flatly')]],
+    achievement: [["gorb", say("yimma yimma yimma! pabba!", "So proud of you! This calls for a barbecue!")]],
+    excited: [["trip", say("yib! yib! nu! yib!", "YES! YES! Middle mouth says no! YES!")]],
+    greeting: [["zaz", say("plim, plim! plim!", "Hello, goodbye, and hello again! It was a short flight.")], ["sputter", say("plim.", "Hello. I have been practicing that all day. Beep.")]],
+    gaming: [["blorp", say("nu domp. nu snorf. jibba.", "no breaks. no sleep. only game")]],
+    fitness: [["hayley", say("ZIVVA ZIVVA ZIVVA!", "FASTER!! THAT'S IT!! NOW DO IT UPHILL!! SPACE HAS HILLS!!")]],
+    fashion: [["fenn", say("Fenn: ~dimf.~ Also Fenn: ~dimf uppa dimf.~", "Fenn: it needs a hat. Also Fenn: the hat needs a hat.", '', true)]],
+    tech: [["fib", say("ma nu flepp ko klik.", "i didn't touch that button. it was already like that")]],
+    weather: [["weather", say("[COSMIC WEATHER BOT] ~fuvva! nu. brrib! nu. blish.~", "[COSMIC WEATHER BOT] HOT! NO. COLD! NO. WET.")]],
+    sleep: [["blorp", say("snorf.", "u should. i do it all day, i'm basically a pro")]],
+    photo: [["gleeb", say("GLEEB? GLEEB! GLEEB!", "IS THAT FOR SALE? IT IS NOW! SOLD!")]],
+    space: [["sputter", say("ma oob glonk. glonk ga wibbet eb fweem.", "I can see your planet. It is small and beautiful. Beep.")]]
+  };
+  Object.keys(SPRINKLE).forEach(k => { T[k].push(...SPRINKLE[k]); });
+  X.REPLIES.generic.push(
+    ["iris", say("oo?", "hello. yes. you, with the phone")],
+    ["brock", say("grubnit!", "Well said! I learned that word today! I've been saying it to everybody!", 'proudly')],
+    ["wta", say("nu mloop, pobo.", "Please don't leave without saying goodbye.")],
+    ["vanta", say("nu.", "I would rather not say it in a language that you can read.")],
+    ["gill", say("glibb.", "BREAKING: Fish agrees.")]);
+  const more = { chaos: say("nu. yib. nu.", "no. yes. no. ask me again tomorrow"), wholesome: say("hoomf hoomf.", "Come here. That's a hug. That's two."), contrarian: say("nu nu nu.", "No. But I enjoyed it.") };
+  Object.keys(more).forEach(v => { X.REPLIES.followup[v].push(more[v]); });
+  X.REPLIES.quote.push(say("oo! oo! oo!", "everybody look at this. closer. no, closer"));
+  X.REPLIES.prompts.push('A word that should exist:', 'How I\'d say hello to an alien:');
+
+  // ---------- story: new beats go at the very end, because running flights remember them by their position ----------
+  const ST = X.STORY;
+  // Blorp's mother gets hold of his phone. She only speaks Wherish, and so do the three answers.
+  ST.dms.mom = { with: 'blorp',
+    messages: [say("plim. ma ga blorpmu mumba.", "Hello. I am the mother of the puddle.", 'firmly', true),
+      say("zo ga fa wuhbo blubba mib blorp noomf noomf?", "Is it you who keeps him up all night?", 'very firmly'),
+      "omg DON'T answer that. that's my mom. u don't even speak wherish. just press something. NOT THAT ONE"],
+    choices: [
+      { label: say("zomu snorfla ga fweem. ma yumba hubba oon ko.", "Your blankets are beautiful, and I would like to live in one."), set: { mom: 'closet' },
+        reply: [say("fweeb! nubo oob mamu snorfla snorfla!", "At last! Somebody has noticed the blankets!"), "what did u SAY to her. she's clearing out the closet. for YOU"] },
+      { label: say("ma ga lumbo lumbo lumbo oon dimf.", "I am nine hundred spoons in a coat."), set: { mom: 'spoons' },
+        reply: [say("mamu wim loofbo ga lumbo lumbo.", "My first husband was spoons.", 'looking out of a window'), "MOM?? you never told me about the spoons"] },
+      { label: say("ma grakk zo! tum dib, mib pabba!", "I challenge your whole family to a duel, at breakfast!"), set: { mom: 'duel' },
+        reply: [say("yib. zeep. hudda zomu pabba.", "Accepted. Bring your own breakfast.", 'smiling'), "dude. she has never lost. she's mostly vinegar"] }
+    ] };
+  ST.beats.push(
+    { at: 0.415, dm: 'mom' },
+    { at: 0.485, fx: 'tongue', post: { id: 'xs_tongue', by: 'overheard', likes: 131000,
+      text: "I've found the language button. It was stuck behind the volume. Let's see how you all like needing a phrasebook.",
+      replies: [ { by: 'fenn', text: "Fenn: who took the letters? Also Fenn: I look GREAT in this." }, { by: 'edna', text: say("tum ma oob glim glim!", "Oh good, now I can read everything! Love, Edna") } ] } },
+    { at: 0.497, post: { id: 'xs_tongue2', by: 'doug', likes: 9000,
+      text: "For one whole minute, everything on here was circles. The best minute of my life. I won't be taking questions." } },
+    { at: 0.644, when: f => f.mom === 'closet', post: { id: 'xs_mom_a', by: 'blorp', likes: 24000,
+      text: "so @{handle} lives in our closet now. mom made them a sandwich. she has never made ME a sandwich", replies: [ { by: 'edna', text: "What a good mother. Love, Edna" }, { by: 'fib', text: "wait. which closet" } ] } },
+    { at: 0.645, when: f => f.mom === 'spoons', post: { id: 'xs_mom_b', by: 'blorp', likes: 24000,
+      text: "mom won't stop talking about @{handle}. \"nine hundred, in ONE coat\", she keeps saying. she's humming. i've never heard her hum", replies: [ { by: 'soup', text: "I would like to meet this passenger. For legal reasons." }, { by: 'gleeb', text: "NINE HUNDRED! WHO'S SELLING?" } ] } },
+    { at: 0.646, when: f => f.mom === 'duel', post: { id: 'xs_mom_c', by: 'blorp', likes: 24000,
+      text: "reminder that @{handle} fights my mom at breakfast. bring snacks. bring a mop", replies: [ { by: 'trip', text: "WE'LL BE CALLING IT LIVE! All three of us have money on MOM!" }, { by: 'zaz', text: "I'll put out some extra cushions." } ] } },
+    { at: 0.665, pa: say("plim, bobo. ma ga fwip bolbo. oobla: womp glibb. nu flepp, pobo.", "Hello, everybody, this is your captain. If you look out of the window, there's a very large fish. Please don't wave at it. It takes waving very seriously.", '', true), chime: true });
+  const chips = ST.recapChips, MOM = { closet: 'Lives in a closet at Blorp\'s', spoons: 'Is nine hundred spoons in a coat', duel: 'Has a duel at breakfast' };
+  ST.recapChips = (f, sent, winner, open) => {
+    const out = chips(f, sent, winner, open);
+    if (sent.mom) out.splice(Math.max(0, out.length - 1), 0, MOM[f.mom] || 'Left a puddle\'s mother on read');
+    return out;
+  };
+  ST.trends.push({ tag: 'PlimPlim', from: 0, base: 24000, grow: 60000 });
+  ST.trendQ.PlimPlim = 'plim|wherish';
+
+  // ---------- a channel to learn it from ----------
+  X.CHANNELS.push({ id: 'wherish', no: 225, name: 'Wherish for Visitors', sub: 'Lesson one, again', scene: 'lesson', bg: '#1E2A20', color: '#FFE27A', voice: { pitch: 0.8, rate: 0.9 },
+    ticker: ['NOW, LATER AND TUESDAY ARE THE SAME WORD', "THERE IS NO WORD FOR \"THE\"", 'PLEASE STOP SAYING GRUBNIT TO THE MAYOR', 'HOMEWORK: ONE MOON'],
+    scripts: [
+      [['Professor Jar', "Welcome to Wherish for Visitors. Repeat after me: ~plim.~"], ['Professor Jar', "Very good. That was \"hello\"."], ['Professor Jar', "And once more: ~plim.~"], ['Professor Jar', "Now you have said goodbye. He's leaving. You've upset him."]],
+      [['Professor Jar', "Today, numbers. ~wim.~ One."], ['Professor Jar', "~wim wim.~ Many."], ['Professor Jar', "And Fish."], ['Professor Jar', "Please hold your questions about Fish."], ['Professor Jar', "I've been holding mine for three hundred years."]],
+      [['Professor Jar', "A useful question: ~wuhla ga mamu flib?~ Where is my sock?"], ['Professor Jar', "And the usual answer: ~oon mamu nom.~"], ['Professor Jar', "In my mouth."], ['Professor Jar', "You'll hear that more often than you'd like."]],
+      [['Professor Jar', "~glonk~ is a planet. ~klonk~ is a door. ~plonk~ is a hole."], ['Professor Jar', "Please take care not to mix them up."], ['Professor Jar', "My last class walked into Saturn."], ['Professor Jar', "It was such a good class."]]
+    ] });
+})(AM.SPACE);
+
 /* ---- js/space-depth.js ---- */
 // Airplane Mode: pictures with depth. A still channel (v_<scene>) comes with a second, tiny picture (d_<scene>) that
 // says how near every spot is. A shader slides the near parts against the far ones while the view drifts, and when
@@ -9811,6 +10543,262 @@ void main() {
   return { show, stop: () => stop(), on: () => !!box, info: () => ({ broken, sharp, size: cv ? [cv.width, cv.height] : null }) };
 };
 
+/* ---- js/space-translate.js ---- */
+// Airplane Mode: Wherish on the screen. What somebody said in it stands there in its signs, with a button that translates
+// it, word for word if you like. Single words open a card, the phrasebook teaches the rest, and the player can post in it.
+// The language is in space-wherish.js, what people say in it in space-signs.js; only the space world uses any of this.
+window.AM = window.AM || {};
+
+AM.SpaceTranslate = function (X) {
+  'use strict';
+  const W = AM.SPACE.WHERISH, { ui, I, $, $$, esc, clamp } = X;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const known = new Map();   // every original on the screen, by the short name it has there
+  const nameOf = wh => AM.hash(wh).toString(36);
+  const seen = () => { const S = X.state(); return S.tr || (S.tr = {}); };   // what the player has translated: 1, or 2 with word for word
+  const is = s => !!s && String(s).indexOf(W.MARK) >= 0;
+  const raw = s => String(s == null ? '' : s).split(W.MARK).join('');
+  const tail = e => (e.tail ? ' ' + esc(e.tail) : '');
+
+  // ---------- signs ----------
+  // Every word is an element of its own, so it can light up while it's being said.
+  const signs = t => t.split(/([a-z]+)/i).map((x, i) => (i % 2 ? `<i>${x}</i>` : esc(x))).join('');
+  const original = e => W.parts(e.wh).map(([t, alien]) => (alien ? `<span class="wh" translate="no">${signs(t)}</span>` : esc(t))).join('') + tail(e);
+  const ear = (attrs, label) => `<button class="wh-ear" data-act="wh-hear" ${attrs} aria-label="Hear it">${I.speaker}${label || ''}</button>`;
+  const one = (w, after) => `<button class="w-one" data-act="wh-word" data-w="${w.toLowerCase()}"><b class="wh" translate="no">${w}</b><small>${w.toLowerCase()}</small><span>${esc(W.means(w.toLowerCase()) + (after || ''))}</span></button>`;
+  // Sign, sound and meaning on top of each other, for every word.
+  const wordForWord = wh => `<span class="wh-words">${W.parts(wh).map(([t, alien]) => (!alien ? (t.trim() ? `<span class="w-plain">${esc(t.trim())}</span>` : '')
+    : t.trim().split(/\s+/).map(x => { const m = x.match(/^[^a-z]*([a-z]+)([^a-z]*)$/i); return m ? one(m[1], m[2]) : ''; }).join(''))).join('')}</span>`;
+
+  // ---------- a text that came in Wherish ----------
+  // Posts, replies and messages: the signs, or the English once it has been translated. Null for everything else.
+  function text(s, by) {
+    const e = W.of(s);
+    if (!e) return null;
+    const k = nameOf(e.wh);
+    known.set(k, e);
+    return `<span class="wh-box" data-wh="${k}"${by ? ` data-by="${by}"` : ''}>${inner(e, k, seen()[k] || 0, by)}</span>`;
+  }
+  function inner(e, k, st, by) {
+    const hear = ear(`data-wk="${k}"${by ? ` data-by="${by}"` : ''}`);
+    if (!st) return `<span class="wh-t" data-act="wh" data-wk="${k}">${original(e)}</span><span class="wh-bar"><button data-act="wh" data-wk="${k}">Translate</button>${hear}</span>`;
+    return `<span class="wh-t">${X.rich(e.en)}${tail(e)}</span>${st > 1 ? wordForWord(e.wh) : ''}<span class="wh-bar"><small>Translated from Wherish${e.way ? ', ' + esc(e.way) : ''}</small>` +
+      `${st > 1 ? '' : `<button data-act="wh" data-wk="${k}" data-to="2">Word for word</button>`}<button data-act="wh" data-wk="${k}" data-to="0">Original</button>${hear}</span>`;
+  }
+  // Quotes, notifications, previews, buttons: one line without anything to tap. `both` adds what it means.
+  function line(s, both) {
+    const e = W.of(s);
+    if (!e) return esc(raw(s));
+    const k = nameOf(e.wh);
+    known.set(k, e);
+    return `<span data-whl="${k}"${both ? ' data-both="1"' : ''}>${lineInner(e, k, both)}</span>`;
+  }
+  const lineInner = (e, k, both) => (both ? `${original(e)} <em>${esc(e.en)}</em>` : seen()[k] ? esc(e.en) + tail(e) : original(e));
+
+  // The same text changes everywhere it stands; only where it was tapped does it take its time.
+  function translate(k, to, el) {
+    const e = known.get(k);
+    if (!e) return;
+    const was = seen()[k] || 0, st = to != null ? +to : e.lit ? 2 : 1, here = el && el.closest('[data-wh]');
+    if (st) seen()[k] = st; else delete seen()[k];
+    hush();
+    $$(`[data-wh="${k}"]`).forEach(b => { b.innerHTML = inner(e, k, st, b.dataset.by); if (b === here && !was) settle(b); });
+    $$(`[data-whl="${k}"]`).forEach(b => { b.innerHTML = lineInner(e, k, b.dataset.both); });
+    if (st && !was) chirp();
+    X.saveSoon();
+  }
+  function chirp() {
+    if (!X.state().sound || !ui.audio) return;
+    try { const t = ui.audio.currentTime + 0.01; [784, 1047, 1319].forEach((f, i) => X.tone(f, t + i * 0.07, 0.16, 0.03)); } catch (e) { /* no sound */ }
+  }
+  // The signs flicker and turn into English, word by word, exactly where the finished text stands.
+  const some = n => { let s = ''; for (let i = 0; i < clamp(Math.round(n * 0.6), 1, 7); i++) s += 'abdefghijklmnoprstuvwxyz'.charAt(Math.floor(Math.random() * 24)); return s; };
+  function settle(box) {
+    const host = $('.wh-t', box);
+    if (!host || calm.matches) return;
+    const keep = host.innerHTML, bits = [];
+    const walk = n => Array.from(n.childNodes).forEach(c => {
+      if (c.nodeType !== 3) { walk(c); return; }
+      const f = document.createDocumentFragment();
+      c.nodeValue.split(/(\s+)/).forEach(x => {
+        if (!x.trim()) { if (x) f.appendChild(document.createTextNode(x)); return; }
+        const s = document.createElement('span');
+        s.className = 'wh-in'; s.textContent = x; s.dataset.s = some(x.length);
+        bits.push(s); f.appendChild(s);
+      });
+      c.replaceWith(f);
+    });
+    walk(host);
+    const all = clamp(bits.length * 28, 420, 1150), at = bits.map((b, i) => (i + Math.random() * 1.8) / (bits.length + 1) * all), t0 = performance.now();
+    let last = 0;
+    const step = ms => {
+      if (!host.isConnected) return;
+      const t = ms - t0, flick = ms - last > 70;
+      if (t > all + 260) { host.innerHTML = keep; return; }
+      if (flick) last = ms;
+      bits.forEach((b, i) => { if (t >= at[i]) b.classList.add('in'); else if (flick) b.dataset.s = some(b.textContent.length); });
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+  // An announcement comes in Wherish, and two seconds later the loudspeaker has worked out what it means.
+  function announce(el) {
+    const b = $('[data-whl]', el), k = b && b.dataset.whl, e = known.get(k);
+    if (!e || seen()[k]) return;
+    setTimeout(() => {
+      seen()[k] = 1;
+      $$(`[data-whl="${k}"]`).forEach(x => { x.innerHTML = lineInner(e, k); });
+      if (!b.isConnected) return;
+      b.innerHTML = `<span class="wh-t">${esc(e.en)}</span>`;
+      settle(b); chirp();
+    }, 2600);
+  }
+
+  // ---------- hearing it ----------
+  let said = null;
+  function hush() {
+    if (!said) return;
+    const s = said;
+    said = null;
+    s.timers.forEach(clearTimeout); s.voice.stop();
+    s.words.concat(s.btn).forEach(x => x.classList.remove('on'));
+  }
+  function hear(what, who, words, btn) {
+    const again = said && said.btn === btn;   // the same button once more means stop
+    hush();
+    if (again || !what || !ui.audio) return;
+    let voice = null;
+    try { voice = W.speak(ui.audio, what, who); } catch (e) { return; }
+    const timers = voice.words.map((t, i) => setTimeout(() => words.forEach((w, j) => w.classList.toggle('on', j === i)), t * 1000));
+    timers.push(setTimeout(hush, voice.end * 1000 + 60));
+    btn.classList.add('on');
+    said = { btn, words, voice, timers };
+  }
+
+  // ---------- a single word ----------
+  const NOTE = {
+    tum: 'Now, later and Tuesday. It saves everybody a lot of time.', wim: 'One. Twice means many. After that comes Fish.', glibb: 'Fish. Also the number after many.',
+    nu: 'No, not, never and nope. The most used word in the language.', zib: "Meh. It's also somebody's first name. His mother chose it.", doug: "Flat. It's also a name. He says that's a coincidence.",
+    thad: 'A copy. There are several.', blorp: "A puddle. It's also a name.", fib: 'A small noise. Also the one who made it.', gorb: 'Father. Every Gorb is one, sooner or later.',
+    wub: 'Music of any kind, as long as you feel it in your knees.', oo: 'Behold! It is written as a pair of eyes, because it is one.', ga: 'Is, are, am and be. They only ever needed one.',
+    gleeb: "To buy. Also to sell. It depends on who's shouting.", dimf: 'A hat. A coat is a hat for the rest of you.', plonk: "A hole. Not to be confused with klonk, a door, or glonk, a planet.",
+    klonk: 'A door. Not to be confused with plonk, a hole. People have tried.', glonk: 'A planet. Take care: klonk is a door and plonk is a hole.', hubba: "A house. Twice means two houses, whatever you've heard.",
+    womp: 'Big. Twice means enormous.', la: 'Here, there or a place. Put it on the end of a word and it becomes one.', bo: 'A person. Put it on the end of a word and somebody starts doing it for a living.',
+    ko: "This or that. You're expected to point.", yib: 'Yes. Nobody has ever asked for a second word for it.', mirra: "Cat. In Wherish she's a person, too.", flepp: 'A hand, or whatever you happen to have there.',
+    snoof: 'A nose. Also what it does all day.', blish: 'Water. Also rain, soup without the soup, and most of Blorp.', leemo: 'Sun, and any other light that was left on.', zneep: 'A knee. Out here only humans have them, and people do ask.'
+  };
+  // Two words that have grown together, like oob (eye) and la (place): a window.
+  function halves(w) {
+    for (let i = w.length - 2; i > 1; i--) { const a = w.slice(0, i), b = w.slice(i); if (W.gloss[a] && W.gloss[b]) return [a, b]; }
+    return null;
+  }
+  function meaning(w) {
+    if (W.LOAN[w]) return W.LOAN[w][1];
+    if (NOTE[w]) return NOTE[w];
+    if (W.gloss[w]) { const m = W.gloss[w]; return m.charAt(0).toUpperCase() + m.slice(1) + '.'; }
+    const m = W.means(w);
+    return m !== w ? m.charAt(0).toUpperCase() + m.slice(1) + '. The -mu at the end says whose it is.' : 'A name. Nobody translates those.';
+  }
+  function card(w) {
+    const some = / /.test(w), two = !some && halves(w), kind = W.LOAN[w] ? W.LOAN[w][0] : '';
+    X.openSheet(some ? 'A bit of Wherish' : 'A word in Wherish', `<div class="w-card"><div class="wh w-big" translate="no" style="--fit:${Math.max.apply(null, w.split(' ').map(x => x.length))}">${signs(w)}</div>
+      <div class="w-name"><b>${esc(w)}</b>${kind ? `<small>${kind}</small>` : ''}${ear(`data-t="${esc(w)}"`, '<span>Hear it</span>')}</div>
+      ${some ? wordForWord('~' + w + '~') : `<p class="w-means">${esc(meaning(w))}</p>`}
+      ${two ? `<div class="w-two">${one(two[0])}<i>+</i>${one(two[1])}</div>` : ''}
+      <button class="btn w-more" data-act="wh-book">Open the phrasebook</button></div>`);
+  }
+  function hourly() {
+    const list = Object.keys(W.LOAN), w = list[(Math.floor(Date.now() / 3600000) + X.state().flight.seed) % list.length];
+    return `<div class="section-label">Wherish word of the hour</div><div class="w-hour"><button class="wh w-sign" data-act="wh-word" data-w="${w}" aria-label="${w}" translate="no">${signs(w)}</button>
+      <div class="w-name"><b>${w}</b><small>${W.LOAN[w][0]}</small></div><p>${esc(W.LOAN[w][1])}</p>
+      <span class="wh-bar">${ear(`data-t="${w}"`, '<span>Hear it</span>')}<button data-act="wh-book">Phrasebook</button></span></div>`;
+  }
+
+  // ---------- the phrasebook ----------
+  const FIRST = "Hello. I'm a human.";
+  const typed = () => { const i = $('#wb-in'); return (i && i.value.trim()) || FIRST; };
+  function book() {
+    const w = X.openSheet('Wherish for visitors', `<div class="wb">
+      <input id="wb-in" type="text" maxlength="120" autocomplete="off" enterkeyhint="done" placeholder="Type something in English" aria-label="Something to say in Wherish">
+      <div class="wb-out" id="wb-out" aria-live="off"></div>
+      <div class="wb-act">${ear('data-from="book"', '<span>Hear it</span>')}<button class="btn primary" data-act="wh-post">Post it</button></div>
+      <h4>Useful on board</h4>${W.PHRASES.map(([wh, en]) => `<button class="wb-row" data-act="wh-hear" data-t="${esc(wh)}"><span class="wh" translate="no">${signs(wh)}</span><b>${esc(en)}</b><small>${esc(wh)}</small></button>`).join('')}
+      <h4>The signs</h4><div class="wb-abc">${W.SIGNS.map(x => `<button data-act="wh-hear" data-t="${/^[aeiou]/.test(x) ? x : x + 'a'}" aria-label="${x}"><b class="wh" translate="no">${x}</b><small>${x}</small></button>`).join('')}</div>
+      <h4>All five rules</h4>${W.RULES.map(([wh, rule]) => `<div class="wb-rule"><span class="wh" translate="no">${signs(wh)}</span><p>${esc(rule)}</p></div>`).join('')}</div>`, '', true);
+    const show = () => { const wh = W.to(typed()); $('#wb-out').innerHTML = original({ wh, tail: '' }) + `<small>${esc(wh.replace(/~/g, ''))}</small>`; };
+    $('#wb-in', w).addEventListener('input', show);
+    $('#wb-in', w).addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
+    show();
+  }
+
+  // ---------- the player posts in it ----------
+  // They type English, the feed gets signs, and everybody has an opinion about the accent.
+  const toggle = () => '<button class="wh-mode" data-act="wh-mode" aria-pressed="false"><b class="wh" translate="no">oo</b>Wherish</button>';
+  function preview() {
+    const box = $('#compose-wh'), ta = $('#compose-text'), on = !!(ui.compose && ui.compose.wh), b = $('.wh-mode');
+    if (!box || !ta || !b) return;
+    b.setAttribute('aria-pressed', String(on));
+    box.hidden = !on;
+    if (on) box.innerHTML = ta.value.trim() ? original({ wh: W.to(ta.value.trim()), tail: '' }) : '<small>Type in English. It goes out in Wherish.</small>';
+  }
+  function mine(s) {
+    if (W.of(s + W.MARK)) return s + W.MARK;   // somebody out here has said exactly that before, and theirs stays theirs
+    const wh = W.to(s);
+    return wh.indexOf('~') < 0 ? s : W.say(wh, s, 'with a strong Earth accent');
+  }
+  // After a restart the translator has to be told again what the player said.
+  const restore = S => S.posts.forEach(p => { if (p.wh) mine(raw(p.text)); });
+
+  // ---------- for the people who answer ----------
+  const uses = s => (W.spot(esc(raw(s))).match(/data-w="[^"]+"/g) || []).map(x => x.slice(8, -1));
+  // The AI on the phone has never heard of any of this.
+  function hint(s) {
+    const lone = (raw(s).toLowerCase().match(/[a-z]{4,}/g) || []).filter(x => W.gloss[x] && !W.NAMES.has(x));
+    const w = Array.from(new Set(uses(s).concat(lone))).filter((x, i, all) => !all.some(y => y !== x && y.split(' ').includes(x))).slice(0, 3);
+    return w.length ? ' (In the local language, ' + w.map(x => `"${x}" means ${W.literal(x).toLowerCase()}`).join(', ') + '.)' : '';
+  }
+
+  // "What does snorfla mean?" "How do you say window?" Somebody out here should know. Null for any other text.
+  const low1 = s => s.charAt(0).toLowerCase() + s.slice(1), up1 = s => s.charAt(0).toUpperCase() + s.slice(1);
+  function answer(s, by, rude) {
+    const t = raw(s).toLowerCase().replace(/[\u201c\u201d"*~]/g, '').replace(/\u2019/g, "'").replace(/\s+/g, ' ').trim(), quip = a => (by === 'jar' ? ' ' + a[AM.hash(t) % a.length] : '');
+    let m = t.match(/\bwhat(?:'s| is) (?:the )?(?:wherish|word|wherish word) for (.{1,60}?)(?: in wherish)?\s*[?.!]*$/) || t.match(/\bhow (?:do|would|can|does|to)(?: (?:you|i|we|one|someone|somebody|anyone))? say (.{1,60}?)(?: in (?:wherish|alien|space|your language|the local language))?\s*[?.!]*$/)
+      || t.match(/\bhow (?:do|would|can|does|to)(?: (?:you|i|we|one|someone|somebody|anyone))? (?:spell|write) (.{1,60}?) in (?:wherish|alien|your language|the local language)\s*[?.!]*$/);
+    if (m && rude) return 'There\'s one word for all of those: "grubnit". Mild on a Monday, unforgivable at a wedding.';
+    if (m && !/^(?:that|this|it|so|something|anything)$/.test(m[1])) {
+      const wh = W.spoken(W.to(m[1])).replace(/[.,!?\s]+$/, '');
+      if (wh) return `"${up1(m[1].replace(/[.,!?\s]+$/, ''))}" is "${wh}".` + quip(["Say it with your knees.", "Perfect question. I've written it on the jar, from the inside.", "Take care with the pause. The pause is rude.", "I can hear your accent from here. It's lovely."]);
+    }
+    m = t.match(/\bwhat(?:'s| is| does| do| did| are)(?: the (?:word|sign) for)?(?: an?| the| that| word)* ([a-z]+(?: [a-z]+){0,4}?)( mean| means| stand for| in english)?(?: in (?:wherish|english))?\s*(?:[?.!,;]|and\b|$)/);
+    if (!m) return null;
+    const w = m[1], ws = w.split(' '), sure = !!m[2];
+    if (!(W.LOAN[w] || ws.every(x => W.gloss[x])) || !(sure || W.LOAN[w] || (ws.length === 1 && w.length > 3 && !W.NAMES.has(w)))) return null;
+    const two = ws.length === 1 && halves(w), lone = ws.length === 1;
+    const say = W.LOAN[w] ? `"${up1(w)}": ${low1(W.LOAN[w][1])}` : NOTE[w] ? `"${up1(w)}": ${low1(NOTE[w])}` : lone ? `"${up1(w)}" means "${W.means(w)}".` : `"${up1(w)}" is, word for word, "${low1(W.literal(w))}".`;
+    return say + (two && !W.LOAN[w] ? ` It's two words holding hands: "${two[0]}", which is ${W.means(two[0])}, and "${two[1]}", which is ${W.means(two[1])}.` : quip(["Very good question.", "I've waited three hundred years for somebody to ask.", "Write it down. Gently, it's still soft.", "It will be in the exam. There is no exam."]));
+  }
+
+  function click(a, d, el) {
+    switch (a) {
+      case 'wh': translate(d.wk, d.to, el); return true;
+      case 'wh-word': card(d.w); return true;
+      case 'wh-book': hush(); book(); return true;
+      case 'wh-hear': {
+        const e = d.wk && known.get(d.wk), box = d.wk ? el.closest('[data-wh]') : d.from ? $('#wb-out') : el.matches('.wb-row') ? el : el.closest('.w-card, .w-hour');
+        const each = box ? $$('.w-one', box) : [], lit = d.wk && each.length ? each : box ? $$('.wh i', box) : [];
+        hear(e ? W.spoken(e.wh) : d.from ? W.spoken(W.to(typed())) : d.t, d.by || 'zaz', lit, el);
+        return true;
+      }
+      case 'wh-mode': if (ui.compose) { ui.compose.wh = !ui.compose.wh; preview(); const ta = $('#compose-text'); if (ta) ta.focus(); } return true;
+      case 'wh-post': { const t = typed(); hush(); X.closeSheet(); X.openCompose(t); if (ui.compose) { ui.compose.wh = true; preview(); } return true; }
+    }
+    return false;
+  }
+
+  return { is, raw, text, line, spot: W.spot, announce, hush, hourly, toggle, preview, mine, restore, uses, hint, answer, click,
+    has: (s, hit) => { const e = W.of(s); return !!e && hit(e.wh); }, parts: W.parts, spoken: W.spoken };
+};
+
 /* ---- js/space-ui.js ---- */
 // Airplane Mode: the space world's own screens. The start screen with its two halves, the channels you can surf,
 // the Remote's clicks (which change the whole app for a minute), and the pictures and films in the feed.
@@ -9822,6 +10810,7 @@ AM.SpaceUI = function (X) {
   const P = AM.Pack, D = AM.SPACE;
   if (!P || !D) return null; // the claude.ai page has no space art, so it has no space either
   const { ui, I, $, $$, esc, clamp, rand, pick, shuffle, fmtNum, fmtDur, now, progress } = X;
+  const words = AM.SpaceTranslate(X);   // Wherish: signs, translations, the phrasebook
   const root = document.documentElement, calm = matchMedia('(prefers-reduced-motion: reduce)');
   const inSpace = () => X.world() && X.world().space;
   const SHOWS = {};
@@ -10185,11 +11174,11 @@ AM.SpaceUI = function (X) {
     const next = () => {
       if (my !== talkId) return;
       if (k >= lines.length) { box.classList.add('end'); later(() => { if (my !== talkId) return; lines = linesFor(card.show); k = 0; next(); }, card.show.id === 'true' ? 5200 : 2400); return; }
-      const l = lines[k++], who = Array.isArray(l) ? l[0] : '', text = X.fill(Array.isArray(l) ? l[1] : l);
+      const l = lines[k++], who = Array.isArray(l) ? l[0] : '', line = X.fill(Array.isArray(l) ? l[1] : l), text = line.replace(/~/g, '');
       box.classList.remove('end');
-      box.innerHTML = (who ? `<small>${esc(who)}</small>` : '') + `<p>${text.split(' ').map(w => `<span>${esc(w)}</span>`).join(' ')}</p>`;
-      const words = $$('p span', box), all = n => words.forEach((w, i) => w.classList.toggle('on', i < n));
-      if (calm.matches) { all(words.length); later(next, 1600 + text.length * 55); return; }
+      box.innerHTML = (who ? `<small>${esc(who)}</small>` : '') + `<p>${words.parts(line.includes('~') ? line : line + '~').map(([x, alien]) => x.trim().split(' ').map(w => (alien ? `<span class="wh-cap"><b class="wh" translate="no">${esc(w)}</b><small>${esc(w)}</small></span>` : `<span>${esc(w)}</span>`)).join(' ')).join(' ')}</p>`;
+      const words_ = $$('p > span', box), all = n => words_.forEach((w, i) => w.classList.toggle('on', i < n));
+      if (calm.matches) { all(words_.length); later(next, 1600 + text.length * 55); return; }
       if (speaks() && text.replace(/\[[^\]]*\]/g, '').trim()) {
         const u = new SpeechSynthesisUtterance(text.replace(/\[[^\]]*\]/g, '').replace(/[^\p{L}\p{N}\s.,!?'"$%:;-]/gu, ' ')), v = card.show.voice || {}, seed = AM.hash(who || card.show.id);
         const vo = localVoice(seed);
@@ -10197,14 +11186,14 @@ AM.SpaceUI = function (X) {
         u.pitch = clamp((v.pitch || 1) + ((seed % 7) - 3) * 0.06, 0.1, 2); u.rate = clamp(v.rate || 1, 0.5, 1.8);
         let done = false, n = 0;
         const pace = setInterval(() => { if (my !== talkId) { clearInterval(pace); return; } all(++n); }, 330 / u.rate);
-        const fin = () => { if (done) return; done = true; clearInterval(pace); if (my !== talkId) return; all(words.length); later(next, 650); };
+        const fin = () => { if (done) return; done = true; clearInterval(pace); if (my !== talkId) return; all(words_.length); later(next, 650); };
         u.onend = fin; u.onerror = fin;
         later(fin, 2500 + text.length * 120);
         speechSynthesis.speak(u);
         return;
       }
       let n = 0;
-      const step = () => { if (my !== talkId) return; all(++n); if (n < words.length) later(step, 95 + words[n - 1].textContent.length * 17 + (/[.!?,:]$/.test(words[n - 1].textContent) ? 190 : 0)); else later(next, 1050 + text.length * 26); };
+      const step = () => { if (my !== talkId) return; all(++n); if (n < words_.length) later(step, 95 + words_[n - 1].textContent.length * 17 + (/[.!?,:]$/.test(words_[n - 1].textContent) ? 190 : 0)); else later(next, 1050 + text.length * 26); };
       step();
     };
     later(next, 520);
@@ -10330,7 +11319,7 @@ AM.SpaceUI = function (X) {
   // ---------- the Remote's clicks ----------
   // For about a minute the whole app is on another channel. A tap on the display puts it back.
   const FX = {
-    gravity: ['GRAVITY', 'OFF'], mono: ['YEAR', '1954'], kevin: ['EVERYONE', 'KEVIN'], upside: ['THIS WAY UP', 'NO'], sea: ['AIR', 'WATER'], vhs: ['TRACKING', 'BAD'], disco: ['MOOD', 'DISCO']
+    gravity: ['GRAVITY', 'OFF'], mono: ['YEAR', '1954'], kevin: ['EVERYONE', 'KEVIN'], upside: ['THIS WAY UP', 'NO'], sea: ['AIR', 'WATER'], vhs: ['TRACKING', 'BAD'], disco: ['MOOD', 'DISCO'], tongue: ['LANGUAGE', 'WHERISH']
   };
   let fxNow = null;
   function fx(name) {
@@ -10403,6 +11392,7 @@ AM.SpaceUI = function (X) {
 
   // Everything the space screens react to. Returns true when it took the click.
   function click(a, d, el) {
+    if (words.click(a, d, el)) return true;
     const S = X.state();
     switch (a) {
       case 'pick-world': pickWorld(d.kind); return true;
@@ -10445,7 +11435,7 @@ AM.SpaceUI = function (X) {
 
   return { ALGOS: [['balanced', 'For you'], ['drama', 'More drama'], ['wholesome', 'Wholesome'], ['memes', 'Weirder']],
     PHASES: { climb: 'Leaving reality', cruise: 'Between dimensions', descent: 'Re-entering', landed: 'Landed' },
-    start, dress, face, poster, sceneHTML, clipHTML, banner, watch, rail, packText, settingsHTML, sync, world, click, tick, fx, nameOf, jump, show: id => SHOWS[id] };
+    start, dress, face, poster, sceneHTML, clipHTML, banner, watch, rail, packText, settingsHTML, sync, world, click, tick, fx, nameOf, jump, words, show: id => SHOWS[id] };
 };
 
 /* ---- js/app.js ---- */
@@ -10455,7 +11445,7 @@ AM.SpaceUI = function (X) {
 (function () {
   'use strict';
 
-  const APP_VERSION = '0.4.0';
+  const APP_VERSION = '0.4.1';
   const MIN = 60000;
   const KEY = 'airplane-mode/v1';
 
@@ -10634,11 +11624,13 @@ AM.SpaceUI = function (X) {
   const scrub = s => String(s).replace(SIG, '');
   // For those who never use capitals, except to shout: lines shared between characters are fitted to that.
   const small = s => String(s).replace(/[A-Za-z']+/g, w => (w.length > 1 && w === w.toUpperCase() ? w : w.toLowerCase()));
+  // Said in Wherish: the text is the translation, with a mark that leads to the original (see space-wherish.js).
+  const inWherish = s => W.space && SP.words.is(s), unmarked = s => (W.space ? SP.words.raw(s) : s);
   // Suspects (and Overheard, written by whichever suspect runs it) always type the same way.
   function style(by, text) {
     const sid = by === 'overheard' ? S.flight.culprit : by;
     const c = C[sid];
-    if (!c || !c.suspect) return c && c.lower ? small(text) : text;
+    if (!c || !c.suspect) return c && c.lower && !inWherish(text) ? small(text) : text;
     let out = String(text).replace(SIG, ' ').trim();
     if (c.suspect.lower) out = out.toLowerCase();
     return out + ' ' + c.suspect.emoji;
@@ -10765,7 +11757,7 @@ AM.SpaceUI = function (X) {
         no: 'AM ' + (100 + (seed % 900)) },
       algo: 'balanced', flags: {}, accuse: null, revealT: 0, fired: {}, dmSent: {}, posts: [], slots: [], slotIdx: 0, usedFeed: [],
       revealedUntil: start, liked: {}, reposted: {}, polls: {}, notifs: [], seenNotifT: start, dms: {}, following: {}, followedBy: {},
-      mine: [], stats: { posts: 0, repliesGot: 0 }, bonus: 0, lastF: 0, lastFT: 0, queue: [], usedLines: {}, seq: 0,
+      mine: [], stats: { posts: 0, repliesGot: 0 }, bonus: 0, lastF: 0, lastFT: 0, queue: [], usedLines: {}, tr: {}, seq: 0,
       landed: false, wrapped: false, sound: true, sawSpace: 1
     };
     S.lastF = S.player.startFollowers;
@@ -10821,7 +11813,7 @@ AM.SpaceUI = function (X) {
     const fresh = now() - bt < 45000;
     if (b.pa) {
       const text = fill(b.pa);
-      addNotif({ t: bt, type: 'flight', html: esc(text) });
+      addNotif(inWherish(text) ? { t: bt, type: 'flight', html: '<b>The captain</b> said something in Wherish', quote: text } : { t: bt, type: 'flight', html: esc(text) });
       if (fresh) showPA(text, b);
     }
     if (b.notify) addNotif({ t: bt, type: b.notify.icon, html: esc(b.notify.text), go: { profile: 'overheard' } });
@@ -10897,7 +11889,8 @@ AM.SpaceUI = function (X) {
   // Asking a suspect whether they run the gossip account. "How are you?" and "what are you playing?" are not that.
   const ACCUSE = /\b(is|was) (it|that|this) you\b|\bit(['’]?s| is| was) you\b|\bare you (the one|behind|running|her|him|it|them)\b|\byou(['’]?re| are) (behind|running) (it|this|that|the)\b|^\W*are you\W*$/;
   function dmReply(who, text) {
-    const low = text.toLowerCase(), c = C[who], v = c.voice;
+    if (isDark(text)) return { text: CARE(W).text, styled: true };
+    const low = (W.space ? text.replace(/\bplim\b/gi, 'hello') : text).toLowerCase(), c = C[who], v = c.voice;
     const aboutOH = TOPICS[0][1].test(low) || /secret|leak|\btea\b|clue/.test(low);
     const tone = T ? detectTone(text, true) : null;
     if (REACT && tone === 'insult' && who !== 'overheard') return Object.assign(reactToInsult(who, hostility(text, true)), { styled: true });
@@ -10964,7 +11957,8 @@ AM.SpaceUI = function (X) {
   function sendDm(who, text) {
     if (isBlocked(who)) return;
     pushMsg(who, { from: 'me', text, t: now() });
-    const r = dmReply(who, text), at = now() + rand(2600, 6200), ev = { t: at, kind: 'dm', who, text: r.text, styled: !!r.styled };
+    const told = who !== 'overheard' && meaningOf(text, who);
+    const r = told ? { text: told, styled: true } : dmReply(who, text), at = now() + rand(2600, 6200), ev = { t: at, kind: 'dm', who, text: r.text, styled: !!r.styled };
     schedule(r.kind ? aiAttach(ev, who, r.kind === 'insult' ? 'clap' : r.kind, { dm: who, text, hello: r.hello }, 4) : ev);
     if (r.block) schedule({ t: at + 900, kind: 'block', who });
     refreshOpen(); saveSoon();
@@ -11113,6 +12107,7 @@ AM.SpaceUI = function (X) {
   const STARS = /space|planet|rocket|\bmoons?\b|\bstars?\b|alien|astronaut|galax|nebula|comet|asteroid|satellite|\bufo\b|black hole|tentacle|\bmars\b|saturn|jupiter|gravity/;
   const HERE = /dimension|universe|portal|wormhole|elsewhere|warp/;
   const SPACE_TOPICS = [
+    ['wherish', /\bwherish\b|\b(alien|space|their|your|local) (language|word|alphabet|writing)s?\b|\bphrasebook\b|\btranslat(e|es|ed|ion|or)\b/],
     ['sports', /gravball|spinners|yetis/],
     ['space', new RegExp(STARS.source + '|' + HERE.source)]
   ];
@@ -11161,12 +12156,24 @@ AM.SpaceUI = function (X) {
     const other = /^( out)? (about|of|for|to) /.test(low.slice(m.index + word.length)) || /^(fear of|phobia)/.test(word);
     return !other ? 'nervous' : /^(nervous|anxi|panic|freak)/.test(word) ? 'sad' : null;
   }
+  // Somebody has died or is very ill, people and pets alike. A dead phone and "I'm dying laughing" are something else.
+  const DEAR = "(?:mom|mum|mommy|mummy|mama|mother|dad|daddy|papa|father|parents?|step(?:mom|mum|dad)|grand(?:ma|pa|mother|father|dad|parents?|son|daughter)|granny|gran|nana|nan|grampa|gramps|aunt|auntie|uncle|cousin|niece|nephew|brother|sister|twin|son|daughter|kid|child|baby|wife|husband|fianc(?:e|é)e?|boyfriend|girlfriend|partner|(?:best )?friend|neighbou?r|teacher|dog|cat|puppy|kitten|pet|hamster|rabbit|bunny|bird|parrot|horse|pony|goldfish|guinea pig)";
+  const GRIEF = new RegExp("\\bpassed away\\b|\\bfunerals?\\b|\\bgriev(?:e|ing)\\b|(?:^|\\b(?!good )[a-z']+ )grief\\b|\\bin mourning\\b|\\b(?:lost|losing) (?:my|our|his|her|their) " + DEAR + "\\b(?!['’]s)|\\b" + DEAR +
+    "\\b[^.!?,]{0,24}\\b(?:died\\b(?! (?:laughing|inside|of (?:laughter|boredom|embarrassment)|in (?:the|a|this) game|at level))|(?:is|was) dead\\b(?! (?:tired|serious|asleep|set|wrong|right|silent))|(?:is|was) dying\\b(?! (?:to|for|laughing|inside|of (?:laughter|boredom|embarrassment|curiosity|thirst|hunger|heat)))|(?:is|was) in (?:the |a )?(?:hospital|hospice|coma)|(?:has|had|got) cancer\\b(?! (?:rising|moon|sun|season|placement)))|\\bdiagnosed with\\b");
+  // Not wanting to live is no joke, in any world. One plain answer, out of character, that points to a real person.
+  const DARK = /\bkill(ing)? myself\b|\bend(ing)? (it all|my (own )?life)\b|\b(want(ed)? to|wanna|wish i (could|would|was|were)) (die|dead)\b(?! (laughing|of (laughter|boredom|embarrassment)))|\b(don'?t|do not) (want to|wanna) (live|be alive|exist)\b(?! (in (?!this (world|life|body)\b)|with\b|next\b|near\b|on\b|at\b|like\b|under\b|here\b))|\bsuicidal\b|\bhurting myself\b|\b(want to|wanna|going to|gonna) hurt myself\b|\bself.?harm/;
+  const isDark = text => DARK.test(text.toLowerCase().replace(/’/g, "'"));
+  const CARE = W => (W.kids ? { by: ['olive', 'hazel', 'rosie'], text: "That sounds very, very heavy, and I'm glad you said it. Please tell the grown-up who is with you, right now. If it's hard to say, show them this. You're not in trouble. They love you, and they can help." }
+    : { by: W.space ? ['zaz', 'hollis', 'edna'] : ['nina', 'june', 'lena'], text: "No jokes for a minute. If you mean that, please tell somebody real, right now: the crew, or whoever is next to you. You don't need the right words, and you're not in trouble. They'll stay with you and help. This app can't do that. You matter." });
   function classify(text, tag, hasPhoto, shot) {
     const low = text.toLowerCase(), out = [];
     if (shot) out.push('overheard');
     if (tag && PHOTO_TOPIC[tag]) out.push(PHOTO_TOPIC[tag]);
     TOPICS.forEach(([k, rx]) => { if (rx.test(low) && !out.includes(k)) out.push(k); });
     if (W.space && out.includes('space')) out.sort(spaceOrder(low));
+    // A word of Wherish in a post about something else is a detail. In "plim!" or "what does plim mean?" it's the point.
+    if (W.space && !out.includes('wherish') && SP.words.uses(text).length) { if (out.some(k => k !== 'question' && k !== 'greeting')) out.push('wherish'); else out.unshift('wherish'); }
+    if ((GRIEF.test(low) || isDark(low)) && !out.includes('sad')) out.push('sad');
     const nerve = nerves(text);
     if (nerve && !out.includes(nerve)) out.push(nerve);
     if (hasPhoto && !out.length) out.push('photo');
@@ -11182,6 +12189,7 @@ AM.SpaceUI = function (X) {
   const HARD_INSULT = /\b(stupid|dumb(est)?|idiot(ic|s)?|moron|fool|clown|loser|trash|garbage|pathetic|ugly|disgusting|weirdo|freak|creep|jerk|fraud|bozo|dork|dweeb|worthless|irrelevant|delusional|clueless|npc|try-?hard|embarrassing|gross)\b/;
   const SOFT_INSULT = /\b(hate|worst|terrible|awful|boring|annoying|irritating|sucks?|stinks?|mid|lame|cringe|useless|fake|nasty|flop|joke)\b/;
   const SWEAR = /\b(f+u+c+k\w*|fk|f off|wtf|shit\w*|bitch\w*|ass(hole)?s?|bastard|dick|piss off|stfu|gtfo)\b/;
+  const SWEARS = new RegExp(SWEAR.source, 'gi');
   const DISMISS = /(shut up|go away|get lost|nobody asked|who asked|didn'?t ask|nobody cares|who cares|cry about it|go cry|touch grass|delete (your|ur) account|log off|stop posting|be quiet|get a life|do better|(nobody|no one) likes you|you'?re a joke|what a joke|blocked lol|l \+ ratio|\b(terrible|awful|bad|worst|dumb|stupid) take|\bkys\b|kill (yourself|urself))/;
   // Words that are harmless about anything else ("plane food is so bland") and a dig about someone's work or
   // about them: "your sandwiches are bland", "why is your food so bland", "bland, just like you".
@@ -11336,22 +12344,24 @@ AM.SpaceUI = function (X) {
   // The last few private messages as turns, theirs and the character's, with the newest one at the end.
   function aiChat(id, kind, hello) {
     const turns = [];
-    (S.dms[id] ? S.dms[id].msgs : []).filter(m => m.from !== 'sys' && m.kind !== 'shot').slice(-6).forEach(m => {
+    (S.dms[id] ? S.dms[id].msgs : []).filter(m => m.from !== 'sys' && m.kind !== 'shot' && !inWherish(m.text)).slice(-6).forEach(m => {
       const role = m.from === 'me' ? 'user' : 'assistant', content = scrub(m.text).trim().slice(0, 200), last = turns[turns.length - 1];
       if (last && last.role === role) last.content += ' ' + content; else turns.push({ role, content });
     });
     const met = turns.some(t => t.role === 'assistant');
-    if (!met) turns.unshift({ role: 'assistant', content: hello });
+    if (!met) turns.unshift({ role: 'assistant', content: unmarked(hello) });
+    if (W.space && turns[turns.length - 1].role === 'user') turns[turns.length - 1].content += SP.words.hint(turns[turns.length - 1].content);
     if (turns[0].role === 'assistant') turns.unshift({ role: 'user', content: 'Hi! Is this seat taken?' });
     const rules = BRAIN.rules.replace(CHAT_AS[0], CHAT_AS[1]).replace(CHAT_ONE[0], CHAT_ONE[1]);
     return [{ role: 'system', content: `${rules}\n${aiPersona(id).replace('The character is', 'You are')}\nThe passenger is ${S.player.name}. ${moodOf(kind, id).replace('{name}', S.player.name)}` }].concat(turns);
   }
-  const quoteIt = s => '"' + String(s || '').replace(/\s+/g, ' ').trim().slice(0, 280) + '"';
+  const quoteIt = s => '"' + unmarked(String(s || '')).replace(/\s+/g, ' ').trim().slice(0, 280) + '"';
   function aiTask(mood, x) {
     const who = `${S.player.name} (@${S.player.handle}), a passenger on a flight`;
     if (x.victim) return `${who} just insulted ${x.victim} in public: ${quoteIt(x.text)}. Stand up for ${x.victim} in one short reply aimed at them.`;
-    if (x.prev) return `You said: ${quoteIt(x.prev)}. ${who} answered: ${quoteIt(x.text)}. ${mood}`;
-    return `${who} posted: ${quoteIt(x.text || '(just a photo)')}${x.photo ? ` They attached a photo of ${x.photo}.` : ''} ${mood}`;
+    const hint = W.space ? SP.words.hint(x.text) : '';
+    if (x.prev) return `You said: ${quoteIt(x.prev)}. ${who} answered: ${quoteIt(x.text)}.${hint} ${mood}`;
+    return `${who} posted: ${quoteIt(x.text || '(just a photo)')}${hint}${x.photo ? ` They attached a photo of ${x.photo}.` : ''} ${mood}`;
   }
   const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const AI_BAD = /\b(as an ai|language model|i can'?t (help|assist|do that|create|provide|participate|write|engage)|i cannot|i (won'?t|will not) (create|write|engage)|anything else i can help|i'?m sorry,? but|n+[i1]+g+|f+a+g+|r+e+t+a+r+d|sex\w*|porn\w*|nude|horny|g[eo]t(ting|ten)? laid(?! (off|out|back|up|down))|rape|suicid\w*|kill (yourself|urself|you)|kys)\b|<\||\[\/?inst/i;
@@ -11426,7 +12436,7 @@ AM.SpaceUI = function (X) {
   // Hands an event to the AI. `e.ai` is 1 while it writes, 2 when its line replaced the fallback, 3 when the
   // fallback stays (too slow, filtered, or failed).
   function aiAttach(e, id, kind, x, priority) {
-    if (!aiOn() || !C[id] || id === 'overheard') return e;
+    if (!aiOn() || !C[id] || id === 'overheard' || inWherish(e.text)) return e;   // no small AI speaks Wherish
     e.ai = 1;
     AM.AI.write(aiMessages(id, kind, x || {}, e.text), { priority: priority || 1, temp: 0.8, stale: () => e.ai !== 1 })
       .then(raw => { const t = aiClean(raw, id, kind, x && x.text); if (t) { e.text = style(id, scrub(t)); e.styled = true; e.ai = 2; } else e.ai = 3; })
@@ -11477,10 +12487,17 @@ AM.SpaceUI = function (X) {
   const TONE_MIX = { rage: [['rage', 0.45], ['unbothered', 0.2], ['pileon', 0.2]], snark: [['snark', 0.6], ['pileon', 0.1]],
     insult: [['insult', 0.6], ['pileon', 0.15]], nice: [['nice', 0.6]] };
   const GENTLE = ['nervous', 'sad'];
+  // The answer to "what does that word mean?" in space. Whoever is sad or scared while asking gets comfort instead.
+  // Nobody repeats what shouldn't be said.
+  const meaningOf = (text, by) => (W.space && !GENTLE.includes(classify(text)[0]) && !AI_BAD.test(text.replace(SWEARS, '')) ? SP.words.answer(text, by, SWEAR.test(text.toLowerCase())) : null);
   function buildReplies(p, n) {
     const used = new Set(), out = [];
+    if (isDark(p.text)) { const c = CARE(W); return [{ by: c.by.find(id => !isBlocked(id)) || c.by[0], text: c.text, mood: 'calm' }]; }
     // Nervous or sad: no teasing, no rivals, just comfort.
     const calm = GENTLE.includes(p.topics[0]) && p.tone !== 'insult' && p.tone !== 'snark';
+    // Asked what a word means in Wherish? The professor knows.
+    const told = !p.wh && !isBlocked('jar') && meaningOf(p.text, 'jar');
+    if (told) { used.add('jar'); out.push({ by: 'jar', text: told, done: true, mood: 'words' }); }
     p.mentions.forEach(id => {
       if (out.length >= n || used.has(id) || NO_REPLY.has(id) || isBlocked(id)) return;
       used.add(id);
@@ -11514,6 +12531,7 @@ AM.SpaceUI = function (X) {
       if (!pool) {
         const tp = guard > 70 ? 'generic' : (Math.random() < 0.72 || p.topics.length === 1) ? p.topics[0] : pick(p.topics.slice(1).concat('generic'));
         pool = poolFor(tp);
+        if (tp === 'wherish' || tp === 'accent') mood = 'words';
       }
       if (!pool || !pool.length) continue;
       const o = drawFrom(pool, used);
@@ -11524,7 +12542,8 @@ AM.SpaceUI = function (X) {
   function playerPost(o) {
     const t = now(), id = 'me' + (++S.seq), text = (o.text || '').trim();
     const topics = classify(text, o.tag, !!o.photo, !!o.shot);
-    const tone = T ? detectTone(text) : null, echo = T ? echoOf(text) : null;
+    const tone = T ? detectTone(text) : null, wh = o.wh && W.space && SP.words.is(SP.words.mine(text)) ? 1 : undefined, echo = T && !wh ? echoOf(text) : null;
+    if (wh && !GENTLE.includes(topics[0])) topics.unshift('accent');
     const mentions = (text.match(/@([a-z0-9_.]+)/gi) || [])
       .map(m => CAST.find(c => c.handle.toLowerCase() === m.slice(1).toLowerCase().replace(/\.$/, ''))).filter(Boolean).map(c => c.id);
     const hostile = T ? hostility(text, false) : null;
@@ -11546,7 +12565,7 @@ AM.SpaceUI = function (X) {
     likes = Math.max(2, Math.round(likes));
     const gain = Math.round(likes * 0.6 * Math.pow(Math.max(F, 10), -0.15) * (viral ? 1.5 : 1));
     const tau = clamp(S.flight.duration * 0.03, 25000, 12 * MIN) * (viral ? 1.6 : 1);
-    const p = { id, by: 'me', t, text, photo: o.photo || null, drawing: !!o.drawing, shot: !!o.shot, clip: o.clip || undefined, likes, gain, tau, topics, tone, echo, mentions, viral, hostile,
+    const p = { id, by: 'me', t, text: wh ? SP.words.mine(text) : text, wh, photo: o.photo || null, drawing: !!o.drawing, shot: !!o.shot, clip: o.clip || undefined, likes, gain, tau, topics, tone, echo, mentions, viral, hostile,
       replies: [], ms: 0, seed: AM.hash(id + ':' + S.flight.seed), tags: [] };
     addPost(p);
     S.mine.push(id);
@@ -11566,7 +12585,7 @@ AM.SpaceUI = function (X) {
     reps.forEach((rp, i) => {
       const likes = i === ratioIdx ? Math.round(p.likes * rand(1.3, 2.2)) : Math.round(p.likes * rand(0.01, 0.12) + Math.random() * 4);
       const ev = { t, kind: 'reply', post: p.id, by: rp.by, text: rp.text, likes, ratio: i === ratioIdx };
-      schedule(rp.mood === 'calm' ? ev : aiAttach(ev, rp.by,   // comfort stays as we wrote it
+      schedule(rp.mood === 'calm' || rp.mood === 'words' ? ev : aiAttach(ev, rp.by,   // comfort and grammar stay as we wrote them
         rp.victim ? 'defend' : rp.mood || 'topic', { text: p.text, photo: photoOf(p), victim: rp.victim ? short(C[rp.victim]) : null }, 2));
       if (rp.block) schedule({ t: t + 900, kind: 'block', who: rp.by });
       t += rand(6000, 20000) * (1 + i * 0.3);
@@ -11588,6 +12607,12 @@ AM.SpaceUI = function (X) {
     const tone = T ? detectTone(text, true) : null;
     // what the target said that the player is answering
     const theirs = toRid ? (p.replies.find(x => x.id === toRid) || {}).text : p.by === target ? p.text : null;
+    if (isDark(text)) {
+      const c = CARE(W);
+      schedule({ t: now() + rand(2500, 4500), kind: 'reply', post: postId, by: target && target !== 'me' && target !== 'overheard' && !isBlocked(target) ? target : c.by.find(id => !isBlocked(id)) || c.by[0], text: c.text, to: r.id });
+      saveSoon();
+      return;
+    }
     if (target && target !== 'me' && target !== 'overheard' && REACT && tone === 'insult' && !isBlocked(target)) {
       const re = reactToInsult(target, hostility(text, true)), at = now() + rand(2500, 6500);
       schedule(aiAttach({ t: at, kind: 'reply', post: postId, by: target, text: re.text, to: myReply.id }, target, re.kind, { prev: theirs, text }, 3));
@@ -11600,6 +12625,12 @@ AM.SpaceUI = function (X) {
       return;
     }
     if (target && isBlocked(target)) { saveSoon(); return; }
+    const told = meaningOf(text, target);
+    if (told) {
+      schedule({ t: now() + rand(3000, 7000), kind: 'reply', post: postId, by: target && target !== 'me' && target !== 'overheard' ? target : 'jar', text: told, to: r.id });
+      saveSoon();
+      return;
+    }
     if (target && target !== 'me' && target !== 'overheard' && tone !== 'snark' && classify(text)[0] === 'nervous') {
       schedule({ t: now() + rand(3000, 7000), kind: 'reply', post: postId, by: target, text: style(target, scrub(fill(lineFor(target, ['nervous'])))), to: r.id });
       saveSoon();
@@ -11710,8 +12741,11 @@ AM.SpaceUI = function (X) {
     return `<span class="av ${cls}${a.anon ? ' anon' : ''}${face ? ' face' : ''}" style="--h:${a.hue}"${act ? ` data-act="profile" data-who="${id}"` : ''} aria-hidden="true">${face ? `<img src="${face}" alt=""${pic ? ` data-e="${a.emoji}"` : ''}>` : a.emoji}</span>`;
   }
   const verHTML = a => (a.verified ? `<span class="badge-ver">${I.verified}</span>` : '');
-  function richText(s) {
-    return esc(s)
+  // In space some texts come in Wherish, and its words turn up in plain ones, ready to be tapped (space-translate.js).
+  const richText = (s, by) => (W.space && SP.words.text(s, by)) || plainText(s);
+  const lineHTML = s => (W.space ? SP.words.line(s) : esc(s));
+  function plainText(s) {
+    return (W.space ? SP.words.spot(esc(SP.words.raw(s))) : esc(s))
       .replace(/(^|[^\w&])@([a-z0-9_.]*[a-z0-9_])/gi, (m, pre, h) => {
         const c = CAST.find(x => x.handle.toLowerCase() === h.toLowerCase());
         const isMe = h.toLowerCase() === S.player.handle.toLowerCase();
@@ -11743,8 +12777,8 @@ AM.SpaceUI = function (X) {
     const opts = p.poll.map((opt, i) => {
       const pct = Math.round((w[i] / total) * 100);
       return results
-        ? `<div class="poll-opt${mine === i ? ' mine' : ''}"><span class="bar" style="width:${pct}%"></span><span>${esc(opt)}${mine === i ? ' · your pick' : ''}</span><span class="pct">${pct}%</span></div>`
-        : `<button class="poll-opt" data-act="poll" data-id="${p.id}" data-i="${i}"><span>${esc(opt)}</span></button>`;
+        ? `<div class="poll-opt${mine === i ? ' mine' : ''}"><span class="bar" style="width:${pct}%"></span><span>${W.space ? SP.words.line(opt, true) : esc(opt)}${mine === i ? ' · your pick' : ''}</span><span class="pct">${pct}%</span></div>`
+        : `<button class="poll-opt" data-act="poll" data-id="${p.id}" data-i="${i}"><span>${lineHTML(opt)}</span></button>`;
     }).join('');
     return `<div class="poll">${opts}<div class="poll-meta">${fmtNum(votes)} votes · ${closed ? 'Final results' : results ? 'You voted' : 'Tap to vote'}</div></div>`;
   }
@@ -11753,7 +12787,7 @@ AM.SpaceUI = function (X) {
     if (!q) return '';
     const a = author(q.by);
     return `<div class="quote-card" data-act="open-post" data-id="${q.id}"><div class="post-head">${avatarHTML(q.by, 'xs', false)}<span class="name">${esc(a.name)}</span><span class="handle">@${esc(a.handle)}</span></div>
-      <div class="post-text">${esc(trimText(q.text || (q.shot ? 'Screenshot' : 'Photo'), 160))}</div>${q.shot ? '<div class="quote-note">Screenshot attached</div>' : ''}</div>`;
+      <div class="post-text">${inWherish(q.text) ? lineHTML(q.text) : esc(trimText(q.text || (q.shot ? 'Screenshot' : 'Photo'), 160))}</div>${q.shot ? '<div class="quote-note">Screenshot attached</div>' : ''}</div>`;
   }
   function actionsHTML(p, t) {
     if (W.kids) {
@@ -11776,7 +12810,7 @@ AM.SpaceUI = function (X) {
     return `<article class="post${p.by === 'me' ? ' mine' : ''}${fresh ? ' fresh' : ''}" data-act="open-post" data-id="${p.id}" data-pid="${p.id}">
       ${avatarHTML(p.by)}
       <div class="post-body">${headHTML(p, t)}
-        ${p.text ? `<div class="post-text">${richText(p.text)}</div>` : ''}${mediaHTML(p)}${p.poll ? pollHTML(p) : ''}${p.quoteOf ? quoteCardHTML(p.quoteOf) : ''}
+        ${p.text ? `<div class="post-text">${richText(p.text, p.by)}</div>` : ''}${mediaHTML(p)}${p.poll ? pollHTML(p) : ''}${p.quoteOf ? quoteCardHTML(p.quoteOf) : ''}
         ${!p.learnId ? '' : W.space ? `<button class="chip soft learn-link" data-act="channel" data-ch="true">${I.tv}Suspiciously true</button>`
           : `<button class="chip soft learn-link" data-act="tab" data-tab="learn">${I.bulb}More in Learn</button>`}
         ${actionsHTML(p, t)}</div></article>`;
@@ -11890,7 +12924,7 @@ AM.SpaceUI = function (X) {
       const alts = q.split('|').map(s => s.trim()).filter(Boolean);
       const hit = s => alts.some(a => s.toLowerCase().includes(a));
       const people = CAST.filter(c => hit(c.name) || hit(c.handle));
-      const posts = S.posts.filter(p => p.t <= t && (hit(p.text || '') || (p.by !== 'me' && hit(C[p.by].handle)))).reverse().slice(0, 80);
+      const posts = S.posts.filter(p => p.t <= t && (hit(p.text || '') || (W.space && SP.words.has(p.text, hit)) || (p.by !== 'me' && hit(C[p.by].handle)))).reverse().slice(0, 80);
       body.innerHTML = (people.length ? `<div class="section-label">People</div>` + people.map(whoHTML).join('') : '') +
         `<div class="section-label">Posts</div>` + (posts.length ? posts.map(p => postHTML(p)).join('') : `<div class="empty"><b>Nothing yet</b>Try another word, or wait. ${esc(ST.world.name.charAt(0).toUpperCase() + ST.world.name.slice(1))} posts a lot.</div>`);
       return;
@@ -11898,7 +12932,7 @@ AM.SpaceUI = function (X) {
     const trends = trendList(t);
     const follow = shuffle(CAST.filter(c => !S.following[c.id] && c.id !== 'overheard'), AM.rng(S.flight.seed)).slice(0, 5);
     body.innerHTML = (W.space ? SP.rail() : '') + `<div class="section-label">Trending in ${esc(ST.world.name)}</div>` +
-      trends.map((tr, i) => `<button class="trend" data-act="search" data-q="${esc(tr.q)}" data-label="${esc(tr.tag)}"><span class="rank">${i + 1}</span><span class="t-main"><small>${tr.story ? 'Trending now' : 'Trending'}</small><b>#${esc(tr.tag)}</b><small>${fmtNum(tr.count)} posts</small></span>${tr.story && i < 3 ? '<span class="hot">Hot</span>' : ''}</button>`).join('') +
+      trends.map((tr, i) => `<button class="trend" data-act="search" data-q="${esc(tr.q)}" data-label="${esc(tr.tag)}"><span class="rank">${i + 1}</span><span class="t-main"><small>${tr.story ? 'Trending now' : 'Trending'}</small><b>#${esc(tr.tag)}</b><small>${fmtNum(tr.count)} posts</small></span>${tr.story && i < 3 ? '<span class="hot">Hot</span>' : ''}</button>`).join('') + (W.space ? SP.words.hourly() : '') +
       `<div class="section-label">Who to follow</div>` + follow.map(whoHTML).join('');
   }
   function whoHTML(c) {
@@ -11914,9 +12948,11 @@ AM.SpaceUI = function (X) {
     const list = S.notifs.filter(n => n.t <= t).slice().reverse();
     $('#activity-body').innerHTML = list.length ? list.map(n => {
       const ic = N_ICON[n.type] || N_ICON.flight;
-      return `<button class="notif${n.t > ui.activitySeen ? ' unread' : ''}" data-act="notif" data-id="${n.id}"><span class="n-icon ${ic[1]}">${I[ic[0]]}</span>
+      // What the captain said in Wherish is nowhere else, so it can be translated right here (and buttons can't sit in a button).
+      const said = n.type === 'flight' && inWherish(n.quote), tag = said ? 'div' : 'button';
+      return `<${tag} class="notif${n.t > ui.activitySeen ? ' unread' : ''}"${said ? '' : ` data-act="notif" data-id="${n.id}"`}><span class="n-icon ${ic[1]}">${I[ic[0]]}</span>
         <span class="n-main">${n.by && n.by.length ? `<span class="n-avs">${n.by.map(b => avatarHTML(b, 'xs', false)).join('')}</span>` : ''}
-        <span class="n-text">${n.html} <span class="n-time">· ${fmtAgo(t - n.t)}</span></span>${n.quote ? `<span class="n-quote">${esc(n.quote)}</span>` : ''}</span></button>`;
+        <span class="n-text">${n.html} <span class="n-time">· ${fmtAgo(t - n.t)}</span></span>${said ? richText(n.quote, 'zaz') : n.quote ? `<span class="n-quote">${lineHTML(n.quote)}</span>` : ''}</span></${tag}>`;
     }).join('') : '<div class="empty"><b>Quiet up here</b>Post something and see who shows up.</div>';
   }
 
@@ -11928,9 +12964,9 @@ AM.SpaceUI = function (X) {
     $('#messages-body').innerHTML =
       (convos.length ? convos.map(k => {
         const d = S.dms[k], m = d.msgs[d.msgs.length - 1], a = author(k);
-        const prev = d.choices ? 'Waiting for your reply' : m.kind === 'shot' ? 'Sent a screenshot' : (m.from === 'me' ? 'You: ' : '') + m.text;
+        const prev = d.choices ? 'Waiting for your reply' : m.kind === 'shot' ? 'Sent a screenshot' : (m.from === 'me' ? 'You: ' : '') + lineHTML(m.text);
         const unread = d.unread > 0 || !!d.choices;
-        return `<button class="convo${unread ? ' unread' : ''}" data-act="chat" data-who="${k}">${avatarHTML(k, '', false)}<span class="c-main"><b>${esc(a.name)}</b><small>${esc(prev)}</small></span>
+        return `<button class="convo${unread ? ' unread' : ''}" data-act="chat" data-who="${k}">${avatarHTML(k, '', false)}<span class="c-main"><b>${esc(a.name)}</b><small>${prev}</small></span>
           <span class="c-side"><span>${fmtAgo(t - m.t)}</span>${unread ? '<span class="c-dot"></span>' : ''}</span></button>`;
       }).join('') : '<div class="empty"><b>No messages yet</b>Characters will slide into your DMs. You can also start a chat below.</div>') +
       `<div class="section-label">Start a chat</div>` + starters.map(whoHTML).join('').replace(/data-act="profile"/g, 'data-act="chat"');
@@ -12055,7 +13091,7 @@ AM.SpaceUI = function (X) {
     keepScroll(body, () => {
       body.innerHTML = `<div class="thread-main" data-pid="${p.id}">
           <div class="tm-author">${avatarHTML(p.by)}<div class="tm-names"><span class="name" data-act="profile" data-who="${p.by}">${esc(a.name)}${verHTML(a)}</span><span class="handle">@${esc(a.handle)}</span></div></div>
-          ${p.text ? `<div class="post-text">${richText(p.text)}</div>` : ''}${mediaHTML(p)}${p.poll ? pollHTML(p) : ''}${p.quoteOf ? quoteCardHTML(p.quoteOf) : ''}
+          ${p.text ? `<div class="post-text">${richText(p.text, p.by)}</div>` : ''}${mediaHTML(p)}${p.poll ? pollHTML(p) : ''}${p.quoteOf ? quoteCardHTML(p.quoteOf) : ''}
           <div class="stamp">${clockTime(p.t - (S.skew || 0) + (S.skew || 0))} · ${p.t < S.flight.start ? 'Before your flight' : 'On ' + esc(S.flight.no)}</div>
           <div class="stats"${W.kids ? ' hidden' : ''}><span><b data-k="rp" data-full="1">${fmtNum(repostsNow(p, t))}</b> Reposts</span><span><b data-k="l" data-full="1">${fmtNum(likesNow(p, t))}</b> Likes</span><span><b data-k="v" data-full="1">${fmtNum(viewsNow(p, t))}</b> Views</span></div>
           ${actionsHTML(p, t)}</div>` +
@@ -12076,7 +13112,7 @@ AM.SpaceUI = function (X) {
     return `<div class="reply-row">${avatarHTML(r.by, 'sm')}<div class="post-body">
       <div class="post-head"><span class="name" data-act="profile" data-who="${r.by}">${esc(a.name)}</span>${verHTML(a)}<span class="handle">@${esc(a.handle)}</span><span class="time">· <span data-ts="${r.t}">${fmtAgo(t - r.t)}</span></span></div>
       ${to ? `<div class="reply-to">Replying to @${esc(author(to.by).handle)}</div>` : ''}
-      <div class="post-text">${richText(r.text)}</div>
+      <div class="post-text">${richText(r.text, r.by)}</div>
       <div class="r-actions"><button data-act="reply-to" data-post="${p.id}" data-rid="${r.id}">${I.reply}Reply</button>
         <button class="${liked ? 'on' : ''}" data-act="like-reply" data-post="${p.id}" data-rid="${r.id}" aria-label="Like reply">${W.kids ? I.star : I.heart}${W.kids ? '' : countText(r.likes + (liked ? 1 : 0))}</button>
         ${r.ratio ? '<span class="ratio-tag">RATIO</span>' : ''}${r.likedBy ? `<span class="liked-by">Liked by @${esc(author(r.likedBy).handle)}</span>` : ''}</div></div></div>`;
@@ -12171,7 +13207,7 @@ AM.SpaceUI = function (X) {
       if (m.t - lastStamp > 5 * MIN) { stamp = `<div class="chat-stamp">${clockTime(m.t)}</div>`; }
       lastStamp = m.t;
       if (m.kind === 'shot') return stamp + `<div class="bubble them shot-bubble">${shotHTML()}</div>`;
-      return stamp + `<div class="bubble ${m.from}">${richText(m.text)}</div>`;
+      return stamp + `<div class="bubble ${m.from}">${richText(m.text, m.from === 'me' ? 'me' : who)}</div>`;
     }).join('');
     const body = $('[data-role="body"]', pg.el);
     keepScroll(body, () => {
@@ -12183,7 +13219,7 @@ AM.SpaceUI = function (X) {
     const sig = (opts ? JSON.stringify(d.choices) : '') + (blocked ? ':blocked:' + !!S.apologized[who] : '');
     if (ch.dataset.sig !== sig) {
       ch.dataset.sig = sig;
-      ch.innerHTML = blocked ? `<div class="choices"><div class="choices-label">@${esc(a.handle)} blocked you</div><p class="blocked-note">You can't message them right now.</p>${S.apologized[who] ? '<p class="blocked-note">Apology sent. It\'s up to them now.</p>' : `<button class="choice" data-act="apologize" data-who="${who}">Send an apology</button>`}</div>` : opts ? `<div class="choices"><div class="choices-label">Your reply</div>${opts.map((o, i) => `<button class="choice" data-act="choice" data-who="${who}" data-i="${i}">${esc(o.label)}</button>`).join('')}</div>` : '';
+      ch.innerHTML = blocked ? `<div class="choices"><div class="choices-label">@${esc(a.handle)} blocked you</div><p class="blocked-note">You can't message them right now.</p>${S.apologized[who] ? '<p class="blocked-note">Apology sent. It\'s up to them now.</p>' : `<button class="choice" data-act="apologize" data-who="${who}">Send an apology</button>`}</div>` : opts ? `<div class="choices"><div class="choices-label">Your reply</div>${opts.map((o, i) => `<button class="choice" data-act="choice" data-who="${who}" data-i="${i}">${lineHTML(o.label)}</button>`).join('')}</div>` : '';
       $('[data-role="composer"]', pg.el).hidden = !!opts || blocked;
     }
   }
@@ -12218,10 +13254,10 @@ AM.SpaceUI = function (X) {
     const w = openSheet('New post', `
       <div class="compose">${avatarHTML('me', '', false)}<div>
         <textarea id="compose-text" maxlength="280" placeholder="${W.kids ? `What's up, ${esc(first(S.player.name))}?` : W.space ? 'What\'s happening, and in which dimension?' : 'What\'s happening at 37,000 feet?'}" aria-label="Post text"></textarea>
-        <div id="compose-photo"></div><div class="compose-warn" id="compose-warn" hidden></div></div></div>
+        <div id="compose-photo"></div><div class="compose-wh" id="compose-wh" hidden></div><div class="compose-warn" id="compose-warn" hidden></div></div></div>
       <div class="prompt-row">${prompts.map(p => `<button class="chip soft" data-act="prompt" data-text="${esc(p)}">${esc(p)}</button>`).join('')}</div>`,
       `<div class="compose-foot"><div class="left">${W.kids ? '' : `<label class="icon-btn file-btn" aria-label="Add a photo">${I.image}<input type="file" id="compose-file" accept="image/*"></label>`}
-        <button class="icon-btn${W.kids ? ' draw-big' : ''}" data-act="draw" aria-label="Draw something">${I.brush}${W.kids ? '<span>Draw</span>' : ''}</button><span class="count-ring" id="compose-count">280</span></div>
+        <button class="icon-btn${W.kids ? ' draw-big' : ''}" data-act="draw" aria-label="Draw something">${I.brush}${W.kids ? '<span>Draw</span>' : ''}</button>${W.space ? SP.words.toggle() : ''}<span class="count-ring" id="compose-count">280</span></div>
         <button class="btn primary" data-act="post-now" id="post-btn" disabled>Post</button></div>`);
     ui.compose = { photo: null, tag: null, drawing: false, clip: clip || null };
     const ta = $('#compose-text', w);
@@ -12238,6 +13274,7 @@ AM.SpaceUI = function (X) {
     const left = 280 - ta.value.length, cnt = $('#compose-count');
     cnt.textContent = left; cnt.classList.toggle('warn', left < 20);
     $('#post-btn').disabled = !ta.value.trim() && !ui.compose.photo && !ui.compose.clip;
+    if (W.space) SP.words.preview();
   }
   function renderComposePhoto() {
     const box = $('#compose-photo');
@@ -12383,11 +13420,12 @@ AM.SpaceUI = function (X) {
     if (old) old.remove();
     const el = document.createElement('div');
     el.className = 'pa'; el.dataset.act = 'pa-close';
-    el.innerHTML = `<span class="pa-icon">${I.speaker}</span><div><small>${W.space ? 'Announcement, all dimensions' : 'Cabin announcement'}</small><span>${esc(text)}</span></div>`;
+    el.innerHTML = `<span class="pa-icon">${I.speaker}</span><div><small>${W.space ? 'Announcement, all dimensions' : 'Cabin announcement'}</small><span>${lineHTML(text)}</span></div>`;
     const strip = $('#strip').getBoundingClientRect(), app = $('#app').getBoundingClientRect();
     el.style.top = Math.round(strip.bottom - app.top + 8) + 'px';
     $('#overlay').appendChild(el);
-    setTimeout(() => el.remove(), 8000);
+    setTimeout(() => el.remove(), inWherish(text) ? 14000 : 8000);
+    if (inWherish(text)) SP.words.announce(el);
     chime(!!b.chime);
     if (b.shake) { const v = $('#views'); v.classList.add('shake'); setTimeout(() => v.classList.remove('shake'), 1300); }
   }
@@ -12399,7 +13437,7 @@ AM.SpaceUI = function (X) {
     const el = document.createElement('div');
     el.className = 'toast'; el.dataset.act = 'toast';
     ui.toastGo = o.go || null;
-    el.innerHTML = `${avatarHTML(o.who, 'sm', false)}<div><b>${esc(o.title)}</b><span>${esc(o.text)}</span></div>`;
+    el.innerHTML = `${avatarHTML(o.who, 'sm', false)}<div><b>${esc(o.title)}</b><span>${lineHTML(o.text)}</span></div>`;
     $('#overlay').appendChild(el);
     ui.toastTimer = setTimeout(() => el.remove(), 4500);
   }
@@ -12728,7 +13766,7 @@ AM.SpaceUI = function (X) {
         if (!text && !ui.compose.photo && !ui.compose.clip) break;
         const warn = kidCheck(text), wb = $('#compose-warn');
         if (warn) { if (wb) { wb.hidden = false; wb.textContent = warn; } break; }
-        playerPost({ text, photo: ui.compose.photo, drawing: !!ui.compose.drawing, clip: ui.compose.photo ? null : ui.compose.clip,
+        playerPost({ text, wh: ui.compose.wh, photo: ui.compose.photo, drawing: !!ui.compose.drawing, clip: ui.compose.photo ? null : ui.compose.clip,
           tag: ui.compose.photo ? ui.compose.tag : ui.compose.clip ? 'space' : null });
         closeSheet(); closeAllPages(); setTab('home'); ui.prevRevealed = S.revealedUntil - 1; renderHome(true); $('#v-home').scrollTop = 0;
         break;
@@ -12861,7 +13899,7 @@ AM.SpaceUI = function (X) {
   }
   // Old saves predate some fields; fill them in so the engine never meets an undefined.
   function migrate(s) {
-    ['rel', 'argue', 'learned', 'quiz', 'dmSent', 'followedBy', 'blocked', 'insults', 'apologized'].forEach(k => { if (!s[k]) s[k] = {}; });
+    ['rel', 'argue', 'learned', 'quiz', 'dmSent', 'followedBy', 'blocked', 'insults', 'apologized', 'tr'].forEach(k => { if (!s[k]) s[k] = {}; });
     s.world = worldKind(s.world);
     if (!ST || ST !== worldData(s.world).STORY) useWorld(s.world);
     if (!ST.game.teams.includes(s.flight.winner)) s.flight.winner = ST.game.teams[0];
@@ -12872,8 +13910,8 @@ AM.SpaceUI = function (X) {
   // The space world's own screens (the start choice, the channels, the Remote's clicks) live in space-ui.js.
   // It is null where there is no space art to show, and then the app is Harbor City and Treetop Town as before.
   const SP = AM.SpaceUI ? AM.SpaceUI({ state: () => S, world: () => W, cast: () => C, story: () => ST, ctx, fill, ui, I, $, $$, esc, clamp, rand, pick, shuffle,
-    fmtNum, fmtDur, now, progress, author, avatarHTML, verHTML, toast, saveSoon, tone, showBoarding, setTab, closeAllPages, openCompose, closeSheet,
-    redraw: () => { renderHome(true); refreshOpen(); } }) : null;
+    fmtNum, fmtDur, now, progress, author, avatarHTML, verHTML, toast, saveSoon, tone, showBoarding, setTab, closeAllPages, openCompose, openSheet, closeSheet,
+    rich: s => plainText(s), redraw: () => { renderHome(true); refreshOpen(); } }) : null;
 
   // ---------- boot ----------
   function boot(snapshot) {
@@ -12911,6 +13949,7 @@ AM.SpaceUI = function (X) {
       return;
     }
     reindex();
+    if (W.space) SP.words.restore(S);
     // A flight that began before 0.4.0 never saw the choice on the first screen, so its passenger hears about it once.
     const tell = SP && W.kind === 'city' && !S.sawSpace && progress(now()) < 1;
     if (tell) addNotif({ t: now(), type: 'flight', html: '<b>New: space social media.</b> 25 strange characters and 17 shows from other dimensions. To go there, start a new flight in Settings.', go: { settings: true } });
@@ -12928,7 +13967,7 @@ AM.SpaceUI = function (X) {
   window.__airplaneMode = {
     state: () => S,
     skipTo: f => { if (!S) return; S.skew = (S.skew || 0) + Math.max(0, S.flight.start + S.flight.duration * f - now()); tick(); return progress(now()); },
-    post: (text, tag) => { const p = playerPost({ text, tag }); renderHome(true); return p.id; },
+    post: (text, tag, wh) => { const p = playerPost({ text, tag, wh }); renderHome(true); return p.id; },
     choose: (who, i) => choose(who, i),
     reply: (postId, text, rid) => sendReply(postId, text, rid),
     dm: (who, text) => sendDm(who, text),

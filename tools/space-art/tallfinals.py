@@ -4,7 +4,7 @@ import os, sys, time
 from films import blender
 SP = 'E:/ClaudeWork/airplane-mode/space'; OUT = SP + '/final_tall'
 NAMES = ('spoon tuesday void rocketlot poster station islands donut snowglobe laundry coffee pancakes beach eyeflowers clones gravball '
-         'nebula galaxy giant singularity rings sofa market mushrooms desert cocktail trophy spaghetti rave lecture picnic portal').split()
+         'nebula galaxy giant singularity rings sofa market mushrooms desert cocktail trophy spaghetti rave lecture picnic portal lesson').split()
 missing = lambda ns: [n for n in ns if not (os.path.exists('%s/%s.png' % (OUT, n)) and os.path.exists('%s/%s_z.npy' % (OUT, n)))]
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)

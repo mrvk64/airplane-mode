@@ -8,6 +8,7 @@ AM.SpaceUI = function (X) {
   const P = AM.Pack, D = AM.SPACE;
   if (!P || !D) return null; // the claude.ai page has no space art, so it has no space either
   const { ui, I, $, $$, esc, clamp, rand, pick, shuffle, fmtNum, fmtDur, now, progress } = X;
+  const words = AM.SpaceTranslate(X);   // Wherish: signs, translations, the phrasebook
   const root = document.documentElement, calm = matchMedia('(prefers-reduced-motion: reduce)');
   const inSpace = () => X.world() && X.world().space;
   const SHOWS = {};
@@ -371,11 +372,11 @@ AM.SpaceUI = function (X) {
     const next = () => {
       if (my !== talkId) return;
       if (k >= lines.length) { box.classList.add('end'); later(() => { if (my !== talkId) return; lines = linesFor(card.show); k = 0; next(); }, card.show.id === 'true' ? 5200 : 2400); return; }
-      const l = lines[k++], who = Array.isArray(l) ? l[0] : '', text = X.fill(Array.isArray(l) ? l[1] : l);
+      const l = lines[k++], who = Array.isArray(l) ? l[0] : '', line = X.fill(Array.isArray(l) ? l[1] : l), text = line.replace(/~/g, '');
       box.classList.remove('end');
-      box.innerHTML = (who ? `<small>${esc(who)}</small>` : '') + `<p>${text.split(' ').map(w => `<span>${esc(w)}</span>`).join(' ')}</p>`;
-      const words = $$('p span', box), all = n => words.forEach((w, i) => w.classList.toggle('on', i < n));
-      if (calm.matches) { all(words.length); later(next, 1600 + text.length * 55); return; }
+      box.innerHTML = (who ? `<small>${esc(who)}</small>` : '') + `<p>${words.parts(line.includes('~') ? line : line + '~').map(([x, alien]) => x.trim().split(' ').map(w => (alien ? `<span class="wh-cap"><b class="wh" translate="no">${esc(w)}</b><small>${esc(w)}</small></span>` : `<span>${esc(w)}</span>`)).join(' ')).join(' ')}</p>`;
+      const words_ = $$('p > span', box), all = n => words_.forEach((w, i) => w.classList.toggle('on', i < n));
+      if (calm.matches) { all(words_.length); later(next, 1600 + text.length * 55); return; }
       if (speaks() && text.replace(/\[[^\]]*\]/g, '').trim()) {
         const u = new SpeechSynthesisUtterance(text.replace(/\[[^\]]*\]/g, '').replace(/[^\p{L}\p{N}\s.,!?'"$%:;-]/gu, ' ')), v = card.show.voice || {}, seed = AM.hash(who || card.show.id);
         const vo = localVoice(seed);
@@ -383,14 +384,14 @@ AM.SpaceUI = function (X) {
         u.pitch = clamp((v.pitch || 1) + ((seed % 7) - 3) * 0.06, 0.1, 2); u.rate = clamp(v.rate || 1, 0.5, 1.8);
         let done = false, n = 0;
         const pace = setInterval(() => { if (my !== talkId) { clearInterval(pace); return; } all(++n); }, 330 / u.rate);
-        const fin = () => { if (done) return; done = true; clearInterval(pace); if (my !== talkId) return; all(words.length); later(next, 650); };
+        const fin = () => { if (done) return; done = true; clearInterval(pace); if (my !== talkId) return; all(words_.length); later(next, 650); };
         u.onend = fin; u.onerror = fin;
         later(fin, 2500 + text.length * 120);
         speechSynthesis.speak(u);
         return;
       }
       let n = 0;
-      const step = () => { if (my !== talkId) return; all(++n); if (n < words.length) later(step, 95 + words[n - 1].textContent.length * 17 + (/[.!?,:]$/.test(words[n - 1].textContent) ? 190 : 0)); else later(next, 1050 + text.length * 26); };
+      const step = () => { if (my !== talkId) return; all(++n); if (n < words_.length) later(step, 95 + words_[n - 1].textContent.length * 17 + (/[.!?,:]$/.test(words_[n - 1].textContent) ? 190 : 0)); else later(next, 1050 + text.length * 26); };
       step();
     };
     later(next, 520);
@@ -516,7 +517,7 @@ AM.SpaceUI = function (X) {
   // ---------- the Remote's clicks ----------
   // For about a minute the whole app is on another channel. A tap on the display puts it back.
   const FX = {
-    gravity: ['GRAVITY', 'OFF'], mono: ['YEAR', '1954'], kevin: ['EVERYONE', 'KEVIN'], upside: ['THIS WAY UP', 'NO'], sea: ['AIR', 'WATER'], vhs: ['TRACKING', 'BAD'], disco: ['MOOD', 'DISCO']
+    gravity: ['GRAVITY', 'OFF'], mono: ['YEAR', '1954'], kevin: ['EVERYONE', 'KEVIN'], upside: ['THIS WAY UP', 'NO'], sea: ['AIR', 'WATER'], vhs: ['TRACKING', 'BAD'], disco: ['MOOD', 'DISCO'], tongue: ['LANGUAGE', 'WHERISH']
   };
   let fxNow = null;
   function fx(name) {
@@ -589,6 +590,7 @@ AM.SpaceUI = function (X) {
 
   // Everything the space screens react to. Returns true when it took the click.
   function click(a, d, el) {
+    if (words.click(a, d, el)) return true;
     const S = X.state();
     switch (a) {
       case 'pick-world': pickWorld(d.kind); return true;
@@ -631,5 +633,5 @@ AM.SpaceUI = function (X) {
 
   return { ALGOS: [['balanced', 'For you'], ['drama', 'More drama'], ['wholesome', 'Wholesome'], ['memes', 'Weirder']],
     PHASES: { climb: 'Leaving reality', cruise: 'Between dimensions', descent: 'Re-entering', landed: 'Landed' },
-    start, dress, face, poster, sceneHTML, clipHTML, banner, watch, rail, packText, settingsHTML, sync, world, click, tick, fx, nameOf, jump, show: id => SHOWS[id] };
+    start, dress, face, poster, sceneHTML, clipHTML, banner, watch, rail, packText, settingsHTML, sync, world, click, tick, fx, nameOf, jump, words, show: id => SHOWS[id] };
 };

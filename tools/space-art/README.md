@@ -12,7 +12,8 @@ and `Pillow`. Only render with one Blender at a time: three at once made the gra
 | --- | --- |
 | `amlib.py`, `scenelib.py` | The toolbox: shapes, fur, eyes, mouths, materials, lights, planets, cameras |
 | `cast_a.py`, `cast_b.py`, `cast_c.py`, `players.py` | The 25 characters and the 12 aliens a player can be |
-| `scenes_a.py`, `scenes_b.py`, `scenes_c.py` | The scenes in the feed, one function each |
+| `scenes_a.py`, `scenes_b.py`, `scenes_c.py`, `scenes_d.py` | The scenes in the feed, one function each; `scenes_d.py` has the two with alien writing in them |
+| `make-font.py`, `wherish.ttf` | The alien alphabet: draws every sign, and writes the font for Blender and the smaller one for the app (`src/wherish.woff2`). Needs `fonttools`, `skia-pathops` and `brotli` |
 | `channels.py` | The 17 animated shows, one function each (`ch_news`, `ch_soup`, ...) |
 | `tallcams.py`, `tallshots.py` | Tall versions of the scenes for the channels, with a map of how near everything is |
 | `portraits.py`, `shots.py` | Render portraits and scenes |
@@ -22,7 +23,10 @@ and `Pillow`. Only render with one Blender at a time: three at once made the gra
 | `encode.py`, `film.py`, `autofilm.py` | Turn finished frames into H.264 films with a first picture |
 | `looptest.py` | Checks without rendering that a show starts again without a jump: everything must stand where it stood |
 | `render.sh` | Starts Blender in the background with one of these scripts and shows only their own lines |
-| `tallprev.sh`, `chprev.py`, `sheet.py` | Rough previews on the processor (tall pictures, moments of a show), and many pictures on one sheet for looking. A tall phone cuts about 11 % off each side of a show: keep lettering away from the sides |
+| `tallprev.sh`, `chprev.py`, `sheet.py` | Rough previews on the processor (tall pictures, moments of a show), and many pictures on one sheet for looking. A tall phone cuts 11 to 14 % off each side of a tall picture: keep lettering away from the sides |
+
+With `AM_CPU=1` in front, `shots.py` renders on the processor instead of the graphics card: slower (4 to 8 minutes for a
+scene at full size), but it bothers nobody.
 
 To change a scene: edit its function, look at it with `tallprev.sh 4 station`, delete its old picture from the
 `final` or `final_tall` folder, run `finals.py scenes` or `tallfinals.py station`, then `export.py stills station` or

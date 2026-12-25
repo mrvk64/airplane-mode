@@ -3,7 +3,7 @@ import sys, os, traceback
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from amlib import *
 MODS = []
-for m in ('scenes_a', 'scenes_b', 'scenes_c'):
+for m in ('scenes_a', 'scenes_b', 'scenes_c', 'scenes_d'):
     try:
         MODS.append(__import__(m))
     except ModuleNotFoundError as e:
@@ -18,6 +18,9 @@ for name in a[4:]:
         clear()
         random.seed(7)
         setup(w, h, samples)
+        if os.environ.get('AM_CPU'):              # a rough look while the card is busy
+            bpy.context.scene.cycles.device = 'CPU'
+            bpy.context.scene.cycles.denoising_use_gpu = False
         next(getattr(m, name) for m in MODS if hasattr(m, name))()
         print('AM_BUILT %s %.1fs' % (name, time.time() - t), flush=True)
         still(os.path.join(out, name + '.png'))

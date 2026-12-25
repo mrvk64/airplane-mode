@@ -4,7 +4,7 @@ import os, sys, cv2, numpy as np
 from concurrent.futures import ThreadPoolExecutor
 from grade import finish, load, save
 FIN = 'E:/ClaudeWork/airplane-mode/space/final/'; OUT = 'M:/Airplane Mode/site/space/'
-SCENES = 'diner sofa whale market mushrooms islands desert beach donut coffee cocktail pancakes hats spoon tuesday picnic snowglobe eyeflowers trophy laundry singularity giant eclipse wormkit wormafter pudding gravball rings nebula galaxy station rocketlot spaghetti void rave poster clones lecture marathon tvwall portal'.split()
+SCENES = 'diner sofa whale market mushrooms islands desert beach donut coffee cocktail pancakes hats spoon tuesday picnic snowglobe eyeflowers trophy laundry singularity giant eclipse wormkit wormafter pudding gravball rings nebula galaxy station rocketlot spaghetti void rave poster clones lecture marathon tvwall portal alley lesson'.split()
 # where the face is in each portrait: middle x, middle y, size (all as a part of the picture)
 FACE = dict(edna=(.5, .47, .74), blorp=(.5, .5, .72), hollis=(.5, .46, .60), gorb=(.49, .47, .62), zib=(.5, .43, .60), wub=(.5, .42, .62), vanta=(.5, .39, .68), brock=(.47, .42, .60),
     solenne=(.5, .5, .68), trip=(.5, .46, .68), fib=(.5, .43, .74), doug=(.5, .40, .56), jar=(.5, .47, .60), hayley=(.5, .52, .64), iris=(.5, .5, .78), soup=(.5, .46, .62),

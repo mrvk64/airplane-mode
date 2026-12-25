@@ -7,9 +7,10 @@ from tallcams import TALL, dress
 
 
 AIR = ('stm', 'cone')     # steam and light beams: made of a solid material that is mostly clear
+SOLID = ('lesson',)       # scenes whose clear glass counts after all: a jar close by, with a wall far behind it
 
 
-def depth(path):
+def depth(path, solid=False):
     """How far away everything is, as a small 32-bit picture (0 = nothing there). See-through things don't count."""
     s = bpy.context.scene
     m = bpy.data.materials.new('depth')
@@ -24,7 +25,7 @@ def depth(path):
             ob.hide_render = True
         for sl in ob.material_slots:
             nt = sl.material and sl.material.node_tree
-            if nt and any(n.bl_idname in ('ShaderNodeBsdfTransparent', 'ShaderNodeVolumePrincipled', 'ShaderNodeVolumeScatter', 'ShaderNodeEmission') and n.bl_idname != 'ShaderNodeEmission' for n in nt.nodes):
+            if nt and any(n.bl_idname in ('ShaderNodeBsdfTransparent', 'ShaderNodeVolumePrincipled', 'ShaderNodeVolumeScatter', 'ShaderNodeEmission') and n.bl_idname != 'ShaderNodeEmission' for n in nt.nodes) and not (solid and sl.material.name.split('.')[0] == 'thin'):
                 ob.hide_render = True
             if sl.material and sl.material.name.split('.')[0] in AIR:
                 ob.hide_render = True
@@ -53,7 +54,7 @@ def depth(path):
     os.remove(path)
 
 
-MODS = [__import__(m) for m in ('scenes_a', 'scenes_b', 'scenes_c')]
+MODS = [__import__(m) for m in ('scenes_a', 'scenes_b', 'scenes_c', 'scenes_d')]
 a = argv()
 zonly = 'zonly' in a                                    # only the distances, the picture itself exists already
 a = [x for x in a if x != 'zonly']
@@ -90,7 +91,7 @@ for name in a[5:]:
         t = time.time()
         if not zonly:
             still(os.path.join(out, name + '.png'))
-        depth(os.path.join(out, name + '_z.exr'))
+        depth(os.path.join(out, name + '_z.exr'), name in SOLID)
         print('AM_TALL %s %.1fs' % (name, time.time() - t), flush=True)
     except Exception:
         print('AM_FAIL', name, flush=True)

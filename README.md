@@ -9,8 +9,9 @@ The first screen asks what you want: regular social media or space social media.
   that match your tone (snark gets snark back, rage bait gets taken).
 - **The Elsewhere** (space): every dimension posts at once. Somebody has the remote control for reality and keeps
   pressing buttons, so gravity goes off, the screen lands upside down or it's 1954 for a minute; who it is changes
-  every flight. A love story across a time difference has four endings. And there are the channels: 16 shows, 16
-  adverts from other dimensions, true facts, any number you dial, and one you weren't supposed to find.
+  every flight. A love story across a time difference has four endings. And there are the channels: 17 shows, 16
+  adverts from other dimensions, true facts, any number you dial, and one you weren't supposed to find. Now and then
+  somebody posts in **Wherish**, the local language, with an alphabet of its own: tap Translate, or have it read aloud.
 - **Treetop Town** (kids, locked with a parent PIN): animal friends, a gentle mystery, a baby bird learning
   to fly, a drawing pad instead of photos, stars instead of like counts, and a word filter.
 - **Learn tab** (Harbor City and Treetop Town): a swipe-through deck of fact-checked facts, quizzes and myth-busters.
@@ -63,6 +64,9 @@ The icons come from `node tools/make-icons.js` (writes `site/icons/`); you only 
 | `src/js/space-cast.js`, `space-story.js`, `space-feed.js`, `space-replies.js`, `space-tone.js` | The Elsewhere, in the same shapes as Harbor City |
 | `src/js/space-channels.js` | Everything that's on: shows, adverts, true facts and the parts for dialled numbers |
 | `src/js/space-ui.js`, `src/space.css` | The start screen, the channels, the Remote's clicks, pictures and films in the feed |
+| `src/js/space-wherish.js`, `src/wherish.woff2` | Wherish: its words and rules, the translator, the voice and the alphabet |
+| `src/js/space-signs.js` | Everything said in Wherish or about it: posts, replies, a chat, a channel, moments in the story |
+| `src/js/space-translate.js` | Signs on the screen: Translate, word for word, word cards, the phrasebook, writing in Wherish |
 | `src/js/space-art.js` | Downloads the space pictures and films once and keeps them |
 | `src/js/space-depth.js` | Tall pictures with depth: they move as you tilt the phone |
 | `src/js/app.js` | The engine and the app |
@@ -84,6 +88,21 @@ Every picture and film of the Elsewhere was modelled, lit and rendered for this 
   data it waits until somebody picks space.
 - The start screen and Settings show how far the packing is. If the plane leaves halfway, the feed works with what is
   there and a channel without its film says NO SIGNAL.
+
+## Wherish
+
+The aliens' language was invented for this app: about 160 words, a few rules (say a word twice and there is more than
+one of it; `la` at the end makes it a place, `bo` a person) and 25 signs, drawn by `tools/space-art/make-font.py`.
+
+- **To write a line in it:** `say('plim, bobo!', 'Hello, everybody!')` in `space-signs.js`. Everything else in the app sees
+  the English (search, saved flights, the AI); only the screen shows the signs. A third value is a remark next to
+  "Translated from Wherish", a fourth sets what "word for word" says. No `{placeholders}` in these lines.
+- **A single word in English text** can be tapped when it is one of the famous ones (`frimble`, `grubnit`, `mloop`...) or
+  stands next to another Wherish word.
+- The build stops when a line uses a word the language doesn't have, or when a new word clashes with another.
+- Whatever a player writes can be put into Wherish too. English words without a translation get one made up for them,
+  always the same one. Somebody who asks "what does snorfla mean?" gets an answer.
+- The voice is made in the browser from a buzz, some breath and five resonances; there are no recordings.
 
 ## AI replies
 
@@ -118,7 +137,9 @@ In the installed app, Settings → AI replies downloads a small language model o
   Scored blind on 22 questions (2026-12-23): about 18 good answers, against 5 for the way above. Without the model,
   characters answer with a line of their own about the subject.
 - **A nervous passenger** ("I'm scared", "so much turbulence") gets comfort before anything else, in every world, in
-  public and in private. Always a hand-written line: no jokes, no rivals, no model. The same goes for sad posts.
+  public and in private. Always a hand-written line: no jokes, no rivals, no model. The same goes for sad posts, and for
+  somebody who has lost a person or a pet or has one in the hospital. Whoever writes that they don't want to live gets
+  a single plain answer, out of character, that points to the crew or, in the kids' world, to the grown-up next to them.
 - Lines that mention accidents, real platforms or brands, contain code-like junk or other alphabets, read like a
   refusal, recite the instructions, call you "he" or "she", or fail the safety filter are thrown out.
 - Kids mode never uses the model.

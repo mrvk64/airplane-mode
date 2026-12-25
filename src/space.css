@@ -1,6 +1,10 @@
 /* The space world. Everything here is on top of app.css: `.space` sits on <html> while a space flight is on, `.warp`
    on the pass and the recap that belong to one, and the start screen shows before either. Nothing in the two other
    worlds changes. No backdrop blur in anything that scrolls: phones drop frames on it. */
+/* The alien alphabet. The build puts the font itself in here, so it's there without a download. WherishFit is the same
+   one, a bit smaller, for the minute in which the Remote switches the whole app over to it. */
+@font-face { font-family: "Wherish"; src: url("wherish.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "WherishFit"; src: url("wherish.woff2") format("woff2"); font-display: block; size-adjust: 80%; }
 :root.space {
   --bg: #04070F; --surface: #070B19; --raised: rgba(132, 184, 255, 0.1); --ink: #EDF5FF; --muted: #A3B7D6; --faint: #64799A; --line: rgba(146, 190, 255, 0.15);
   --accent: #FF7A45; --accent-ink: #21060E; --accent-soft: rgba(255, 92, 110, 0.2); --link: #5CE1FF; --like: #FF5C93; --repost: #52EFB4;
@@ -327,3 +331,114 @@ img.gone { visibility: hidden; }
   .pack-chip { margin-top: 9px; }
   .spc .h-copy { bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
 }
+
+/* ---------- Wherish ---------- */
+.wh { font-family: "Wherish", var(--font-body); font-weight: 400; font-size: 1.38em; line-height: 1.32; letter-spacing: 0; word-spacing: 0.1em; text-transform: none; color: #A6ECFF; text-shadow: 0 0 12px rgba(92, 225, 255, 0.55), 0 0 2px rgba(92, 225, 255, 0.5); }
+.wh i, .w-one b { font-style: normal; transition: color 0.12s, text-shadow 0.12s; }
+.wh i.on, .w-one.on b { color: #FFFFFF; text-shadow: 0 0 16px #FF8FC8, 0 0 5px #FFFFFF; }
+.wh-t[data-act] { cursor: pointer; }
+.wh-t { animation: wh-show 0.25s; }
+@keyframes wh-show { from { opacity: 0.2; } }
+.wh-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; margin-top: 3px; font-size: 13.5px; line-height: 1.3; white-space: normal; color: var(--muted); }
+.wh-bar small { flex: 0 0 100%; font-size: 13px; padding: 5px 0 0; }
+.wh-bar button { min-height: 34px; font-size: 13.5px; font-weight: 600; color: var(--link); }
+.wh-ear { display: inline-flex; align-items: center; gap: 7px; color: var(--link); font-weight: 600; }
+.wh-bar .wh-ear { padding: 0 6px; margin-left: -6px; }
+.wh-ear svg { width: 19px; height: 19px; flex: none; }
+.wh-ear.on { color: #FF9CCB; }
+.wh-ear.on svg { animation: wh-ear 0.5s ease-in-out infinite alternate; }
+@keyframes wh-ear { to { transform: scale(1.18); } }
+/* While a text turns into English: the finished word already takes its place, and the signs lie on top of it. */
+.wh-in { position: relative; color: transparent; }
+.wh-in::after { content: attr(data-s); position: absolute; left: 50%; bottom: -0.12em; transform: translateX(-50%); font-family: "Wherish"; font-size: 1.16em; line-height: 1.2; white-space: nowrap; color: #A6ECFF; text-shadow: 0 0 12px rgba(92, 225, 255, 0.7); }
+.wh-in.in { color: inherit; animation: wh-land 0.34s ease-out; }
+.wh-in.in::after { content: none; }
+@keyframes wh-land { from { color: #FFFFFF; text-shadow: 0 0 14px #5CE1FF; } }
+/* Word for word: sign, sound, meaning. */
+.wh-words { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 7px 2px; margin: 9px 0 3px; padding: 9px 7px 8px; border-radius: 14px; background: rgba(92, 225, 255, 0.07); border: 1px solid rgba(120, 210, 255, 0.2); white-space: normal; }
+.w-one { display: grid; justify-items: center; gap: 1px; padding: 3px 6px; border-radius: 10px; line-height: 1.2; }
+.w-one:active { background: rgba(92, 225, 255, 0.16); }
+.w-one b { font-size: 23px; line-height: 1.25; }
+.w-one small { font-size: 11.5px; color: var(--muted); }
+.w-one span { font-size: 13.5px; font-weight: 600; }
+.w-plain { align-self: flex-end; padding: 0 5px 3px; font-size: 13.5px; color: var(--muted); }
+.wword { text-decoration: underline dotted 1.5px rgba(92, 225, 255, 0.8); text-underline-offset: 3px; cursor: pointer; }
+/* in the places around it */
+.bubble .wh-box { display: block; }
+.bubble.me .wh { color: #FFFFFF; text-shadow: 0 0 10px rgba(190, 240, 255, 0.8); }
+.bubble.me .wh-bar, .bubble.me .wh-bar button, .bubble.me .wh-ear { color: rgba(255, 255, 255, 0.9); }
+.bubble.me .wh-bar button { text-decoration: underline; text-underline-offset: 3px; }
+.bubble.me .wh-ear { text-decoration: none; }
+.bubble.me .wh-words { background: rgba(6, 14, 50, 0.32); border-color: rgba(255, 255, 255, 0.24); }
+.bubble.me .w-one small { color: rgba(255, 255, 255, 0.76); }
+.choice .wh { color: inherit; font-size: 1.32em; }
+.choice:hover .wh { text-shadow: none; }
+.toast .wh, .n-quote .wh, .convo .wh, .quote-card .wh { font-size: 1.22em; line-height: 1.1; }
+.toast > div > span .wh, .toast [data-whl] { display: inline; }
+.notif .wh-box { display: block; margin-top: 3px; font-size: 14.5px; }
+.space .strip .seatbelt { align-items: baseline; }
+.space .strip .seatbelt svg { align-self: center; }
+.pa .wh { font-size: 1.36em; color: #FFE3F0; text-shadow: 0 0 12px rgba(255, 150, 200, 0.7); }
+.pa .wh-in::after { color: #FFE3F0; }
+.poll-opt em { font-style: normal; font-weight: 500; color: var(--muted); }
+.poll-opt [data-whl], .poll-opt .wh { position: static; }
+.ch-cap p > span.wh-cap { display: inline-grid; justify-items: center; line-height: 1.05; vertical-align: bottom; margin: 0 3px; }
+.wh-cap b { font-size: 35px; line-height: 1.15; color: #FFE27A; text-shadow: 0 0 16px rgba(255, 210, 90, 0.8), 0 1px 4px rgba(0, 0, 0, 0.8); }
+.ch-cap .wh-cap small { margin: 0; padding: 0; background: none; color: #FFFFFF; font-family: var(--font-body); font-size: 15px; letter-spacing: 0; text-transform: none; }
+
+/* a word, the word of the hour */
+.w-card { display: grid; gap: 4px; text-align: center; justify-items: center; }
+.w-big { padding: 6px 0 0; font-size: min(92px, calc((100vw - 52px) / var(--fit, 6) / 0.64)); line-height: 1.12; text-shadow: 0 0 34px rgba(92, 225, 255, 0.75), 0 0 6px rgba(160, 240, 255, 0.7); }
+.w-name { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px 12px; }
+.w-name > b { font-size: 21px; }
+.w-name > small { font-size: 14px; font-style: italic; color: var(--muted); }
+.w-card .wh-ear { align-self: center; height: 40px; padding: 0 14px; border-radius: 20px; background: var(--raised); font-size: 14px; }
+.sheet-body .w-means { margin: 8px 0 10px; max-width: 34ch; font-size: 16.5px; line-height: 1.42; color: var(--ink); text-wrap: pretty; }
+.w-two { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; padding: 6px 14px; border-radius: 16px; background: rgba(92, 225, 255, 0.07); border: 1px solid rgba(120, 210, 255, 0.2); }
+.w-two > i { font-style: normal; color: var(--muted); }
+.w-card .wh-words { justify-content: center; margin: 0 0 12px; }
+.w-more { width: 100%; }
+.w-hour { position: relative; overflow: hidden; margin: 2px 16px 8px; padding: 10px 16px 6px; border-radius: 20px; border: 1px solid rgba(150, 215, 255, 0.26); background: radial-gradient(90% 130% at 88% 0%, rgba(139, 92, 255, 0.4), transparent 62%), radial-gradient(80% 120% at 8% 100%, rgba(41, 199, 240, 0.22), transparent 60%), rgba(9, 14, 34, 0.82); }
+.w-hour .w-sign { display: block; font-size: 50px; line-height: 1.24; text-align: left; text-shadow: 0 0 26px rgba(92, 225, 255, 0.85), 0 0 5px rgba(160, 240, 255, 0.6); }
+.w-hour .w-name { justify-content: flex-start; }
+.w-hour p { margin: 3px 0 0; font-size: 15px; line-height: 1.42; color: #D5E3F8; text-wrap: pretty; }
+.w-hour .wh-bar { margin-top: 2px; gap: 0 18px; }
+
+/* the phrasebook */
+.wb input { width: 100%; height: 46px; padding: 0 15px; border-radius: 15px; border: 1.5px solid rgba(150, 210, 255, 0.34); background: rgba(3, 6, 18, 0.6); color: var(--ink); font-size: 16px; outline: none; }
+.wb input:focus { border-color: var(--link); }
+.wb-out { min-height: 92px; margin: 10px 0; padding: 12px 15px 11px; border-radius: 18px; overflow-wrap: anywhere; border: 1px solid rgba(120, 210, 255, 0.22); background: radial-gradient(100% 120% at 100% 0%, rgba(139, 92, 255, 0.3), transparent 60%), rgba(4, 8, 24, 0.7); }
+.wb-out .wh { font-size: 33px; line-height: 1.28; }
+.wb-out small { display: block; margin-top: 5px; font-size: 14px; color: var(--muted); }
+.wb-act { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.wb-act .wh-ear { height: 40px; padding: 0 16px; border-radius: 20px; background: var(--raised); }
+.wb h4 { margin: 20px 0 6px; font-family: var(--font-display); font-weight: 600; font-size: 14px; letter-spacing: 0.13em; text-transform: uppercase; color: var(--muted); }
+.wb-row { display: block; width: 100%; padding: 8px 0 9px; text-align: left; border-bottom: 1px solid var(--line); }
+.wb-row .wh { display: block; font-size: 25px; }
+.wb-row b { font-size: 15px; font-weight: 600; }
+.wb-row small { margin-left: 8px; font-size: 13px; color: var(--muted); }
+.wb-row.on b { color: #FF9CCB; }
+.wb-abc { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; }
+.wb-abc button { display: grid; justify-items: center; padding: 5px 0 6px; border-radius: 13px; background: rgba(92, 225, 255, 0.07); border: 1px solid rgba(120, 210, 255, 0.18); }
+.wb-abc button:active, .wb-abc button.on { background: rgba(255, 143, 200, 0.24); border-color: #FF8FC8; }
+.wb-abc b { font-size: 31px; line-height: 1.2; }
+.wb-abc small { font-size: 13px; color: var(--muted); }
+.wb-rule { padding: 7px 0 9px; border-bottom: 1px solid var(--line); }
+.wb-rule .wh { font-size: 24px; }
+.sheet-body .wb-rule p { margin: 1px 0 0; font-size: 15px; line-height: 1.42; color: var(--ink); }
+
+/* posting in it */
+.wh-mode { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px 0 9px; border-radius: 17px; border: 1.5px solid rgba(150, 210, 255, 0.36); font-size: 13.5px; font-weight: 700; color: var(--ink); }
+.wh-mode .wh { font-size: 21px; line-height: 1; }
+.wh-mode[aria-pressed="true"] { border-color: transparent; background: linear-gradient(100deg, #29C7F0, #8B5CFF); color: #FFFFFF; }
+.wh-mode[aria-pressed="true"] .wh { color: #FFFFFF; }
+.compose-wh { max-height: 150px; overflow-y: auto; margin: 2px 0 8px; padding: 9px 12px; border-radius: 14px; overflow-wrap: anywhere; background: rgba(92, 225, 255, 0.07); border: 1px solid rgba(120, 210, 255, 0.2); font-size: 17px; }
+.compose-wh small { font-size: 14px; color: var(--muted); }
+
+/* The Remote finds the language button: every letter turns into its sign, and what was Wherish is now in ours. */
+.fx-tongue { --font-body: "WherishFit", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; --font-display: "WherishFit", "Barlow Condensed", system-ui, sans-serif; }
+.fx-tongue #app * { letter-spacing: 0 !important; }
+.fx-tongue #app .wh, .fx-tongue #app .fx-osd, .fx-tongue #app .fx-osd *, .fx-tongue #app input, .fx-tongue #app textarea { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.fx-tongue #app .wh { font-size: 1em; line-height: inherit; }
+.fx-tongue #app .w-big { font-size: 46px; }
+@media (prefers-reduced-motion: reduce) { .wh-t, .wh-in.in, .wh-ear.on svg { animation: none; } }
