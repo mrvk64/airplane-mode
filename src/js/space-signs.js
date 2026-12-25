@@ -290,7 +290,7 @@ window.AM = window.AM || {};
   ST.trendQ.PlimPlim = 'plim|wherish';
 
   // ---------- a channel to learn it from ----------
-  X.CHANNELS.push({ id: 'wherish', no: 225, name: 'Wherish for Visitors', sub: 'Lesson one, again', scene: 'lesson', bg: '#1E2A20', color: '#FFE27A', voice: { pitch: 0.8, rate: 0.9 },
+  X.CHANNELS.push({ id: 'wherish', no: 225, name: 'Wherish for Visitors', sub: 'Lesson one, again', told: true, scene: 'lesson', bg: '#1E2A20', color: '#FFE27A', voice: { pitch: 0.8, rate: 0.9 },
     ticker: ['NOW, LATER AND TUESDAY ARE THE SAME WORD', "THERE IS NO WORD FOR \"THE\"", 'PLEASE STOP SAYING GRUBNIT TO THE MAYOR', 'HOMEWORK: ONE MOON'],
     scripts: [
       [['Professor Jar', "Welcome to Wherish for Visitors. Repeat after me: ~plim.~"], ['Professor Jar', "Very good. That was \"hello\"."], ['Professor Jar', "And once more: ~plim.~"], ['Professor Jar', "Now you have said goodbye. He's leaving. You've upset him."]],

@@ -336,8 +336,14 @@ svg { display: block; }
 .sheet-head h3 { margin: 0; font-family: var(--font-display); font-size: 20px; letter-spacing: 0.06em; text-transform: uppercase; }
 .sheet-body { overflow-y: auto; padding: 0 16px 18px; min-height: 0; }
 .sheet-body p { color: var(--muted); margin: 0 0 12px; }
+/* Above the keyboard there is half a screen: less air, so that everything needed for typing is in view. */
+.sheet.above-keys .sheet-grip { display: none; }
+.sheet.above-keys .sheet-head { padding-top: 5px; padding-bottom: 2px; }
+.sheet.above-keys .sheet-body { padding-bottom: 8px; }
+.sheet.above-keys .compose-foot { padding-top: 7px; padding-bottom: 7px; }
 
 .compose { display: grid; grid-template-columns: 42px 1fr; gap: 10px; }
+.sheet.above-keys .compose textarea { min-height: 84px; }
 .compose textarea { width: 100%; min-height: 110px; border: 0; outline: none; resize: none; background: none; font-size: 18px; line-height: 1.4; padding: 8px 0; }
 .compose-prev { position: relative; margin: 6px 0 4px; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); max-height: 260px; }
 .compose-prev img { width: 100%; max-height: 260px; object-fit: cover; }
@@ -840,6 +846,9 @@ img.gone { visibility: hidden; }
 .ch-osd b { font-family: var(--font-display); font-weight: 700; font-size: 34px; line-height: 1; letter-spacing: 0.06em; color: #C8FF6A; text-shadow: 0 0 14px rgba(170, 255, 80, 0.75), 0 1px 5px rgba(0, 0, 0, 0.6); font-variant-numeric: tabular-nums; }
 .ch-osd span { min-width: 0; font-weight: 700; font-size: 17px; line-height: 1.16; }
 .ch-osd small { display: block; font-weight: 500; font-size: 13px; opacity: 0.88; }
+/* The picture says the second line itself, in the same place. */
+.ch-osd.told { align-items: flex-start; }
+.ch-osd.told small { display: none; }
 .ch.live .ch-osd b { animation: digits 0.7s steps(5); }
 @keyframes digits { 0% { opacity: 0; } 20% { opacity: 1; } 40% { opacity: 0.2; } 60% { opacity: 1; } 80% { opacity: 0.4; } }
 .ch-low { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; }
@@ -1028,6 +1037,8 @@ img.gone { visibility: hidden; }
 .wb-out { min-height: 92px; margin: 10px 0; padding: 12px 15px 11px; border-radius: 18px; overflow-wrap: anywhere; border: 1px solid rgba(120, 210, 255, 0.22); background: radial-gradient(100% 120% at 100% 0%, rgba(139, 92, 255, 0.3), transparent 60%), rgba(4, 8, 24, 0.7); }
 .wb-out .wh { font-size: 33px; line-height: 1.28; }
 .wb-out small { display: block; margin-top: 5px; font-size: 14px; color: var(--muted); }
+.sheet.above-keys .wb-out { min-height: 0; margin: 8px 0; padding: 8px 14px; }
+.sheet.above-keys .wb-out .wh { font-size: 27px; }
 .wb-act { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .wb-act .wh-ear { height: 40px; padding: 0 16px; border-radius: 20px; background: var(--raised); }
 .wb h4 { margin: 20px 0 6px; font-family: var(--font-display); font-weight: 600; font-size: 14px; letter-spacing: 0.13em; text-transform: uppercase; color: var(--muted); }
@@ -10393,7 +10404,7 @@ window.AM = window.AM || {};
   ST.trendQ.PlimPlim = 'plim|wherish';
 
   // ---------- a channel to learn it from ----------
-  X.CHANNELS.push({ id: 'wherish', no: 225, name: 'Wherish for Visitors', sub: 'Lesson one, again', scene: 'lesson', bg: '#1E2A20', color: '#FFE27A', voice: { pitch: 0.8, rate: 0.9 },
+  X.CHANNELS.push({ id: 'wherish', no: 225, name: 'Wherish for Visitors', sub: 'Lesson one, again', told: true, scene: 'lesson', bg: '#1E2A20', color: '#FFE27A', voice: { pitch: 0.8, rate: 0.9 },
     ticker: ['NOW, LATER AND TUESDAY ARE THE SAME WORD', "THERE IS NO WORD FOR \"THE\"", 'PLEASE STOP SAYING GRUBNIT TO THE MAYOR', 'HOMEWORK: ONE MOON'],
     scripts: [
       [['Professor Jar', "Welcome to Wherish for Visitors. Repeat after me: ~plim.~"], ['Professor Jar', "Very good. That was \"hello\"."], ['Professor Jar', "And once more: ~plim.~"], ['Professor Jar', "Now you have said goodbye. He's leaving. You've upset him."]],
@@ -11056,7 +11067,7 @@ AM.SpaceUI = function (X) {
     const src = P.url(show.film ? 'c_' + show.film : (tall ? 'v_' : 's_') + scene);
     card.deep = tall && P.known('d_' + scene) ? P.url('d_' + scene) : ''; card.sway = SWAY[scene];
     el.innerHTML = `<div class="ch-screen${show.film ? '' : ' still'}"><img src="${src}" alt="" decoding="async"></div><div class="ch-shade"></div>
-      <button class="ch-osd" data-act="ch-pad" aria-label="Type a channel number"><b>${esc(show.label || noOf(show))}</b><span>${esc(show.name)}<small>${esc(show.sub || '')}</small></span></button>
+      <button class="ch-osd${show.told ? ' told' : ''}" data-act="ch-pad" aria-label="Type a channel number"><b>${esc(show.label || noOf(show))}</b><span>${esc(show.name)}<small>${esc(show.sub || '')}</small></span></button>
       <div class="ch-gag"></div>
       <div class="ch-low"><div class="ch-cap" aria-live="off"></div>${show.ticker ? `<div class="ch-tick"><span>${show.ticker.map(esc).join(' <i>◆</i> ')} <i>◆</i> ${show.ticker.map(esc).join(' <i>◆</i> ')} <i>◆</i> </span></div>` : ''}</div>
       <div class="ch-side"><button class="ch-btn${S.liked['ch_' + show.id] ? ' on' : ''}" data-act="ch-like" data-ch="${show.id}" aria-label="Like">${I.heart}<span>${fmtNum(card.likes + (S.liked['ch_' + show.id] ? 1 : 0))}</span></button>
@@ -11445,7 +11456,7 @@ AM.SpaceUI = function (X) {
 (function () {
   'use strict';
 
-  const APP_VERSION = '0.4.1';
+  const APP_VERSION = '0.4.2';
   const MIN = 60000;
   const KEY = 'airplane-mode/v1';
 
@@ -13248,6 +13259,18 @@ AM.SpaceUI = function (X) {
     return wrap;
   }
   function closeSheet() { const w = $('#sheet-wrap'); if (w) w.remove(); ui.compose = null; }
+  // The phone's keyboard lies on top of the page, it doesn't make the page smaller. So an open sheet moves up above it and
+  // stays within what is left of the screen: Post is always in reach while you type.
+  const view = window.visualViewport;
+  function fitSheet() {
+    const s = $('#sheet-wrap .sheet');
+    if (!s) return;
+    const under = view.scale > 1.05 ? 0 : Math.round($('#app').getBoundingClientRect().bottom - view.offsetTop - view.height), up = under > 90;
+    s.classList.toggle('above-keys', up);
+    s.style.bottom = up ? under + 'px' : '';
+    s.style.maxHeight = up ? Math.round(view.height - 8) + 'px' : '';
+  }
+  if (view) { view.addEventListener('resize', fitSheet); view.addEventListener('scroll', fitSheet); }
 
   function openCompose(prefill, clip) {
     const prompts = shuffle(R.prompts.length ? R.prompts : ['Rate your plane snack out of 10', 'Describe your seatmate in 3 words', 'Unpopular opinion:']).slice(0, 8);

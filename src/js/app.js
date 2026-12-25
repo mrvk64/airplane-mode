@@ -4,7 +4,7 @@
 (function () {
   'use strict';
 
-  const APP_VERSION = '0.4.1';
+  const APP_VERSION = '0.4.2';
   const MIN = 60000;
   const KEY = 'airplane-mode/v1';
 
@@ -1807,6 +1807,18 @@
     return wrap;
   }
   function closeSheet() { const w = $('#sheet-wrap'); if (w) w.remove(); ui.compose = null; }
+  // The phone's keyboard lies on top of the page, it doesn't make the page smaller. So an open sheet moves up above it and
+  // stays within what is left of the screen: Post is always in reach while you type.
+  const view = window.visualViewport;
+  function fitSheet() {
+    const s = $('#sheet-wrap .sheet');
+    if (!s) return;
+    const under = view.scale > 1.05 ? 0 : Math.round($('#app').getBoundingClientRect().bottom - view.offsetTop - view.height), up = under > 90;
+    s.classList.toggle('above-keys', up);
+    s.style.bottom = up ? under + 'px' : '';
+    s.style.maxHeight = up ? Math.round(view.height - 8) + 'px' : '';
+  }
+  if (view) { view.addEventListener('resize', fitSheet); view.addEventListener('scroll', fitSheet); }
 
   function openCompose(prefill, clip) {
     const prompts = shuffle(R.prompts.length ? R.prompts : ['Rate your plane snack out of 10', 'Describe your seatmate in 3 words', 'Unpopular opinion:']).slice(0, 8);

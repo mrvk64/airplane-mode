@@ -254,7 +254,7 @@ AM.SpaceUI = function (X) {
     const src = P.url(show.film ? 'c_' + show.film : (tall ? 'v_' : 's_') + scene);
     card.deep = tall && P.known('d_' + scene) ? P.url('d_' + scene) : ''; card.sway = SWAY[scene];
     el.innerHTML = `<div class="ch-screen${show.film ? '' : ' still'}"><img src="${src}" alt="" decoding="async"></div><div class="ch-shade"></div>
-      <button class="ch-osd" data-act="ch-pad" aria-label="Type a channel number"><b>${esc(show.label || noOf(show))}</b><span>${esc(show.name)}<small>${esc(show.sub || '')}</small></span></button>
+      <button class="ch-osd${show.told ? ' told' : ''}" data-act="ch-pad" aria-label="Type a channel number"><b>${esc(show.label || noOf(show))}</b><span>${esc(show.name)}<small>${esc(show.sub || '')}</small></span></button>
       <div class="ch-gag"></div>
       <div class="ch-low"><div class="ch-cap" aria-live="off"></div>${show.ticker ? `<div class="ch-tick"><span>${show.ticker.map(esc).join(' <i>◆</i> ')} <i>◆</i> ${show.ticker.map(esc).join(' <i>◆</i> ')} <i>◆</i> </span></div>` : ''}</div>
       <div class="ch-side"><button class="ch-btn${S.liked['ch_' + show.id] ? ' on' : ''}" data-act="ch-like" data-ch="${show.id}" aria-label="Like">${I.heart}<span>${fmtNum(card.likes + (S.liked['ch_' + show.id] ? 1 : 0))}</span></button>

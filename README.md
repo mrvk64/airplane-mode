@@ -75,6 +75,9 @@ The icons come from `node tools/make-icons.js` (writes `site/icons/`); you only 
 
 `__airplaneMode.skipTo(0.5)` in the browser console jumps the current flight to 50%, which is handy for testing.
 
+On a phone the keyboard lies on top of the page instead of making it smaller. An open sheet therefore moves up above it
+(`fitSheet` in `src/js/app.js`), so Post stays in reach while you type. A new text field is best put in a sheet.
+
 ## The space pictures
 
 Every picture and film of the Elsewhere was modelled, lit and rendered for this app in Blender 5.3 by the scripts in

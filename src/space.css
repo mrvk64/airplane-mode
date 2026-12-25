@@ -222,6 +222,9 @@ img.gone { visibility: hidden; }
 .ch-osd b { font-family: var(--font-display); font-weight: 700; font-size: 34px; line-height: 1; letter-spacing: 0.06em; color: #C8FF6A; text-shadow: 0 0 14px rgba(170, 255, 80, 0.75), 0 1px 5px rgba(0, 0, 0, 0.6); font-variant-numeric: tabular-nums; }
 .ch-osd span { min-width: 0; font-weight: 700; font-size: 17px; line-height: 1.16; }
 .ch-osd small { display: block; font-weight: 500; font-size: 13px; opacity: 0.88; }
+/* The picture says the second line itself, in the same place. */
+.ch-osd.told { align-items: flex-start; }
+.ch-osd.told small { display: none; }
 .ch.live .ch-osd b { animation: digits 0.7s steps(5); }
 @keyframes digits { 0% { opacity: 0; } 20% { opacity: 1; } 40% { opacity: 0.2; } 60% { opacity: 1; } 80% { opacity: 0.4; } }
 .ch-low { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; }
@@ -410,6 +413,8 @@ img.gone { visibility: hidden; }
 .wb-out { min-height: 92px; margin: 10px 0; padding: 12px 15px 11px; border-radius: 18px; overflow-wrap: anywhere; border: 1px solid rgba(120, 210, 255, 0.22); background: radial-gradient(100% 120% at 100% 0%, rgba(139, 92, 255, 0.3), transparent 60%), rgba(4, 8, 24, 0.7); }
 .wb-out .wh { font-size: 33px; line-height: 1.28; }
 .wb-out small { display: block; margin-top: 5px; font-size: 14px; color: var(--muted); }
+.sheet.above-keys .wb-out { min-height: 0; margin: 8px 0; padding: 8px 14px; }
+.sheet.above-keys .wb-out .wh { font-size: 27px; }
 .wb-act { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .wb-act .wh-ear { height: 40px; padding: 0 16px; border-radius: 20px; background: var(--raised); }
 .wb h4 { margin: 20px 0 6px; font-family: var(--font-display); font-weight: 600; font-size: 14px; letter-spacing: 0.13em; text-transform: uppercase; color: var(--muted); }
